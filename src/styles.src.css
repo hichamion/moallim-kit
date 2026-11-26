@@ -2438,3 +2438,226 @@ html.dark .err-count { color: #ffb4a9; }
     .rating-select, .note-input { min-height: 30px !important; }
     .recite-actions button { min-height: 30px !important; padding: 4px 4px; }
 }
+
+/* ========== Circle page: arch hero, arch icon tabs, entrance and exit ========== */
+.circle-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px 34px;
+    color: #fff;
+    overflow: hidden;
+    background:
+        var(--cover) center / cover no-repeat,
+        linear-gradient(180deg, #1f6b66 0%, #174f4d 100%);
+    border-radius: 0 0 50% 50% / 0 0 30px 30px;
+    box-shadow: inset 0 -3px 0 rgba(212, 168, 83, 0.75), 0 10px 26px rgba(20, 60, 58, 0.28);
+}
+
+.circle-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 42, 40, 0.35), rgba(14, 42, 40, 0.72));
+}
+
+.circle-hero > * { position: relative; z-index: 1; }
+
+.hero-avatar {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid #d4a853;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 20px;
+}
+
+.hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.hero-title { flex: 1; min-width: 0; text-align: center; }
+.hero-title h1 { font-size: 21px; font-weight: 800; line-height: 1.4; }
+.hero-title h1 small { font-size: 13px; opacity: 0.8; }
+.hero-title p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+.hero-stats { display: flex; justify-content: center; gap: 14px; margin-top: 6px; font-size: 11px; opacity: 0.95; }
+.hero-stats b { font-size: 15px; color: #f3d88c; }
+
+.hero-back {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    border: 2px solid #d4a853;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+/* Icon tabs: each sits in an arch badge, the active one turns gold */
+#classNavBar {
+    position: static !important;
+    margin-top: -20px;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+#classNavBar > div { justify-content: center !important; }
+#classNavBar .min-w-max { gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+.class-tab-btn {
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 4px 6px !important;
+    min-width: 68px;
+    border-radius: 16px !important;
+    background: transparent !important;
+    color: #225d57 !important;
+    box-shadow: none !important;
+}
+
+.class-tab-btn > span:last-child { font-size: 11px !important; font-weight: 800; white-space: nowrap; }
+
+.tab-badge {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 26px 26px 12px 12px / 30px 30px 12px 12px;
+    background: linear-gradient(180deg, #2f8176, #1d5b57);
+    border: 2px solid #d4a853;
+    box-shadow: 0 4px 10px rgba(29, 91, 87, 0.3);
+    color: #fff;
+}
+
+.tab-badge .fa-solid { width: 22px; height: 22px; }
+
+.class-tab-btn.bg-indigo-600 { color: #8a6228 !important; background: transparent !important; }
+
+.class-tab-btn.bg-indigo-600 .tab-badge {
+    background: linear-gradient(180deg, #f3d88c, #c99a3d);
+    color: #1d4f4b;
+    box-shadow: 0 0 0 4px rgba(212, 168, 83, 0.25), 0 6px 16px rgba(212, 168, 83, 0.45);
+}
+
+/* Action bar: one tidy card */
+.circle-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 20px;
+    background: rgb(var(--surface) / 0.94);
+    border: 1px solid rgba(212, 168, 83, 0.55);
+    box-shadow: 0 4px 14px rgba(20, 60, 58, 0.08);
+}
+
+@media (min-width: 640px) {
+    .circle-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.circle-actions .tool-btn {
+    justify-content: center;
+    min-height: 44px !important;
+    color: #1d4f4b;
+    background: rgb(var(--bg-slate-50));
+    border: 1px solid rgba(47, 129, 118, 0.25);
+    box-shadow: none;
+}
+
+.circle-actions .tool-btn.cta {
+    grid-column: span 2;
+    color: #fff;
+    background: linear-gradient(180deg, #2f8176, #1d5b57);
+    border-color: transparent;
+}
+
+@media (min-width: 640px) {
+    .circle-actions .tool-btn.cta { grid-column: span 1; }
+}
+
+/* Students area: a framed carpet */
+.class-floor {
+    border-radius: 26px !important;
+    border: 2px solid rgba(212, 168, 83, 0.5);
+    padding: 22px 12px 26px !important;
+}
+
+/* Entrance and exit */
+#classWorkspaceView.entering { animation: circleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+#classWorkspaceView.leaving { animation: circleOut 0.23s ease-in both; }
+
+@keyframes circleIn {
+    from { opacity: 0; transform: translateY(26px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes circleOut {
+    to { opacity: 0; transform: translateY(18px) scale(0.98); }
+}
+
+/* Cover choices in the circle form */
+.cover-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.cover-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+
+.cover-thumb {
+    width: 100%;
+    aspect-ratio: 5 / 3;
+    border-radius: 12px;
+    background: center / cover no-repeat;
+    border: 2px solid rgb(var(--border-slate-200));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgb(var(--text-slate-500));
+}
+
+.cover-choice input:checked + .cover-thumb { border-color: #c29340; box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.35); }
+.cover-thumb.none { background: rgb(var(--bg-slate-100)); }
+
+/* Fixes after the first screenshots */
+.circle-hero {
+    background:
+        var(--cover) center / auto 100% repeat-x,
+        linear-gradient(180deg, #1f6b66 0%, #174f4d 100%);
+}
+
+#classNavBar {
+    overflow-x: auto !important;
+    scrollbar-width: none;
+}
+
+#classNavBar .min-w-max { flex-wrap: nowrap !important; min-width: 0 !important; }
+
+@media (max-width: 767px) {
+    #classNavBar > div { justify-content: flex-start !important; padding-inline: 8px !important; }
+    #classNavBar .min-w-max { width: max-content; }
+    .class-tab-btn { min-width: 62px; }
+    .tab-badge { width: 46px; height: 46px; }
+}
+
+#classNavBar { margin-top: 12px !important; }
+.class-tab-btn > span:last-child { max-width: 74px; overflow: hidden; text-overflow: ellipsis; }
+
+html.dark .circle-actions .tool-btn {
+    color: #eadcb2;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(212, 168, 83, 0.35);
+}
+
+html.dark .circle-actions .tool-btn.cta { color: #fff; background: linear-gradient(180deg, #2f8176, #1d5b57); }

@@ -77,7 +77,7 @@ const LUCIDE = {
   'fa-location-dot': 'map-pin', 'fa-arrows-rotate': 'refresh-cw', 'fa-table-list': 'table', 'fa-calculator': 'calculator',
   'fa-flask-vial': 'flask-conical', 'fa-circle-plus': 'circle-plus', 'fa-circle-minus': 'circle-minus', 'fa-sliders-h': 'sliders-horizontal',
   'fa-file-csv': 'file-spreadsheet', 'fa-chalkboard': 'presentation', 'fa-user-group': 'users', 'fa-file-medical': 'file-heart',
-  'fa-check-circle': 'circle-check', 'fa-arrow-up': 'arrow-up', 'fa-arrow-down': 'arrow-down', 'fa-ellipsis': 'ellipsis'
+  'fa-check-circle': 'circle-check', 'fa-arrow-up': 'arrow-up', 'fa-ban': 'ban', 'fa-arrow-down': 'arrow-down', 'fa-ellipsis': 'ellipsis'
 };
 const NOT_ICONS = new Set(['fa-solid', 'fa-regular', 'fa-brands', 'fa-apple', 'fa-google-drive']);
 
