@@ -484,6 +484,7 @@
                 theme: Object.hasOwn(CLASS_THEMES, raw.theme) ? raw.theme : 'indigo',
                 icon: /^fa-[a-z0-9-]{1,40}$/.test(raw.icon) ? raw.icon : 'fa-book-open',
                 code: cleanText(raw.code, 40),
+                cover: ['mushaf', 'mosque', 'children', 'anime', 'geometric', 'minarets'].includes(raw.cover) ? raw.cover : '',
                 notes: cleanText(raw.notes, 1000),
                 termStart: /^\d{4}-\d{2}-\d{2}$/.test(raw.termStart || '') ? raw.termStart : '',
                 termEnd: /^\d{4}-\d{2}-\d{2}$/.test(raw.termEnd || '') ? raw.termEnd : '',
@@ -539,6 +540,16 @@
             if (log?.reviewKind === 'near') return 'مراجعة قريبة';
             return 'مراجعة';
         }
+
+        /** Built-in covers a teacher can pick for a circle; each is a small original illustration. */
+        const CIRCLE_COVERS = {
+            mushaf: { label: 'مصحف مفتوح', svg: '<rect width="200" height="120" fill="#1d5b57"/><path d="M100 36c-20-10-44-10-66 0v58c22-10 46-10 66 0 20-10 44-10 66 0V36c-22-10-46-10-66 0z" fill="#fbf3dc"/><path d="M100 36v58" stroke="#c29340" stroke-width="3"/><path d="M48 58h40M48 68h40M48 78h30M112 58h40M112 68h40M112 78h30" stroke="#2f8176" stroke-width="2.5" stroke-linecap="round"/>' },
+            mosque: { label: 'مسجد', svg: '<rect width="200" height="120" fill="#27566e"/><circle cx="150" cy="30" r="12" fill="#f5d27f"/><path d="M30 120V80c0-18 14-30 30-30s30 12 30 30v40M40 62c0-12 10-20 20-20s20 8 20 20" fill="#f3ead2"/><path d="M92 120V74c0-20 16-34 34-34s34 14 34 34v46" fill="#f3ead2"/><path d="M100 46l10-18 10 18" fill="none" stroke="#c29340" stroke-width="3"/>' },
+            children: { label: 'أطفال يقرؤون', svg: '<rect width="200" height="120" fill="#f0e6cc"/><circle cx="58" cy="50" r="14" fill="#e0b48a"/><circle cx="100" cy="46" r="14" fill="#c98d62"/><circle cx="142" cy="52" r="14" fill="#e6bd96"/><path d="M40 120c0-22 8-34 18-34s18 12 18 34M82 120c0-24 8-36 18-36s18 12 18 36M124 120c0-22 8-34 18-34s18 12 18 34" fill="#fff" stroke="#2f8176" stroke-width="2"/><path d="M52 98h12M94 100h12M136 98h12" stroke="#2f8176" stroke-width="3"/>' },
+            anime: { label: 'نجوم ومسجد ليلي', svg: '<rect width="200" height="120" fill="#142437"/><circle cx="26" cy="20" r="1.8" fill="#fff"/><circle cx="170" cy="18" r="1.6" fill="#fff"/><circle cx="120" cy="30" r="1.4" fill="#fff"/><path d="M150 26a14 14 0 1 0 0 28 11 11 0 1 1 0-28z" fill="#efe9cf"/><path d="M20 120V92c0-10 10-16 18-22 8 6 18 12 18 22v28M70 120V84c0-14 10-22 22-22s22 8 22 22v36" fill="#2c3e57"/><path d="M80 62l8-14 8 14" fill="none" stroke="#e0bf72" stroke-width="2"/>' },
+            geometric: { label: 'زخارف إسلامية', svg: '<rect width="200" height="120" fill="#1f5d5f"/><g fill="none" stroke="#e0bf72" stroke-width="1.5" opacity=".7"><path d="M100 14l16 40 40 16-40 16-16 40-16-40-40-16 40-16z"/><circle cx="100" cy="60" r="28"/><path d="M100 32l20 28-20 28-20-28z"/></g>' },
+            minarets: { label: 'قباب ومآذن', svg: '<rect width="200" height="120" fill="#e9dfca"/><path d="M0 120V86h200v34z" fill="#c9a878"/><path d="M26 120V60c0-14 6-22 12-30 6 8 12 16 12 30v60M150 120V58c0-12 5-20 10-28 6 8 12 16 12 28v62" fill="#2f8176"/><path d="M60 120V84c0-18 14-28 28-28s28 10 28 28v36" fill="#4a9a8a"/>' }
+        };
 
         const BEHAVIOR_ICONS = ['fa-hand-sparkles', 'fa-thumbs-up', 'fa-handshake-angle', 'fa-book-open-reader', 'fa-lightbulb', 'fa-star', 'fa-clock', 'fa-broom', 'fa-comment-slash', 'fa-book-skull', 'fa-file-circle-xmark', 'fa-triangle-exclamation', 'fa-mobile-screen', 'fa-face-frown'];
         const BEHAVIOR_ICON_NAMES = {
@@ -1418,6 +1429,22 @@
                NAVIGATION & VIEW SWITCHING
                ========================================== */
             showDashboard() {
+                // Leaving a circle plays a short exit before the dashboard appears.
+                const ws = document.getElementById('classWorkspaceView');
+                if (this.activeClassId && ws && !ws.classList.contains('hidden') && !this.leavingCircle) {
+                    this.leavingCircle = true;
+                    ws.classList.add('leaving');
+                    setTimeout(() => {
+                        ws.classList.remove('leaving');
+                        this.leavingCircle = false;
+                        this.showDashboardNow();
+                    }, 230);
+                    return;
+                }
+                this.showDashboardNow();
+            },
+
+            showDashboardNow() {
                 this.activeClassId = null;
                 this.activeQuranStudentId = null;
                 document.body.classList.remove('in-class', 'reciting');
@@ -1450,6 +1477,14 @@
                 document.getElementById('headerBreadcrumb').classList.remove('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('flex');
                 document.getElementById('headerAddClassBtn').classList.add('hidden');
+
+                // The circle opens with a short entrance.
+                const ws = document.getElementById('classWorkspaceView');
+                ws.classList.remove('leaving');
+                ws.classList.remove('entering');
+                void ws.offsetWidth;
+                ws.classList.add('entering');
+                setTimeout(() => ws.classList.remove('entering'), 520);
 
                 // Populate quick switcher
                 const switcher = document.getElementById('quickClassSwitcher');
@@ -3647,11 +3682,11 @@
                 const listMode = this.circleView === 'list';
                 container.innerHTML = `
                     <div class="circle-actions no-print">
-                        <button onclick="app.startRecite()" class="tool-btn active recite-start"><i class="fa-solid fa-book-open"></i><span>بدء جلسة التسميع</span></button>
-                        <button onclick="app.openClassModal('${cls.id}')" class="tool-btn"><i class="fa-solid fa-gear"></i><span>إعدادات الحلقة</span></button>
-                        <button onclick="app.openStudentModal()" class="tool-btn"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب</span></button>
-                        <button onclick="app.openBulkStudentsModal()" class="tool-btn"><i class="fa-solid fa-users"></i><span>إضافة عدة طلاب</span></button>
-                        <button onclick="app.openImportModal()" class="tool-btn"><i class="fa-solid fa-file-excel"></i><span>استيراد من Excel</span></button>
+                        <button onclick="app.startRecite()" class="tool-btn recite-start cta"><i class="fa-solid fa-book-open"></i><span>بدء جلسة التسميع</span></button>
+                        <button onclick="app.openStudentModal()" class="tool-btn"><i class="fa-solid fa-user-plus"></i><span>طالب</span></button>
+                        <button onclick="app.openBulkStudentsModal()" class="tool-btn"><i class="fa-solid fa-users"></i><span>عدة طلاب</span></button>
+                        <button onclick="app.openImportModal()" class="tool-btn"><i class="fa-solid fa-file-excel"></i><span>Excel</span></button>
+                        <button onclick="app.openClassModal('${cls.id}')" class="tool-btn"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
                     </div>
                     <div class="circle-subbar no-print">
                         <div class="view-switch" role="group" aria-label="طريقة العرض">
@@ -5256,16 +5291,17 @@
                 const headerCard = document.getElementById('classHeaderCard');
                 headerCard.className = 'no-print';
                 headerCard.innerHTML = `
-                    <div class="chalkboard">
-                        <h1>${esc(cls.name)}${cls.code ? ` <small>(${esc(cls.code)})</small>` : ''}</h1>
-                        <div class="chalk-line">
-                            <span>${esc(cls.subject)}</span>
-                            ${cls.room ? `<span>${esc(cls.room)}</span>` : ''}
-                            <span>الطلاب <b>${cls.students.length}</b></span>
-                            <span>الحضور <b>${fmtPct(attRate)}</b></span>
-                            <span>الدرجات <b>${fmtPct(avgGrade)}</b></span>
-                            ${cls.termStart || cls.termEnd ? `<span>من ${fmtDate(cls.termStart) || '…'} إلى ${fmtDate(cls.termEnd) || '…'}</span>` : ''}
+                    <div class="circle-hero" style="${cls.cover && CIRCLE_COVERS[cls.cover] ? `--cover:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : ''}">
+                        <div class="hero-avatar">${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<i class="fa-solid ${esc(cls.icon || 'fa-book-quran')}"></i>`}</div>
+                        <div class="hero-title">
+                            <h1>${esc(cls.name)}${cls.code ? ` <small>(${esc(cls.code)})</small>` : ''}</h1>
+                            <p>${cls.students.length} طلاب • ${esc(this.scheduleText(cls))}</p>
+                            <div class="hero-stats">
+                                <span><b>${fmtPct(attRate)}</b> حضور</span>
+                                <span><b>${fmtPct(avgGrade)}</b> درجات</span>
+                            </div>
                         </div>
+                        <button onclick="app.showDashboard()" class="hero-back" aria-label="رجوع إلى الحلقات" title="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
                     </div>
                 `;
 
@@ -6563,6 +6599,19 @@
                             </div>
                         </div>
 
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">صورة غلاف الحلقة</label>
+                            <div class="cover-grid" role="radiogroup">
+                                ${[['', 'بدون'], ...Object.entries(CIRCLE_COVERS).map(([k, c]) => [k, c.label])].map(([key, label]) => `
+                                    <label class="cover-choice">
+                                        <input type="radio" name="clsCoverRadio" value="${key}" ${(existing?.cover || '') === key ? 'checked' : ''} class="sr-only">
+                                        <span class="cover-thumb ${key ? '' : 'none'}" ${key ? `style="background-image:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[key].svg}</svg>`)}')"` : ''}>${key ? '' : '<i class="fa-solid fa-ban"></i>'}</span>
+                                        <span class="text-[10px] font-bold text-slate-600">${esc(label)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label for="clsCodeInput" class="block text-xs font-bold text-slate-700 mb-1">رمز الحلقة</label>
@@ -6652,6 +6701,7 @@
                     return;
                 }
                 const sessions = cleanSessions(this.sessionDraft);
+                const coverChoice = document.querySelector('input[name="clsCoverRadio"]:checked')?.value || '';
                 const termStart = this.readDateInput('clsTermStart', 'بداية الفترة الدراسية');
                 const termEnd = this.readDateInput('clsTermEnd', 'نهاية الفترة الدراسية');
                 if (termStart === null || termEnd === null) return;
@@ -6661,6 +6711,7 @@
                     termStart,
                     termEnd,
                     photo: this.classPhotoDraft,
+                    cover: coverChoice,
                     schedulePlan: plan
                 };
                 if (extra.termStart && extra.termEnd && extra.termStart > extra.termEnd) {
