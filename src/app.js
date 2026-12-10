@@ -4846,7 +4846,7 @@
 
                 container.innerHTML = `
                     <div class="recite animate-pop">
-                        <div class="recite-head card">
+                        <div class="recite-head card ${r.type === 'new' ? 'recite-theme-new' : 'recite-theme-revision'}">
                             <div class="student-switch">
                                 <button onclick="app.reciteStepStudent(-1)" class="icon-btn" aria-label="الطالب السابق"><i class="fa-solid fa-chevron-right"></i></button>
                                 <div class="rec-photo">${this.photoHtml(st)}</div>

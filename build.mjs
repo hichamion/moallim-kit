@@ -255,7 +255,9 @@ const image = (file) => `data:image/jpeg;base64,${read(file, null).toString('bas
 const QURAN_GZ = quranGz();
 const css = (buildCairo() + buildAmiriQuran() + buildFontAwesome() + buildTailwind() + buildIcons())
   .replace(/__BG_APP__/g, () => image('src/assets/bg-app.jpg'))
-  .replace(/__BG_CIRCLE__/g, () => image('src/assets/bg-circle.jpg'));
+  .replace(/__BG_CIRCLE__/g, () => image('src/assets/bg-circle.jpg'))
+  .replace(/__BG_REVISION__/g, () => image('src/assets/bg-revision.jpg'))
+  .replace(/__BG_NEW__/g, () => image('src/assets/bg-new.jpg'));
 const logo = `data:image/jpeg;base64,${read('src/assets/logo-96.jpg', null).toString('base64')}`;
 const account = buildAccount();
 const html = page({ test: false, css, account });

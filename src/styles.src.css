@@ -1867,6 +1867,39 @@ html.dark body.in-class .class-floor {
     padding: 10px;
 }
 
+/* The banner takes the picture of the session type: pink for revision, teal for new memorization. */
+.recite-head.recite-theme-revision,
+.recite-head.recite-theme-new {
+    color: #fff;
+    background-size: cover;
+    background-position: center;
+    border-color: transparent;
+}
+.recite-head.recite-theme-revision { background-image: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)), url("__BG_REVISION__"); }
+.recite-head.recite-theme-new { background-image: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)), url("__BG_NEW__"); }
+.recite-head.recite-theme-revision .student-select,
+.recite-head.recite-theme-new .student-select,
+.recite-head.recite-theme-revision .seg button,
+.recite-head.recite-theme-new .seg button,
+.recite-head.recite-theme-revision .icon-btn,
+.recite-head.recite-theme-new .icon-btn {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+.recite-head.recite-theme-revision .seg button.active,
+.recite-head.recite-theme-new .seg button.active {
+    background: rgba(255, 255, 255, 0.32);
+}
+.recite-head.recite-theme-revision .seg button:not(.active),
+.recite-head.recite-theme-new .seg button:not(.active) {
+    background: rgba(0, 0, 0, 0.22);
+}
+.recite-head.recite-theme-revision .student-select option,
+.recite-head.recite-theme-new .student-select option {
+    color: #111;
+}
+
 .student-switch {
     display: flex;
     align-items: center;
