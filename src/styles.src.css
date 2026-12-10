@@ -1991,6 +1991,12 @@ html.dark .mushaf-page {
 .ayah:hover { background: rgba(194, 147, 64, 0.12); }
 .ayah.hint { box-shadow: inset 0 -2px 0 rgba(39, 115, 106, 0.5); }
 
+/* Ayahs already recited in saved sessions: green for memorization, indigo for revision. */
+.ayah.heard-new { box-shadow: inset 0 -3px 0 #059669; }
+.ayah.heard-rev { box-shadow: inset 0 -3px 0 #4f46e5; }
+html.dark .ayah.heard-new { box-shadow: inset 0 -3px 0 #34d399; }
+html.dark .ayah.heard-rev { box-shadow: inset 0 -3px 0 #a5b4fc; }
+
 .ayah.in-range {
     background: color-mix(in srgb, var(--sel) 38%, transparent);
 }

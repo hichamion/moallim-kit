@@ -395,6 +395,13 @@
             return out;
         }
 
+        /** The words that were wrong in one saved session, as "ayah:word" pairs. */
+        function cleanWordErrors(raw) {
+            return (Array.isArray(raw) ? raw : [])
+                .filter(item => typeof item === 'string' && /^\d{1,3}:\d{1,3}$/.test(item))
+                .slice(0, 500);
+        }
+
         function cleanQuranRecord(raw) {
             const allNames = ALL_SURAHS.map(s => s.name);
             const plan = raw?.nextPlan || {};
@@ -426,6 +433,7 @@
                     lessonKey: LESSON_KEY.test(log.lessonKey || '') ? log.lessonKey : '',
                     reviewKind: ['near', 'far'].includes(log.reviewKind) ? log.reviewKind : '',
                     source: log.source === 'mushaf' ? 'mushaf' : '',
+                    wordErrors: cleanWordErrors(log.wordErrors),
                     time: /^\d{2}:\d{2}$/.test(log.time || '') ? log.time : ''
                 }))
             };
@@ -4517,13 +4525,14 @@
                 const surah = log && surahByName(log.surahName);
                 if (!surah) return;
                 this.startRecite(studentId, log.sessionType === 'new' ? 'new' : (log.reviewKind || 'near'));
-                Object.assign(this.recite, { surah: surah.num, start: log.fromAyah, end: log.toAyah, hint: log.fromAyah, viewLog: log });
+                // Saved sessions open in error-marking mode: the range itself stays as it was saved, only word corrections change.
+                Object.assign(this.recite, { surah: surah.num, start: log.fromAyah, end: log.toAyah, hint: log.fromAyah, viewLog: log, mark: 'errors' });
                 this.renderClassWorkspace();
             },
 
             /** Corrections made on the mushaf and not saved yet. */
             reciteDirty() {
-                return Boolean(this.recite && !this.recite.viewLog && JSON.stringify(this.recite.marks) !== this.recite.savedMarks);
+                return Boolean(this.recite && JSON.stringify(this.recite.marks) !== this.recite.savedMarks);
             },
 
             reciteHasSelection() {
@@ -4580,7 +4589,7 @@
             /** A tap on an ayah: picks the start or the end of the range, or marks a word in «errors» mode. */
             reciteAyahClick(n, event) {
                 const r = this.recite;
-                if (!r || r.viewLog) return;
+                if (!r || (r.viewLog && r.mark !== 'errors')) return;
                 if (r.mark === 'errors') {
                     const word = event?.target?.closest?.('.w');
                     if (word) this.reciteWordTap(n, Number(word.dataset.w));
@@ -4612,7 +4621,7 @@
              */
             reciteWordTap(n, i) {
                 const r = this.recite;
-                if (!r || r.viewLog) return;
+                if (!r) return;
                 const key = `${r.surah}:${n}:${i}`;
                 const current = r.marks[key];
                 const today = getTodayStr(0);
@@ -4633,6 +4642,18 @@
                     if (from === null || (a >= from && a <= to)) count++;
                 });
                 return count;
+            },
+
+            /** The wrong words inside a range of the current surah, saved with the session so they can be shown again later. */
+            reciteErrorWords(from, to) {
+                const r = this.recite;
+                return Object.entries(r.marks)
+                    .filter(([key, m]) => {
+                        const [s, a] = key.split(':').map(Number);
+                        return s === r.surah && m.s === 'error' && a >= from && a <= to;
+                    })
+                    .map(([key]) => key.split(':').slice(1).join(':'))
+                    .slice(0, 500);
             },
 
             reciteFixedCount() {
@@ -4704,10 +4725,23 @@
                 ].join(' ');
             },
 
+            /** Ayahs the student already recited in this surah: "new" or "rev", from the saved sessions, newest session wins. */
+            heardAyahs(surahNum, studentId) {
+                const cls = this.getActiveClass();
+                const logs = cls?.quranRecords?.[studentId]?.logs || [];
+                const name = ALL_SURAHS[surahNum - 1]?.name;
+                const map = {};
+                [...logs].reverse().filter(l => l.surahName === name).forEach(l => {
+                    for (let a = l.fromAyah; a <= l.toAyah; a++) map[a] = l.sessionType === 'new' ? 'new' : 'rev';
+                });
+                return map;
+            },
+
             mushafAyatHtml() {
                 const r = this.recite;
                 const ayahs = this.quranText.get(r.surah) || [];
                 const toArabic = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+                const heard = this.heardAyahs(r.surah, r.studentId);
                 return ayahs.map((text, i) => {
                     const n = i + 1;
                     const skip = n === 1 ? this.splitBasmala(r.surah, text).skip : 0;
@@ -4716,7 +4750,7 @@
                         const mark = r.marks[`${r.surah}:${n}:${index}`];
                         return `<span class="w${mark?.s === 'error' ? ' err' : ''}" data-w="${index}">${esc(word)}</span>`;
                     }).join(' ');
-                    return `<span id="ayah_${n}" class="ayah ${this.ayahClasses(n)}" data-n="${n}" role="button" tabindex="0" onclick="app.reciteAyahClick(${n}, event)" aria-label="الآية ${n}">${words}<span class="ayah-no">۝${toArabic(n)}</span></span> `;
+                    return `<span id="ayah_${n}" class="ayah ${this.ayahClasses(n)}${heard[n] ? ` heard-${heard[n]}` : ''}" data-n="${n}" role="button" tabindex="0" onclick="app.reciteAyahClick(${n}, event)" aria-label="الآية ${n}">${words}<span class="ayah-no">۝${toArabic(n)}</span></span> `;
                 }).join('');
             },
 
@@ -4737,7 +4771,11 @@
                     return `
                         <div class="recite-summary">${esc(this.reciteSummary())}</div>
                         <p class="text-xs text-slate-600">تسميع محفوظ بتاريخ ${fmtDate(l.date)} • ${esc(quranTypeLabel(l))} • ${esc(l.rating)}${l.errors ? ` • ${l.errors} أخطاء` : ''}${l.tajweedNotes ? ` • ${esc(l.tajweedNotes)}` : ''}</p>
-                        <div class="flex justify-end"><button onclick="app.openStudentFile('${esc(r.studentId)}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">العودة إلى ملف الطالب</button></div>
+                        <p class="text-xs text-slate-500">اضغط على الكلمة لتصحيح خطئها. التصحيحات تُحفظ في ملف الطالب ولا تغيّر نطاق التسميع.</p>
+                        <div class="recite-actions">
+                            <button onclick="app.saveRecitation(false)" ${this.reciteDirty() ? '' : 'disabled'} class="primary"><i class="fa-solid fa-floppy-disk"></i> حفظ التصحيحات</button>
+                            <button onclick="app.openStudentFile('${esc(r.studentId)}')" class="ghost"><i class="fa-solid fa-arrow-right"></i> العودة إلى ملف الطالب</button>
+                        </div>
                     `;
                 }
                 const ratings = ['ممتاز متقن', 'جيد جداً', 'جيد', 'يحتاج إعادة'];
@@ -4908,13 +4946,18 @@
             saveRecitation(goNext) {
                 const cls = this.getActiveClass();
                 const r = this.recite;
-                if (!cls || !r || r.viewLog || !r.studentId) return;
-                const ready = Boolean(r.start && r.end);
+                if (!cls || !r || !r.studentId) return;
+                // A saved session is only corrected: its range is never changed here, so it never creates a new record.
+                const ready = Boolean(r.start && r.end) && !r.viewLog;
                 if (!ready && !this.reciteDirty()) return;
                 const st = cls.students.find(s => s.id === r.studentId);
                 if (!st) return;
                 const rec = this.ensureStudentQuranRecord(cls, st.id);
                 rec.wordMarks = cleanWordMarks(r.marks);
+                if (r.viewLog) {
+                    r.viewLog.errors = this.reciteMarkCount(r.viewLog.fromAyah, r.viewLog.toAyah);
+                    r.viewLog.wordErrors = this.reciteErrorWords(r.viewLog.fromAyah, r.viewLog.toAyah);
+                }
 
                 if (ready) {
                     const surah = ALL_SURAHS[r.surah - 1];
@@ -4934,6 +4977,7 @@
                         tajweedNotes: (r.note || '').trim().slice(0, 1000),
                         rating: r.rating,
                         source: 'mushaf',
+                        wordErrors: this.reciteErrorWords(r.start, r.end),
                         time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
                     };
                     // A second tap on save must not create the same record twice.
