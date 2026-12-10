@@ -1867,6 +1867,19 @@ html.dark body.in-class .class-floor {
     padding: 10px;
 }
 
+/* Header of the new-memorization and revision cards in the student panel: same pictures as the mushaf banner. */
+.rec-banner {
+    background-size: cover;
+    background-position: center;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: -4px -4px 4px;
+}
+.rec-banner-revision { background-image: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)), url("__BG_REVISION__"); }
+.rec-banner-new { background-image: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)), url("__BG_NEW__"); }
+.rec-banner h3 { color: #fff; }
+.rec-banner p { color: rgba(255, 255, 255, 0.85); }
+
 /* The banner takes the picture of the session type: pink for revision, teal for new memorization. */
 .recite-head.recite-theme-revision,
 .recite-head.recite-theme-new {

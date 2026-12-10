@@ -5805,7 +5805,7 @@
 
                 return `
                     <div id="${isNew ? 'newMemFormBox' : 'revMemFormBox'}" class="bg-white rounded-2xl border-2 ${tone.box} p-5 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between gap-2 border-b ${tone.head} pb-3">
+                        <div class="rec-banner ${isNew ? 'rec-banner-new' : 'rec-banner-revision'} flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-9 h-9 rounded-xl ${tone.icon} text-white flex items-center justify-center">
                                     <i class="fa-solid ${isNew ? 'fa-seedling' : 'fa-rotate'}"></i>
