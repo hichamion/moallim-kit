@@ -68,7 +68,7 @@ const LUCIDE = {
   'fa-file-code': 'file-code', 'fa-file-export': 'file-output', 'fa-floppy-disk': 'save', 'fa-folder-open': 'folder-open',
   'fa-folder-plus': 'folder-plus', 'fa-graduation-cap': 'graduation-cap', 'fa-hard-drive': 'hard-drive', 'fa-house': 'house',
   'fa-layer-group': 'layers', 'fa-magnifying-glass': 'search', 'fa-map': 'map', 'fa-moon': 'moon', 'fa-mosque': 'book-open-text',
-  'fa-pen': 'pencil', 'fa-pen-to-square': 'square-pen', 'fa-phone': 'phone', 'fa-plus': 'plus', 'fa-plus-circle': 'circle-plus',
+  'fa-pen': 'pencil', 'fa-pen-to-square': 'square-pen', 'fa-phone': 'phone', 'fa-plus': 'plus', 'fa-plus-circle': 'circle-plus', 'fa-play': 'play',
   'fa-print': 'printer', 'fa-right-from-bracket': 'log-out', 'fa-right-left': 'arrow-right-left', 'fa-rotate-left': 'rotate-ccw',
   'fa-shuffle': 'shuffle', 'fa-sliders': 'sliders-horizontal', 'fa-sun': 'sun', 'fa-table-cells-large': 'layout-grid',
   'fa-up-down-left-right': 'move', 'fa-upload': 'upload', 'fa-user-magnifying-glass': 'user-search', 'fa-users': 'users',

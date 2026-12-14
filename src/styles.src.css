@@ -2038,10 +2038,11 @@ html.dark .mushaf-page {
 .ayah.hint { box-shadow: inset 0 -2px 0 rgba(39, 115, 106, 0.5); }
 
 /* Ayahs already recited in saved sessions: green for memorization, indigo for revision. */
-.ayah.heard-new { box-shadow: inset 0 -3px 0 #059669; }
-.ayah.heard-rev { box-shadow: inset 0 -3px 0 #4f46e5; }
-html.dark .ayah.heard-new { box-shadow: inset 0 -3px 0 #34d399; }
-html.dark .ayah.heard-rev { box-shadow: inset 0 -3px 0 #a5b4fc; }
+/* Ayat already recited in this surah: a light tint, removed again when the teacher clears the error */
+.ayah.heard-new { background: rgba(5, 150, 105, 0.14); border-radius: 6px; }
+.ayah.heard-rev { background: rgba(30, 64, 175, 0.12); border-radius: 6px; }
+html.dark .ayah.heard-new { background: rgba(52, 211, 153, 0.18); }
+html.dark .ayah.heard-rev { background: rgba(147, 197, 253, 0.18); }
 
 .ayah.in-range {
     background: color-mix(in srgb, var(--sel) 38%, transparent);
@@ -2713,3 +2714,181 @@ html.dark .circle-actions .tool-btn {
 }
 
 html.dark .circle-actions .tool-btn.cta { color: #fff; background: linear-gradient(180deg, #2f8176, #1d5b57); }
+
+/* ==========================================
+   CIRCLE: LESSON BAR (settings | start lesson | add)
+   ========================================== */
+.lesson-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+}
+
+.lesson-side { display: flex; }
+.lesson-side.start { justify-content: flex-start; }
+.lesson-side.end { justify-content: flex-end; }
+
+.lesson-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 800;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+.lesson-icon-btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+
+.lesson-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #059669, #0d9488);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 8px 22px rgba(5, 150, 105, 0.35);
+    animation: lesson-pulse 2.4s ease-in-out infinite;
+    transition: transform 0.15s ease;
+}
+.lesson-start:hover { transform: translateY(-2px) scale(1.02); }
+.lesson-start:active { transform: scale(0.97); }
+
+@keyframes lesson-pulse {
+    0%, 100% { box-shadow: 0 8px 22px rgba(5, 150, 105, 0.35); }
+    50% { box-shadow: 0 10px 30px rgba(5, 150, 105, 0.55); }
+}
+
+/* The colour that spreads from the start button into the lesson page */
+.lesson-burst {
+    position: fixed;
+    left: var(--bx);
+    top: var(--by);
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    background: #059669;
+    z-index: 80;
+    pointer-events: none;
+    transform: scale(0);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s ease;
+}
+.lesson-burst.grow { transform: scale(170); }
+.lesson-burst.fade { opacity: 0; }
+
+@media (max-width: 480px) {
+    .lesson-start { padding: 11px 18px; font-size: 15px; }
+    .lesson-icon-btn span { display: none; }
+}
+
+/* ==========================================
+   CIRCLE: PREVIOUS TAB MARK
+   ========================================== */
+.class-tab-btn.prev-tab { position: relative; }
+.class-tab-btn.prev-tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 12px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: #059669;
+}
+
+/* ==========================================
+   RECITATION TYPE COLOURS: new = green, near = dark blue, far = dark red
+   ========================================== */
+.recite-type-new { --type: #059669; }
+.recite-type-near { --type: #1e40af; }
+.recite-type-far { --type: #991b1b; }
+
+.type-seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+.type-seg button {
+    min-height: 46px;
+    padding: 8px 6px;
+    border-radius: 14px;
+    border: 2px solid var(--c);
+    background: #fff;
+    color: var(--c);
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.type-seg button:active { transform: scale(0.97); }
+.type-seg button[data-type="new"] { --c: #059669; }
+.type-seg button[data-type="near"] { --c: #1e40af; }
+.type-seg button[data-type="far"] { --c: #991b1b; }
+.type-seg button[aria-pressed="true"] { background: var(--c); color: #fff; box-shadow: 0 6px 16px -6px var(--c); }
+html.dark .type-seg button { background: #0f172a; }
+html.dark .type-seg button[data-type="new"] { --c: #6ee7b7; }
+html.dark .type-seg button[data-type="near"] { --c: #93c5fd; }
+html.dark .type-seg button[data-type="far"] { --c: #fca5a5; }
+html.dark .type-seg button[aria-pressed="true"] { background: var(--c); color: #0f172a; }
+.type-seg button { white-space: nowrap; font-size: 13px; }
+
+.pick-card { border-inline-start: 6px solid var(--type, #94a3b8) !important; }
+.pick-go { background: var(--type, #4f46e5) !important; color: #fff !important; }
+
+/* ==========================================
+   CIRCULAR STUDENT PHOTOS
+   ========================================== */
+.desk-photo,
+.file-photo,
+.student-photo-box.round-photo {
+    border-radius: 50% !important;
+}
+
+/* Inside a lesson: attendance, behaviour, tests and reports */
+.lesson-subbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    margin: 0 0 14px;
+}
+.lesson-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1;
+    min-width: 0;
+}
+.lesson-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 800;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lesson-tab:hover { background: #f1f5f9; }
+.lesson-tab.active { background: #059669; color: #fff; }

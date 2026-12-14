@@ -78,22 +78,6 @@
                     <span class="tab-badge"><i class="fa-solid fa-calendar-check"></i></span>
                     <span>الحصص</span>
                 </button>
-                <button onclick="app.switchTab('attendance')" data-tab="attendance" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
-                    <span class="tab-badge"><i class="fa-solid fa-user-check"></i></span>
-                    <span>الحضور</span>
-                </button>
-                <button onclick="app.switchTab('behavior')" data-tab="behavior" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
-                    <span class="tab-badge"><i class="fa-solid fa-star"></i></span>
-                    <span>السلوك</span>
-                </button>
-                <button onclick="app.switchTab('grades')" data-tab="grades" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
-                    <span class="tab-badge"><i class="fa-solid fa-award"></i></span>
-                    <span>الاختبارات</span>
-                </button>
-                <button onclick="app.switchTab('reports')" data-tab="reports" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
-                    <span class="tab-badge"><i class="fa-solid fa-chart-pie"></i></span>
-                    <span>التقارير</span>
-                </button>
             </div>
         </div>
     </nav>
@@ -130,6 +114,9 @@
         <section id="classWorkspaceView" class="space-y-6 hidden">
             <!-- Class Top Banner -->
             <div id="classHeaderCard" class="no-print"></div>
+
+            <!-- Lesson bar: settings (left), start the lesson (center), add (right) -->
+            <div id="lessonBar" class="no-print"></div>
 
             <!-- Tab Content Container -->
             <div id="tabContentArea" class="min-h-[420px]"></div>

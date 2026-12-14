@@ -1505,6 +1505,7 @@
 
             switchTab(tabName) {
                 sfx.play('click');
+                if (this.activeTab !== tabName) this.prevTab = this.activeTab;
                 this.activeTab = tabName;
                 this.animateNext = true;
                 this.rearrangeMode = false;
@@ -3685,6 +3686,57 @@
             /* ==========================================
                CIRCLE HOME: SEATS OR LIST, AND MANAGEMENT BUTTONS
                ========================================== */
+            /** Settings on the left, the big "start lesson" button in the middle, add on the right. */
+            renderLessonBar(cls) {
+                const bar = document.getElementById('lessonBar');
+                if (!bar) return;
+                // Inside a lesson: attendance, behaviour, tests and reports are reached from the lesson itself.
+                const lessonTabs = [['attendance', 'fa-user-check', 'الحضور'], ['behavior', 'fa-star', 'السلوك'], ['grades', 'fa-award', 'الاختبارات'], ['reports', 'fa-chart-pie', 'التقارير']];
+                if (this.activeTab === 'session' || lessonTabs.some(([k]) => k === this.activeTab)) {
+                    bar.innerHTML = `
+                        <div class="lesson-subbar" dir="rtl">
+                            <button onclick="app.switchTab('sessions')" class="lesson-icon-btn" aria-label="رجوع إلى الحصص"><i class="fa-solid fa-arrow-right"></i><span>الحصص</span></button>
+                            <div class="lesson-tabs" role="group" aria-label="أقسام الدرس">
+                                ${lessonTabs.map(([k, icon, label]) => `<button onclick="app.switchTab('${k}')" class="lesson-tab ${this.activeTab === k ? 'active' : ''}" aria-current="${this.activeTab === k}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                bar.innerHTML = `
+                    <div class="lesson-bar" dir="ltr">
+                        <div class="lesson-side start">
+                            <button onclick="app.openClassModal('${cls.id}')" class="lesson-icon-btn" aria-label="إعدادات الحلقة"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
+                        </div>
+                        <button onclick="app.startLesson('${cls.id}', this)" class="lesson-start" dir="rtl"><i class="fa-solid fa-play"></i><span>بدء الدرس</span></button>
+                        <div class="lesson-side end">
+                            <button onclick="app.openAddStudentMenu()" class="lesson-icon-btn" aria-label="إضافة"><i class="fa-solid fa-plus"></i><span>إضافة</span></button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            /** The button's colour spreads over the page, then the lesson opens on it. */
+            startLesson(classId, button) {
+                const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                if (reduce || !button) {
+                    this.openSessionClass(classId);
+                    return;
+                }
+                const rect = button.getBoundingClientRect();
+                const burst = document.createElement('div');
+                burst.className = 'lesson-burst';
+                burst.style.setProperty('--bx', `${rect.left + rect.width / 2}px`);
+                burst.style.setProperty('--by', `${rect.top + rect.height / 2}px`);
+                document.body.appendChild(burst);
+                requestAnimationFrame(() => requestAnimationFrame(() => burst.classList.add('grow')));
+                setTimeout(() => {
+                    this.openSessionClass(classId);
+                    burst.classList.add('fade');
+                    setTimeout(() => burst.remove(), 500);
+                }, 620);
+            },
+
             renderCircleHome(cls, container) {
                 const next = this.sessionBuckets(cls).upcoming.find(o => !o.cancelled);
                 const listMode = this.circleView === 'list';
@@ -4473,6 +4525,10 @@
 
             reciteDefaults(cls, studentId, type) {
                 const rec = this.ensureStudentQuranRecord(cls, studentId);
+                // The app remembers the surah of the student's last recitation and opens it there, with its errors.
+                const lastLog = rec.logs?.[0];
+                const lastSurah = lastLog && surahByName(lastLog.surahName);
+                if (lastSurah) return { surah: lastSurah.num, hint: Math.min(Math.max(1, lastLog.toAyah || 1), lastSurah.ayahs) };
                 const plan = rec.nextPlan || {};
                 const name = type === 'new' ? plan.newSurah : plan.revSurah;
                 const surah = surahByName(name) || ALL_SURAHS[77];
@@ -4841,7 +4897,7 @@
                 const surah = ALL_SURAHS[r.surah - 1];
                 const ayahs = this.quranText.get(r.surah) || [];
                 const head = this.splitBasmala(r.surah, ayahs[0] || '');
-                const types = [['new', 'حفظ جديد'], ['near', 'مراجعة قريبة'], ['far', 'مراجعة بعيدة']];
+                const types = [['new', 'تسميع جديد'], ['near', 'مراجعة قريبة'], ['far', 'مراجعة بعيدة']];
                 const colors = ['#e9b949', '#7cc8ba', '#93c0d6', '#e19ca5', '#c3a1c4'];
 
                 container.innerHTML = `
@@ -4855,8 +4911,8 @@
                                 </select>
                                 <button onclick="app.reciteStepStudent(1)" class="icon-btn" aria-label="الطالب التالي"><i class="fa-solid fa-chevron-left"></i></button>
                             </div>
-                            <div class="seg" role="group" aria-label="نوع التسميع">
-                                ${types.map(([k, l]) => `<button onclick="app.reciteSetType('${k}')" aria-pressed="${r.type === k}" class="${r.type === k ? 'active' : ''}">${l}</button>`).join('')}
+                            <div class="type-seg recite-type-${r.type}" role="group" aria-label="نوع التسميع">
+                                ${types.map(([k, l]) => `<button data-type="${k}" onclick="app.reciteSetType('${k}')" aria-pressed="${r.type === k}">${l}</button>`).join('')}
                             </div>
                         </div>
 
@@ -4899,14 +4955,14 @@
 
             renderRecitePicker(cls, container) {
                 const type = this.recite?.type || 'new';
-                const types = [['new', 'حفظ جديد'], ['near', 'مراجعة قريبة'], ['far', 'مراجعة بعيدة']];
+                const types = [['new', 'تسميع جديد'], ['near', 'مراجعة قريبة'], ['far', 'مراجعة بعيدة']];
                 container.innerHTML = `
-                    <div class="animate-pop space-y-3">
+                    <div class="animate-pop space-y-3 recite-type-${type}">
                         <div class="card p-4">
                             <h2 class="text-lg font-extrabold text-slate-900">جلسة التسميع</h2>
                             <p class="text-xs text-slate-500 mb-3">اختر نوع التسميع، ثم الطالب الذي تستمع إليه</p>
-                            <div class="seg" role="group" aria-label="نوع التسميع">
-                                ${types.map(([k, l]) => `<button onclick="app.recite = { ...(app.recite || {}), type: '${k}' }; app.renderClassWorkspace();" aria-pressed="${type === k}" class="${type === k ? 'active' : ''}">${l}</button>`).join('')}
+                            <div class="type-seg" role="group" aria-label="نوع التسميع">
+                                ${types.map(([k, l]) => `<button data-type="${k}" onclick="app.recite = { ...(app.recite || {}), type: '${k}' }; app.renderClassWorkspace();" aria-pressed="${type === k}">${l}</button>`).join('')}
                             </div>
                         </div>
                         ${cls.students.length ? `
@@ -5356,8 +5412,9 @@
                         isAct
                             ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
                             : 'text-slate-600 hover:bg-slate-100'
-                    }`;
+                    }${!isAct && btn.getAttribute('data-tab') === this.prevTab ? ' prev-tab' : ''}`;
                 });
+                this.renderLessonBar(cls);
 
                 // Render Selected Module
                 const container = document.getElementById('tabContentArea');
@@ -6517,7 +6574,7 @@
                         <!-- Header Info -->
                         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                             <div class="flex items-center gap-3">
-                                ${st.photo ? `<div class="student-photo-box">${this.photoHtml(st)}</div>` : `<div class="w-14 h-14 rounded-2xl ${st.avatarColor} text-white font-extrabold text-lg flex items-center justify-center">
+                                ${st.photo ? `<div class="student-photo-box round-photo">${this.photoHtml(st)}</div>` : `<div class="w-14 h-14 rounded-2xl ${st.avatarColor} text-white font-extrabold text-lg flex items-center justify-center">
                                     ${esc(this.getInitials(st.name))}
                                 </div>`}
                                 <div>
@@ -6834,7 +6891,7 @@
                 this.openModal(existing ? 'تعديل بيانات الطالب' : 'إضافة طالب جديد للحلقة', `
                     <form onsubmit="event.preventDefault(); app.saveStudentForm('${studentId || ''}');" class="space-y-4">
                         <div class="flex items-center gap-3">
-                            <div id="stuPhotoPreview" class="student-photo-box">${this.photoHtml({ photo: this.studentPhotoDraft })}</div>
+                            <div id="stuPhotoPreview" class="student-photo-box round-photo">${this.photoHtml({ photo: this.studentPhotoDraft })}</div>
                             <div class="flex flex-wrap gap-2">
                                 <label class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
                                     <i class="fa-solid fa-camera ml-1"></i>صورة الطالب
