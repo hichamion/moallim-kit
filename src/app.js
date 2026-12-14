@@ -1926,13 +1926,19 @@
             /* ==========================================
                INSIDE THE CLASSROOM: DESKS ON THE FLOOR
                ========================================== */
+            /** Boys in blue, girls in pink: used for the frame and the default picture. */
+            genderClass(st) {
+                return st.gender === 'ذكر' ? 'g-male' : (st.gender === 'أنثى' ? 'g-female' : '');
+            },
+
             photoHtml(st) {
                 if (st.photo) return `<img src="${esc(st.photo)}" alt="">`;
+                const [bg, body] = st.gender === 'ذكر' ? ['#dbeafe', '#3b82f6'] : (st.gender === 'أنثى' ? ['#fce7f3', '#db2777'] : ['#dfe3e0', '#9aa5a1']);
                 return `
                     <svg viewBox="0 0 60 60" aria-hidden="true">
-                        <rect width="60" height="60" fill="#dfe3e0"></rect>
-                        <circle cx="30" cy="24" r="12" fill="#9aa5a1"></circle>
-                        <path d="M9 60c0-14 9-21 21-21s21 7 21 21z" fill="#9aa5a1"></path>
+                        <rect width="60" height="60" fill="${bg}"></rect>
+                        <circle cx="30" cy="24" r="12" fill="${body}"></circle>
+                        <path d="M9 60c0-14 9-21 21-21s21 7 21 21z" fill="${body}"></path>
                     </svg>
                 `;
             },
@@ -1958,12 +1964,12 @@
                 const beh = this.getStudentBehaviorStats(cls, st.id);
                 const behaviorLevel = Math.max(8, Math.min(100, 50 + beh.net * 6));
                 return `
-                    <div class="desk-cell ${options.selected ? 'selected' : ''}" data-seat="${st.seatIndex}" data-student="${st.id}"
+                    <div class="desk-cell ${options.selected ? 'selected' : ''} ${this.genderClass(st)}" data-seat="${st.seatIndex}" data-student="${st.id}"
                         role="button" tabindex="0" onclick="${options.action}" aria-label="${esc(st.name)}${options.ribbonText ? `: ${options.ribbonText}` : ''}">
                         <div class="desk">
                             <div class="desk-name">${esc(this.shortName(st.name))}</div>
                             <div class="desk-top">
-                                <div class="desk-photo">${this.photoHtml(st)}</div>
+                                <div class="desk-photo ${this.genderClass(st)}">${this.photoHtml(st)}</div>
                                 ${options.ribbonText ? '' : `
                                     <div class="desk-bars" aria-hidden="true">
                                         <span class="bar" title="الحضور"><i class="good" style="height: ${att.rate ?? 0}%"></i></span>
@@ -3521,7 +3527,7 @@
                                 return `
                                     <div class="rec-card">
                                         <div class="flex items-center gap-2 mb-2">
-                                            <div class="rec-photo">${this.photoHtml(st)}</div>
+                                            <div class="rec-photo ${this.genderClass(st)}">${this.photoHtml(st)}</div>
                                             <strong class="flex-1 min-w-0 truncate text-slate-900">${esc(st.name)}</strong>
                                             <select id="s_${st.id}_att" aria-label="الحضور" class="${field} w-32 att-select">
                                                 <option value="">لم يُرصد</option>
@@ -3720,7 +3726,7 @@
             startLesson(classId, button) {
                 const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
                 if (reduce || !button) {
-                    this.openSessionClass(classId);
+                    this.startRecite();
                     return;
                 }
                 const rect = button.getBoundingClientRect();
@@ -3731,7 +3737,7 @@
                 document.body.appendChild(burst);
                 requestAnimationFrame(() => requestAnimationFrame(() => burst.classList.add('grow')));
                 setTimeout(() => {
-                    this.openSessionClass(classId);
+                    this.startRecite();
                     burst.classList.add('fade');
                     setTimeout(() => burst.remove(), 500);
                 }, 620);
@@ -3741,13 +3747,6 @@
                 const next = this.sessionBuckets(cls).upcoming.find(o => !o.cancelled);
                 const listMode = this.circleView === 'list';
                 container.innerHTML = `
-                    <div class="circle-actions no-print">
-                        <button onclick="app.startRecite()" class="tool-btn recite-start cta"><i class="fa-solid fa-book-open"></i><span>بدء جلسة التسميع</span></button>
-                        <button onclick="app.openStudentModal()" class="tool-btn"><i class="fa-solid fa-user-plus"></i><span>طالب</span></button>
-                        <button onclick="app.openBulkStudentsModal()" class="tool-btn"><i class="fa-solid fa-users"></i><span>عدة طلاب</span></button>
-                        <button onclick="app.openImportModal()" class="tool-btn"><i class="fa-solid fa-file-excel"></i><span>Excel</span></button>
-                        <button onclick="app.openClassModal('${cls.id}')" class="tool-btn"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
-                    </div>
                     <div class="circle-subbar no-print">
                         <div class="view-switch" role="group" aria-label="طريقة العرض">
                             <button onclick="app.setCircleView('seats')" aria-pressed="${!listMode}" class="${listMode ? '' : 'active'}"><i class="fa-solid fa-chair"></i><span>المقاعد</span></button>
@@ -4905,7 +4904,7 @@
                         <div class="recite-head card ${r.type === 'new' ? 'recite-theme-new' : 'recite-theme-revision'}">
                             <div class="student-switch">
                                 <button onclick="app.reciteStepStudent(-1)" class="icon-btn" aria-label="الطالب السابق"><i class="fa-solid fa-chevron-right"></i></button>
-                                <div class="rec-photo">${this.photoHtml(st)}</div>
+                                <div class="rec-photo ${this.genderClass(st)}">${this.photoHtml(st)}</div>
                                 <select aria-label="الطالب" onchange="app.reciteChooseStudent(this.value)" class="student-select">
                                     ${cls.students.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
                                 </select>
@@ -4974,7 +4973,7 @@
                                     const planText = type === 'new' ? `${plan.newSurah} ${plan.newFrom}-${plan.newTo}` : `${plan.revSurah} ${plan.revFrom}-${plan.revTo}`;
                                     return `
                                         <button onclick="app.startRecite('${st.id}', '${type}')" class="pick-card card text-right">
-                                            <div class="rec-photo">${this.photoHtml(st)}</div>
+                                            <div class="rec-photo ${this.genderClass(st)}">${this.photoHtml(st)}</div>
                                             <div class="min-w-0 flex-1">
                                                 <div class="font-extrabold text-slate-900 truncate">${esc(st.name)}</div>
                                                 <div class="text-[11px] text-slate-500 truncate">المقترح: ${esc(planText)}</div>
@@ -5391,19 +5390,17 @@
                 const headerCard = document.getElementById('classHeaderCard');
                 headerCard.className = 'no-print';
                 headerCard.innerHTML = `
-                    <div class="circle-hero" style="${cls.cover && CIRCLE_COVERS[cls.cover] ? `--cover:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : ''}">
-                        <div class="hero-avatar">${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<i class="fa-solid ${esc(cls.icon || 'fa-book-quran')}"></i>`}</div>
+                    <div class="circle-hero compact" style="${cls.cover && CIRCLE_COVERS[cls.cover] ? `--cover:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : ''}">
+                        <button onclick="app.showDashboard()" class="hero-back" aria-label="رجوع إلى الحلقات" title="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
                         <div class="hero-title">
                             <h1>${esc(cls.name)}${cls.code ? ` <small>(${esc(cls.code)})</small>` : ''}</h1>
                             <p>${cls.students.length} طلاب • ${esc(this.scheduleText(cls))}</p>
-                            <div class="hero-stats">
-                                <span><b>${fmtPct(attRate)}</b> حضور</span>
-                                <span><b>${fmtPct(avgGrade)}</b> درجات</span>
-                            </div>
                         </div>
-                        <button onclick="app.showDashboard()" class="hero-back" aria-label="رجوع إلى الحلقات" title="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="hero-avatar">${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<i class="fa-solid ${esc(cls.icon || 'fa-book-quran')}"></i>`}</div>
                     </div>
                 `;
+                const stats = document.getElementById('classNavStats');
+                if (stats) stats.innerHTML = `<span>حضور <b class="text-indigo-700">${fmtPct(attRate)}</b></span><span>درجات <b class="text-indigo-700">${fmtPct(avgGrade)}</b></span>`;
 
                 // Highlight Active Tab Button
                 document.querySelectorAll('.class-tab-btn').forEach(btn => {

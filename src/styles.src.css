@@ -2892,3 +2892,38 @@ html.dark .type-seg button[aria-pressed="true"] { background: var(--c); color: #
 }
 .lesson-tab:hover { background: #f1f5f9; }
 .lesson-tab.active { background: #059669; color: #fff; }
+
+/* ==========================================
+   COMPACT CIRCLE HEADER: name and picture on one row, stats beside the tabs
+   ========================================== */
+.circle-hero.compact {
+    min-height: 0 !important;
+    height: auto !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+}
+.circle-hero.compact .hero-title { text-align: right; flex: 1; }
+.circle-hero.compact .hero-title h1 { font-size: 17px; }
+.circle-hero.compact .hero-title p { font-size: 11px; }
+.circle-hero.compact .hero-avatar { width: 52px; height: 52px; border-radius: 14px; flex: none; }
+.circle-hero.compact .hero-back { flex: none; }
+.circle-hero.compact .hero-stats { display: none; }
+
+/* ==========================================
+   STUDENT PHOTOS: bigger, boys blue, girls pink
+   ========================================== */
+.desk-photo { width: 64px !important; height: 64px !important; }
+.desk-photo.g-male, .rec-photo.g-male { border-color: #3b82f6 !important; box-shadow: 0 0 0 2px #bfdbfe; }
+.desk-photo.g-female, .rec-photo.g-female { border-color: #ec4899 !important; box-shadow: 0 0 0 2px #fbcfe8; }
+.rec-photo.g-male, .rec-photo.g-female { border-width: 2px; border-style: solid; }
+.rec-photo { width: 42px !important; height: 42px !important; }
+
+/* Girls' desks are pink; boys' desks keep the wooden colour */
+.desk-cell.g-female .desk {
+    background: linear-gradient(180deg, #fbcfe8, #f472b6 62%, #db2777);
+    box-shadow: 0 3px 0 #9d174d, 0 6px 9px rgba(0, 0, 0, 0.26);
+}
+.desk-cell.g-female .desk-name { color: #500724; }
