@@ -1749,9 +1749,9 @@
 
                 return `
                     <div class="floor floor-office">
-                        <div class="office-window" aria-hidden="true">
+                        <button type="button" onclick="app.toggleTheme(event)" class="office-window" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
                             <span class="sky-disc"></span><span class="sky-star s1"></span><span class="sky-star s2"></span><span class="sky-star s3"></span>
-                        </div>
+                        </button>
                         <div class="office-frames">
                             ${frames.map(f => `
                                 <button onclick="${f.action}" class="wall-frame" title="${f.label}" aria-label="${f.label}">

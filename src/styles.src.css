@@ -3023,3 +3023,27 @@ html.dark .type-seg button[aria-pressed="true"] { background: var(--c); color: #
     .office-desk { width: 64px; }
     .office-sign { font-size: 7px; padding: 0 4px; top: -2px; }
 }
+
+/* Admin office: bigger icons, and the window in the middle switches day and night */
+.office-window {
+    padding: 0;
+    cursor: pointer;
+}
+.office-window:focus-visible { outline: 3px solid #f0b93f; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+    .office-window {
+        left: 50% !important;
+        translate: -50% 0 !important;
+        top: 6px;
+        width: 40px;
+        height: 60px;
+        border-width: 3px;
+        border-radius: 20px 20px 0 0;
+    }
+    .sky-disc { top: 9px; left: 8px; width: 14px; height: 14px; }
+    .office-frames { left: 6px; top: 8px; gap: 4px; }
+    .wall-frame { width: 30px; height: 34px; border-width: 2px; }
+    .wall-frame i { font-size: 14px; }
+    .office-desk { width: 92px; }
+}
