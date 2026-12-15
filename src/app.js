@@ -3711,6 +3711,11 @@
                 }
                 bar.innerHTML = `
                     <div class="lesson-bar" dir="ltr">
+                        <div class="lesson-identity">
+                            <button onclick="app.showDashboard()" class="lesson-icon-btn lesson-back" aria-label="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
+                            <div class="lesson-avatar">${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<i class="fa-solid ${esc(cls.icon || 'fa-book-quran')}"></i>`}</div>
+                            <div class="lesson-name"><strong>${esc(cls.name)}</strong><span>${cls.students.length} طلاب</span></div>
+                        </div>
                         <div class="lesson-side start">
                             <button onclick="app.openClassModal('${cls.id}')" class="lesson-icon-btn" aria-label="إعدادات الحلقة"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
                         </div>

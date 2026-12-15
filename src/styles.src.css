@@ -2927,3 +2927,99 @@ html.dark .type-seg button[aria-pressed="true"] { background: var(--c); color: #
     box-shadow: 0 3px 0 #9d174d, 0 6px 9px rgba(0, 0, 0, 0.26);
 }
 .desk-cell.g-female .desk-name { color: #500724; }
+
+/* Desktop: the name and back button stay in the circle hero; the lesson bar is only the three actions */
+.lesson-identity { display: none; }
+
+/* ==========================================
+   PHONE: one compact row for back, picture, name and the three actions
+   ========================================== */
+@media (max-width: 760px) {
+    #classHeaderCard { display: none; }
+    .lesson-bar {
+        display: flex;
+        direction: rtl;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        margin: 0 0 8px;
+        border-radius: 14px;
+    }
+    .lesson-identity {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+    }
+    .lesson-side { display: contents; }
+    .lesson-back,
+    .lesson-bar .lesson-icon-btn { padding: 6px 8px; font-size: 12px; border-radius: 10px; }
+    .lesson-bar .lesson-icon-btn span { display: none; }
+    .lesson-avatar {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        overflow: hidden;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(135deg, #2f8176, #1f5d5f);
+    }
+    .lesson-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .lesson-name { min-width: 0; text-align: right; }
+    .lesson-name strong { display: block; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lesson-name span { display: block; font-size: 10px; color: #64748b; }
+    .lesson-start { padding: 7px 12px; font-size: 12px; box-shadow: none; animation: none; flex: none; }
+    .lesson-start span { white-space: nowrap; }
+}
+
+/* Phone: the admin office takes about half its old height */
+@media (max-width: 760px) {
+    .floor-office { min-height: 0 !important; height: 150px; flex-wrap: nowrap !important; align-items: flex-end; gap: 6px; padding: 0 6px; }
+    .office-window { top: 8px; left: 8px; right: auto; translate: none; width: 30px; height: 46px; border-width: 3px; border-radius: 15px 15px 0 0; }
+    .office-frames { position: absolute; top: 10px; left: 44px; order: 0; width: auto; gap: 4px; }
+    .wall-frame { width: 20px; height: 24px; border-width: 2px; font-size: 9px; }
+    .notice-board, body .notice-board { flex: 1 1 auto; width: auto; margin: 0 !important; padding: 5px 7px; font-size: 10px; align-self: flex-end; rotate: 0deg; order: 0; }
+    .notice-board strong { font-size: 11px; }
+    .note-date, .note-line { font-size: 10px; }
+    .note-link { font-size: 10px; min-height: 20px !important; }
+    .office-desk { width: 92px; margin: 0 0 -2px; order: 1; }
+    .office-sign { font-size: 8px; padding: 0 5px; left: 4px; }
+    .school-roof { height: 34px; font-size: 13px; }
+    .school-roof .roof-btn { min-height: 28px !important; }
+}
+
+/* Phone: seat and session controls in one small row */
+@media (max-width: 760px) {
+    .circle-subbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+    .circle-subbar .view-switch { flex: none; }
+    .circle-subbar .view-switch button { padding: 4px 8px; font-size: 11px; min-height: 28px; }
+    .next-chip { flex: none; max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; padding: 4px 8px; }
+    .class-tab-btn { padding: 6px 8px !important; }
+}
+
+/* Phone: compact tab icons, one small row of seat actions */
+@media (max-width: 760px) {
+    .class-tab-btn .tab-badge { width: 30px !important; height: 30px !important; }
+    .class-tab-btn > span:last-child { font-size: 10px !important; }
+    .class-toolbar { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin-bottom: 6px; }
+    .class-toolbar .tool-btn { flex: none; padding: 5px 9px !important; font-size: 11px !important; min-height: 30px !important; }
+    .lesson-start { padding: 6px 10px !important; }
+}
+
+/* Phone: the admin office, smaller again */
+@media (max-width: 760px) {
+    .floor-office { height: 100px; padding: 0 4px; gap: 4px; }
+    .office-window { top: 6px; left: 6px; width: 22px; height: 34px; border-width: 2px; border-radius: 11px 11px 0 0; }
+    .office-frames { top: 8px; left: 32px; gap: 3px; }
+    .wall-frame { width: 14px; height: 18px; border-width: 1.5px; font-size: 7px; }
+    .notice-board, body .notice-board { padding: 3px 5px; font-size: 9px; }
+    .notice-board strong { font-size: 10px; }
+    .note-date, .note-line, .note-link { font-size: 9px; }
+    .note-link { min-height: 16px !important; }
+    .office-desk { width: 64px; }
+    .office-sign { font-size: 7px; padding: 0 4px; top: -2px; }
+}
