@@ -514,6 +514,7 @@
                 icon: /^fa-[a-z0-9-]{1,40}$/.test(raw.icon) ? raw.icon : 'fa-book-open',
                 code: cleanText(raw.code, 40),
                 cover: ['mushaf', 'mosque', 'children', 'anime', 'geometric', 'minarets'].includes(raw.cover) ? raw.cover : '',
+                sticker: ['quran', 'mosque', 'crescent', 'lantern', 'book', 'pencil', 'globe', 'star'].includes(raw.sticker) ? raw.sticker : 'quran',
                 notes: cleanText(raw.notes, 1000),
                 termStart: /^\d{4}-\d{2}-\d{2}$/.test(raw.termStart || '') ? raw.termStart : '',
                 termEnd: /^\d{4}-\d{2}-\d{2}$/.test(raw.termEnd || '') ? raw.termEnd : '',
@@ -571,6 +572,18 @@
         }
 
         /** Built-in covers a teacher can pick for a circle; each is a small original illustration. */
+        /** Stickers: the picture a circle shows on its door and header when it has no photo of its own. */
+        const STICKERS = {
+            quran: { label: 'المصحف', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#1d5b57"/><path d="M50 35C40 29 27 29 20 33V71C27 67 40 67 50 73C60 67 73 67 80 71V33C73 29 60 29 50 35Z" fill="#f6ecd2" stroke="#d4a853" stroke-width="2.5"/><path d="M50 35V73" stroke="#b8862f" stroke-width="2"/><path d="M27 44H43M27 52H43M57 44H73M57 52H73" stroke="#c9b27a" stroke-width="2"/></svg>` },
+            mosque: { label: 'المسجد', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#27566e"/><path d="M26 70V52C26 38 36 31 50 31C64 31 74 38 74 52V70Z" fill="#f5d27f"/><circle cx="50" cy="27" r="3" fill="#f5d27f"/><rect x="16" y="46" width="7" height="24" fill="#f5d27f"/><path d="M12.5 46L19.5 36L26.5 46Z" fill="#f5d27f"/><rect x="18" y="70" width="64" height="5" rx="1" fill="#f5d27f"/><path d="M42 70V60C42 55 46 52 50 52C54 52 58 55 58 60V70Z" fill="#27566e"/></svg>` },
+            crescent: { label: 'الهلال', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#2b2f6e"/><circle cx="46" cy="52" r="21" fill="#f5d27f"/><circle cx="56" cy="46" r="18" fill="#2b2f6e"/><polygon points="72.0,22.0 74.0,27.2 79.6,27.5 75.2,31.1 76.7,36.5 72.0,33.4 67.3,36.5 68.8,31.1 64.4,27.5 70.0,27.2" fill="#fff"/></svg>` },
+            lantern: { label: 'الفانوس', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#7a4a1f"/><path d="M50 20V30" stroke="#d4a853" stroke-width="2.5"/><path d="M37 36H63L58 29H42Z" fill="#d4a853"/><path d="M40 36H60L65 62H35Z" fill="#f5d27f" stroke="#b8862f" stroke-width="2"/><circle cx="50" cy="49" r="8" fill="#fff3c4"/><path d="M36 62H64L59 70H41Z" fill="#d4a853"/></svg>` },
+            book: { label: 'كتاب تعليمي', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#c2552f"/><rect x="28" y="26" width="44" height="50" rx="4" fill="#fff7e6" stroke="#7a3b1f" stroke-width="2"/><rect x="24" y="26" width="9" height="50" rx="2" fill="#7a3b1f"/><rect x="40" y="38" width="22" height="4" rx="2" fill="#c2552f"/><rect x="40" y="48" width="22" height="4" rx="2" fill="#c2552f"/><rect x="40" y="58" width="14" height="4" rx="2" fill="#c2552f"/></svg>` },
+            pencil: { label: 'القلم والدفتر', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#2f6f8f"/><g transform="rotate(-45 50 50)"><rect x="42" y="18" width="16" height="50" fill="#f5b82e"/><rect x="42" y="18" width="16" height="7" fill="#e0796b"/><rect x="42" y="58" width="16" height="4" fill="#c9d3d8"/><polygon points="42,68 58,68 50,82" fill="#f2d7b0"/><polygon points="47,76 53,76 50,82" fill="#4a3426"/></g></svg>` },
+            globe: { label: 'الأرض', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#1f6f9a"/><circle cx="50" cy="50" r="25" fill="#3fa34d"/><path d="M38 36C44 33 48 40 44 46C40 52 34 50 32 56C30 62 38 66 40 70C36 66 30 60 30 52C30 44 34 38 38 36Z" fill="#a9d18e"/><path d="M58 40C64 38 70 44 66 50C62 56 68 60 70 64C66 66 60 62 58 56C56 50 54 44 58 40Z" fill="#a9d18e"/><ellipse cx="50" cy="50" rx="10" ry="25" fill="none" stroke="#dff3ff" stroke-width="1.5"/></svg>` },
+            star: { label: 'النجمة', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#b23a4b"/><polygon points="50.0,26.0 56.5,43.1 74.7,44.0 60.5,55.4 65.3,73.0 50.0,63.0 34.7,73.0 39.5,55.4 25.3,44.0 43.5,43.1" fill="#f5d27f" stroke="#b8862f" stroke-width="2"/></svg>` },
+        };
+
         const CIRCLE_COVERS = {
             mushaf: { label: 'مصحف مفتوح', svg: '<rect width="200" height="120" fill="#1d5b57"/><path d="M100 36c-20-10-44-10-66 0v58c22-10 46-10 66 0 20-10 44-10 66 0V36c-22-10-46-10-66 0z" fill="#fbf3dc"/><path d="M100 36v58" stroke="#c29340" stroke-width="3"/><path d="M48 58h40M48 68h40M48 78h30M112 58h40M112 68h40M112 78h30" stroke="#2f8176" stroke-width="2.5" stroke-linecap="round"/>' },
             mosque: { label: 'مسجد', svg: '<rect width="200" height="120" fill="#27566e"/><circle cx="150" cy="30" r="12" fill="#f5d27f"/><path d="M30 120V80c0-18 14-30 30-30s30 12 30 30v40M40 62c0-12 10-20 20-20s20 8 20 20" fill="#f3ead2"/><path d="M92 120V74c0-20 16-34 34-34s34 14 34 34v46" fill="#f3ead2"/><path d="M100 46l10-18 10 18" fill="none" stroke="#c29340" stroke-width="3"/>' },
@@ -1818,8 +1831,8 @@
                                 <div class="door-room" aria-hidden="true"></div>
                                 <div role="button" tabindex="0" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}">
                                     <div class="door-plate bg-gradient-to-l ${theme.bgGrad}">
-                                        ${cls.photo ? `<img class="plate-photo" src="${esc(cls.photo)}" alt="">` : ''}
-                                        <strong>${esc(cls.name)}</strong>
+                                        ${this.classVisualHtml(cls, 'plate-photo')}
+                                        <strong class="circle-name">${esc(cls.name)}</strong>
                                         <span>${esc(cls.subject)}</span>
                                     </div>
                                     <span class="door-panel"></span>
@@ -1926,6 +1939,13 @@
                 `);
             },
 
+            /** A circle's picture: its own photo if it has one, otherwise its sticker. */
+            classVisualHtml(cls, extra = '') {
+                if (cls.photo) return `<img class="${extra}" src="${esc(cls.photo)}" alt="">`;
+                const sticker = STICKERS[cls.sticker] || STICKERS.quran;
+                return `<span class="sticker ${extra}" aria-hidden="true">${sticker.svg}</span>`;
+            },
+
             /** One doorway: the two leaves are cut from the picture itself, so closed doors look untouched. */
             doorwayHtml(door, band, cls, isNew, timeline) {
                 const box = [0, band[0], BUILDING.width, band[1] - band[0]];
@@ -1978,8 +1998,8 @@
                         ${live ? '<span class="bld-glow" aria-hidden="true"></span>' : ''}
                         <button onclick="app.openDoor('${cls.id}', event)" class="bld-enter" aria-label="فتح ${esc(cls.name)}">
                             <span class="bld-plate">
-                                ${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<span class="bld-seal bg-gradient-to-l ${theme.bgGrad}"></span>`}
-                                <strong>${esc(cls.name)}</strong>
+                                ${this.classVisualHtml(cls, 'bld-sticker')}
+                                <strong class="circle-name">${esc(cls.name)}</strong>
                                 <small>${esc(cls.subject)}</small>
                             </span>
                         </button>
@@ -3969,8 +3989,8 @@
                     <div class="lesson-bar" dir="ltr">
                         <div class="lesson-identity">
                             <button onclick="app.showDashboard()" class="lesson-icon-btn lesson-back" aria-label="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
-                            <div class="lesson-avatar">${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<i class="fa-solid ${esc(cls.icon || 'fa-book-quran')}"></i>`}</div>
-                            <div class="lesson-name"><strong>${esc(cls.name)}</strong><span>${cls.students.length} طلاب</span></div>
+                            <div class="lesson-avatar">${this.classVisualHtml(cls)}</div>
+                            <div class="lesson-name"><strong class="circle-name">${esc(cls.name)}</strong><span>${cls.students.length} طلاب</span></div>
                         </div>
                         <div class="lesson-side start">
                             <button onclick="app.openClassModal('${cls.id}')" class="lesson-icon-btn" aria-label="إعدادات الحلقة"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
@@ -5605,7 +5625,7 @@
                                         <span class="inline-block text-[11px] font-bold bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-full mb-1.5">
                                             ${esc(cls.room || 'قاعة دراسية')}
                                         </span>
-                                        <h2 class="text-xl font-extrabold leading-snug">${esc(cls.name)}</h2>
+                                        <h2 class="circle-name text-xl font-extrabold leading-snug">${esc(cls.name)}</h2>
                                         <p class="text-white/90 text-xs sm:text-sm font-medium mt-0.5">${esc(cls.subject)}</p>
                                     </div>
                                     <div class="flex items-center gap-1" onclick="event.stopPropagation()">
@@ -5690,6 +5710,12 @@
                 const attRate = this.getClassAttendanceRate(cls);
                 const avgGrade = this.getClassAverageGrade(cls);
 
+                const pageCover = cls.cover && CIRCLE_COVERS[cls.cover] ? `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : '';
+                const workspace = document.getElementById('classWorkspaceView');
+                workspace.classList.toggle('has-page-cover', !!pageCover);
+                if (pageCover) workspace.style.setProperty('--page-cover', pageCover);
+                else workspace.style.removeProperty('--page-cover');
+
                 // Update Top Class Banner
                 const headerCard = document.getElementById('classHeaderCard');
                 headerCard.className = 'no-print';
@@ -5697,10 +5723,10 @@
                     <div class="circle-hero compact" style="${cls.cover && CIRCLE_COVERS[cls.cover] ? `--cover:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : ''}">
                         <button onclick="app.showDashboard()" class="hero-back" aria-label="رجوع إلى الحلقات" title="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
                         <div class="hero-title">
-                            <h1>${esc(cls.name)}${cls.code ? ` <small>(${esc(cls.code)})</small>` : ''}</h1>
+                            <h1 class="circle-name">${esc(cls.name)}${cls.code ? ` <small>(${esc(cls.code)})</small>` : ''}</h1>
                             <p>${cls.students.length} طلاب • ${esc(this.scheduleText(cls))}</p>
                         </div>
-                        <div class="hero-avatar">${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<i class="fa-solid ${esc(cls.icon || 'fa-book-quran')}"></i>`}</div>
+                        <div class="hero-avatar">${this.classVisualHtml(cls)}</div>
                     </div>
                 `;
                 const stats = document.getElementById('classNavStats');
@@ -6693,7 +6719,7 @@
                             <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <div class="text-xs font-bold text-indigo-600">تقرير أداء الحلقة الشامل — مُعلّم كِت</div>
-                                    <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">${esc(cls.name)} — ${esc(cls.subject)}</h2>
+                                    <h2 class="circle-name text-xl font-extrabold text-slate-900 mt-0.5">${esc(cls.name)} — ${esc(cls.subject)}</h2>
                                     <p class="text-xs text-slate-500">${esc(cls.room)} | تاريخ التقرير: ${getTodayStr(0)}</p>
                                 </div>
                                 <div class="flex items-center gap-4 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 text-center">
@@ -7014,6 +7040,19 @@
                             </div>
                         </div>
 
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">ستيكر الحلقة</label>
+                            <div class="cover-grid" role="radiogroup">
+                                ${Object.entries(STICKERS).map(([key, st]) => `
+                                    <label class="cover-choice">
+                                        <input type="radio" name="clsStickerRadio" value="${key}" ${(existing?.sticker || 'quran') === key ? 'checked' : ''} class="sr-only">
+                                        <span class="cover-thumb sticker-thumb">${st.svg}</span>
+                                        <span class="text-[10px] font-bold text-slate-600">${esc(st.label)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label for="clsCodeInput" class="block text-xs font-bold text-slate-700 mb-1">رمز الحلقة</label>
@@ -7104,6 +7143,7 @@
                 }
                 const sessions = cleanSessions(this.sessionDraft);
                 const coverChoice = document.querySelector('input[name="clsCoverRadio"]:checked')?.value || '';
+                const stickerChoice = document.querySelector('input[name="clsStickerRadio"]:checked')?.value || 'quran';
                 const termStart = this.readDateInput('clsTermStart', 'بداية الفترة الدراسية');
                 const termEnd = this.readDateInput('clsTermEnd', 'نهاية الفترة الدراسية');
                 if (termStart === null || termEnd === null) return;
@@ -7114,6 +7154,7 @@
                     termEnd,
                     photo: this.classPhotoDraft,
                     cover: coverChoice,
+                    sticker: stickerChoice,
                     schedulePlan: plan
                 };
                 if (extra.termStart && extra.termEnd && extra.termStart > extra.termEnd) {

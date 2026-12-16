@@ -3320,3 +3320,99 @@ html.dark .home-style-btn { color: #dfe6e3; background: rgba(255, 255, 255, 0.08
 html.dark .bld-title > span { color: #f0dcaa; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
 .bld-frames.under-calendar { top: calc(42.3% + 11.5cqw); left: 24.7%; width: auto; translate: -50% 0; }
 .bld-desk span { bottom: auto; top: -24px; }
+
+/* Arabswell: the display face for the names (the building, the circles and the brand) */
+.bld-title > span,
+.bld-desk span,
+.bld-plate strong,
+.bld-plate small,
+.circle-name,
+.hero-title h1,
+.lesson-name strong,
+.brand-name {
+    font-family: 'Arabswell', 'Cairo', sans-serif;
+}
+/* The centre's name: carved straight into the stone, no panel behind it */
+.bld-title > span {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 5.4cqw;
+    font-weight: 400;
+    color: #5b3a1c;
+    text-shadow: 0 1px 0 rgba(255, 246, 222, 0.6), 0 -1px 0 rgba(42, 25, 9, 0.55);
+}
+html.dark .bld-title > span { color: #efd9a4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55); }
+/* The office label: large, written just above the desk */
+.bld-desk span {
+    top: -40px;
+    padding: 2px 16px;
+    font-size: 9cqw;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Stickers: a picture stuck on the paper of a door, or on a header */
+.sticker { display: inline-block; width: 40px; height: 40px; flex: none; }
+.sticker svg { display: block; width: 100%; height: 100%; }
+.sticker-thumb { display: inline-block; width: 46px; height: 46px; border-radius: 12px; background: #fff; }
+.sticker-thumb svg { width: 100%; height: 100%; display: block; }
+.bld-sticker {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    translate: -50% 0;
+    width: 44px;
+    height: 44px;
+    z-index: 2;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.bld-sticker.sticker svg, .bld-plate img.bld-sticker { width: 100%; height: 100%; }
+.hero-avatar .sticker, .lesson-avatar .sticker { width: 100%; height: 100%; }
+
+/* The circle's cover fills the whole page behind its tabs and lists */
+#classWorkspaceView.has-page-cover {
+    padding: 12px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 252, 244, 0.9), rgba(255, 252, 244, 0.95)), var(--page-cover) center / cover no-repeat;
+}
+html.dark #classWorkspaceView.has-page-cover {
+    background: linear-gradient(180deg, rgba(15, 25, 24, 0.9), rgba(15, 25, 24, 0.95)), var(--page-cover) center / cover no-repeat;
+}
+/* The sticker sits on the top edge of the paper, so the name starts below it */
+.bld-plate:not(.new) { padding-top: 30px; }
+/* The office name: no panel, exactly the width of the desk, sitting directly on top of it */
+.bld-desk span {
+    left: 0;
+    right: 0;
+    width: 100%;
+    translate: 0 0;
+    top: auto;
+    bottom: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 9.4cqw;
+    line-height: 1;
+    text-align: center;
+    color: #5b3a1c;
+    text-shadow: 0 1px 0 rgba(255, 246, 222, 0.6), 0 -1px 0 rgba(42, 25, 9, 0.55);
+}
+html.dark .bld-desk span { color: #efd9a4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55); }
+/* The circle's details read in the normal face, small and clear; only its name keeps the display face, a little larger */
+.bld-plate small { font-family: 'Cairo', sans-serif; font-size: 10.5px; font-weight: 700; }
+.bld-plate strong { font-size: 15px; }
+/* The office name and the centre's name in clear, light lettering with a dark edge */
+.bld-desk span, html.dark .bld-desk span {
+    color: #fffaf0;
+    text-shadow: 0 0 2px rgba(30, 18, 6, 0.9), 0 1px 3px rgba(30, 18, 6, 0.75);
+}
+.bld-title > span, html.dark .bld-title > span {
+    color: #fffaf0;
+    text-shadow: 0 0 2px rgba(30, 18, 6, 0.9), 0 1px 3px rgba(30, 18, 6, 0.75);
+}
