@@ -188,6 +188,27 @@
         /**
          * Color Themes Configuration for Classes
          */
+        /* The building on the home page is one picture (day and night), cut into bands that can be stacked for more circles.
+           Units are the picture's own, 924 x 2000. Doors are listed right to left, the order they are read in. */
+        const BUILDING = {
+            width: 924,
+            height: 2000,
+            office: [30, 577],
+            floors: [
+                { band: [577, 1137], doors: [
+                    { rect: [579.1, 760.9, 174.1, 369.5], seam: 87.3, lamp: 735, shape: [[0.0, 369.5], [0.0, 172.7], [6.4, 167.3], [12.7, 149.1], [6.4, 126.4], [1.4, 94.5], [2.3, 71.8], [9.5, 46.8], [24.5, 26.4], [45.0, 10.5], [67.7, 2.7], [87.3, 0.0], [106.7, 2.7], [129.3, 10.5], [149.7, 26.4], [164.6, 46.8], [171.8, 71.8], [172.7, 94.5], [167.8, 126.4], [161.4, 149.1], [167.8, 167.3], [174.1, 172.7], [174.1, 369.5]] },
+                    { rect: [163.6, 760.9, 189.1, 369.1], seam: 94.1, lamp: 735, shape: [[0.0, 369.1], [0.0, 177.3], [7.7, 171.8], [9.5, 159.1], [3.6, 135.5], [0.9, 99.1], [2.7, 71.8], [11.4, 48.2], [27.3, 28.6], [50.0, 11.8], [72.7, 3.2], [94.1, 0.0], [115.7, 3.2], [138.6, 11.8], [161.6, 28.6], [177.6, 48.2], [186.3, 71.8], [188.2, 99.1], [185.4, 135.5], [179.5, 159.1], [181.3, 171.8], [189.1, 177.3], [189.1, 369.1]] }
+                ] },
+                { band: [1137, 1692], doors: [
+                    { rect: [571.8, 1301.4, 189.1, 365.9], seam: 94.5, lamp: 1290, shape: [[0.0, 365.9], [0.0, 152.7], [5.0, 149.1], [6.8, 140.9], [2.3, 121.8], [0.5, 99.1], [2.3, 76.4], [11.4, 51.4], [26.4, 28.6], [46.8, 11.8], [69.5, 2.7], [94.5, 0.0], [119.5, 2.7], [142.3, 11.8], [162.7, 28.6], [177.7, 51.4], [186.8, 76.4], [188.6, 99.1], [186.8, 121.8], [182.3, 140.9], [184.1, 149.1], [189.1, 152.7], [189.1, 365.9]] },
+                    { rect: [162.3, 1297.3, 190.9, 370.0], seam: 95.5, lamp: 1290, shape: [[0.0, 370.0], [0.0, 156.8], [5.0, 153.2], [6.8, 146.4], [2.3, 130.5], [0.0, 107.7], [1.4, 80.5], [10.5, 53.2], [26.4, 28.2], [46.8, 12.3], [69.5, 3.2], [95.5, 0.0], [121.4, 3.2], [144.1, 12.3], [164.5, 28.2], [180.5, 53.2], [189.5, 80.5], [190.9, 107.7], [188.6, 130.5], [184.1, 146.4], [185.9, 153.2], [190.9, 156.8], [190.9, 370.0]] }
+                ] }
+            ],
+            pavement: [1692, 1830]
+        };
+
+        const CLASS_FILE_KIND = 'moallemkit-class';
+
         const CLASS_THEMES = {
             indigo: {
                 name: 'أخضر الواحة',
@@ -1051,6 +1072,8 @@
             CLOUD_DIRTY_KEY: 'moallemkit_cloud_dirty',
             SNAPSHOT_KEY: 'moallemkit_snapshots',
             THEME_KEY: 'moallemkit_theme',
+            HOME_STYLE_KEY: 'moallemkit_home_style',
+            homeStyle: 'antique',
             ACCOUNT_REV_KEY: 'moallemkit_account_revision',
             ACCOUNT_UID_KEY: 'moallemkit_account_uid',
             ACCOUNT_LAST_KEY: 'moallemkit_account_last_sync',
@@ -1122,6 +1145,7 @@
                 this.cloudRevision = revision === null ? null : Number(revision);
                 this.cloudLastSync = localStorage.getItem(this.CLOUD_LAST_KEY) || '';
                 this.themeMode = localStorage.getItem(this.THEME_KEY) || 'auto';
+                this.homeStyle = localStorage.getItem(this.HOME_STYLE_KEY) === 'drawn' ? 'drawn' : 'antique';
                 this.applyTheme();
                 this.updateThemeChoices();
                 this.loadData();
@@ -1718,29 +1742,7 @@
                 return 4;
             },
 
-            officeHtml() {
-                const now = new Date();
-                const greeting = now.getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
-                const gregorian = `${WEEK_DAYS[now.getDay()]} ${fmtDate(dateToIso(now))}`;
-                let hijri = '';
-                try {
-                    hijri = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-                } catch (e) {
-                    hijri = '';
-                }
-
-                const timeline = this.todayTimeline(now);
-                const current = timeline.find(s => s.state === 'now');
-                const next = timeline.find(s => s.state === 'next');
-                const focus = current || next;
-                let notice = `<div class="note-line">${timeline.length ? 'انتهت مواعيد اليوم' : 'لا مواعيد اليوم'}</div>`;
-                if (focus) {
-                    notice = `
-                        <div class="note-line">${current ? `<span class="live-dot"></span> ${this.sessionLabel(focus.cls)} الآن، يتبقى ${this.durationText(focus.endsIn)}` : `${this.sessionLabel(focus.cls)} التالية بعد ${this.durationText(focus.startsIn)}`}</div>
-                        <button onclick="app.openDoor('${focus.cls.id}', event)" class="note-link">${esc(focus.cls.name)} • <span dir="ltr">${esc(focus.start)}</span></button>
-                    `;
-                }
-
+            drawnOfficeHtml() {
                 const frames = [
                     { icon: 'fa-gear', label: 'الإعدادات', action: 'app.openSettingsModal()' },
                     { icon: 'fa-calendar-days', label: 'الجدول', action: 'app.showSchedule()' },
@@ -1758,6 +1760,9 @@
                                     <i class="fa-solid ${f.icon}"></i>
                                 </button>
                             `).join('')}
+                        </div>
+                        <div class="office-frames office-archive">
+                            <button onclick="app.openArchiveModal()" class="wall-frame" title="أرشيف الحلقات" aria-label="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i></button>
                         </div>
                         <button onclick="app.openOfficeModal()" class="office-desk" title="مكتب الإدارة" aria-label="مكتب الإدارة">
                             ${this.officeDeskSvg()}
@@ -1823,24 +1828,14 @@
                                 </div>
                             </div>
                             ${this.plantSvg(idx)}
-                            <button onclick="app.confirmTrashClass('${cls.id}')" class="door-trash" title="نقل الحلقة إلى سلة المهملات" aria-label="حذف ${esc(cls.name)}"><span class="mac-trash" aria-hidden="true"></span></button>
                             ${live ? '<span class="door-badge now">الآن</span>' : (today ? `<span class="door-badge" dir="ltr">${esc(today.start)}</span>` : '')}
-                            ${this.editBuilding ? `
-                                <div class="door-tools">
-                                    <button onclick="app.openClassModal('${cls.id}')" title="إعدادات الحلقة"><i class="fa-solid fa-pen"></i></button>
-                                    <button onclick="app.duplicateClass('${cls.id}')" title="نسخ الحلقة"><i class="fa-solid fa-copy"></i></button>
-                                    <button onclick="app.archiveClass('${cls.id}')" title="أرشفة الحلقة"><i class="fa-solid fa-box-archive"></i></button>
-                                    <button onclick="app.confirmTrashClass('${cls.id}')" title="حذف الحلقة"><i class="fa-solid fa-trash"></i></button>
-                                </div>
-                            ` : ''}
+                            ${this.editBuilding ? '<span class="door-edit" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>' : ''}
                         </div>
                     </div>
                 `;
             },
 
-            renderHomeHero() {
-                const box = document.getElementById('schoolBuilding');
-                if (!box) return;
+            drawnBuildingHtml() {
                 const classes = this.activeClasses();
                 const archivedCount = this.data.classes.filter(c => c.archived && !c.deletedAt).length;
                 const trashCount = this.data.classes.filter(c => c.deletedAt).length;
@@ -1859,17 +1854,18 @@
                 for (let i = 0; i < doors.length; i += perFloor) floors.push(doors.slice(i, i + perFloor));
                 while (floors.length < 2) floors.push([]);
 
-                box.innerHTML = `
+                this.renderedFloorSize = perFloor;
+                return `
                     <div class="school">
                         <div class="school-roof">
                             <span>مركز التحفيظ</span>
                             <button onclick="app.toggleBuildingEdit()" class="roof-btn">${this.editBuilding ? 'تم' : 'تعديل'}</button>
                             <div class="roof-end">
                                 ${archivedCount ? `<button onclick="app.openArchiveModal()" class="roof-btn" title="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i> ${archivedCount}</button>` : ''}
-                                <button onclick="app.openTrashModal()" class="roof-btn" title="سلة المهملات" aria-label="سلة المهملات"><span class="mac-trash" aria-hidden="true"></span> ${trashCount || ''}</button>
+                                <button onclick="app.openTrashModal()" class="roof-btn" title="الحذف وسلة المهملات" aria-label="الحذف وسلة المهملات"><span class="mac-trash" aria-hidden="true"></span> ${trashCount || ''}</button>
                             </div>
                         </div>
-                        ${this.officeHtml()}
+                        ${this.drawnOfficeHtml()}
                         ${floors.map((list, i) => `
                             <div class="floor" aria-label="الطابق ${i + 1}">
                                 <div class="floor-doors" style="grid-template-columns: repeat(${perFloor}, minmax(0, 1fr))">${list.join('')}</div>
@@ -1877,7 +1873,155 @@
                         `).join('')}
                     </div>
                 `;
-                this.renderedFloorSize = perFloor;
+            },
+
+            /** One piece of the building picture, placed inside `box`. All numbers are in picture units (924 x 2000). */
+            pictureStyle([x, y, w, h], box) {
+                const pct = n => `${+n.toFixed(4)}%`;
+                return [
+                    `left:${pct(((x - box[0]) / box[2]) * 100)}`,
+                    `top:${pct(((y - box[1]) / box[3]) * 100)}`,
+                    `width:${pct((w / box[2]) * 100)}`,
+                    `height:${pct((h / box[3]) * 100)}`,
+                    `background-size:${pct((BUILDING.width / w) * 100)} ${pct((BUILDING.height / h) * 100)}`,
+                    `background-position:${pct(w < BUILDING.width ? (x / (BUILDING.width - w)) * 100 : 0)} ${pct((y / (BUILDING.height - h)) * 100)}`
+                ].join(';');
+            },
+
+            /** A horizontal band of the picture: the office, a floor with two doors, or the pavement. */
+            bandHtml(band, extraClass, label, content) {
+                const box = [0, band[0], BUILDING.width, band[1] - band[0]];
+                return `
+                    <div class="bld-band ${extraClass}" style="aspect-ratio:${box[2]} / ${box[3]}" ${label ? `role="group" aria-label="${label}"` : ''}>
+                        <div class="bld-pic bld-back" style="${this.pictureStyle(box, box)}" aria-hidden="true"></div>
+                        ${content}
+                    </div>
+                `;
+            },
+
+            officeHtml() {
+                const frames = [
+                    { icon: 'fa-gear', label: 'الإعدادات', action: 'app.openSettingsModal()' },
+                    { icon: 'fa-calendar-days', label: 'الجدول', action: 'app.showSchedule()' },
+                    { icon: 'fa-cloud', label: 'السحابة', action: 'app.openSettingsModal()' }
+                ];
+                const archivedCount = this.data.classes.filter(c => c.archived && !c.deletedAt).length;
+                const trashCount = this.data.classes.filter(c => c.deletedAt).length;
+                return this.bandHtml(BUILDING.office, 'bld-office', 'الإدارة', `
+                    <div class="bld-title">
+                        <button onclick="app.toggleBuildingEdit()" class="bld-btn">${this.editBuilding ? 'تم' : 'تعديل'}</button>
+                        <span>مركز التحفيظ</span>
+                        <div class="bld-title-end">
+                            <button onclick="app.openTrashModal()" class="bld-btn" title="الحذف وسلة المهملات" aria-label="الحذف وسلة المهملات"><span class="mac-trash" aria-hidden="true"></span> ${trashCount || ''}</button>
+                        </div>
+                    </div>
+                    <div class="bld-frames">
+                        ${frames.map(f => `<button onclick="${f.action}" class="bld-frame" title="${f.label}" aria-label="${f.label}"><i class="fa-solid ${f.icon}"></i></button>`).join('')}
+                    </div>
+                    <button type="button" onclick="app.toggleTheme(event)" class="bld-window" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري"></button>
+                    <div class="bld-frames behind-desk">
+                        <button onclick="app.openArchiveModal()" class="bld-frame" title="أرشيف الحلقات" aria-label="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i>${archivedCount ? `<b>${archivedCount}</b>` : ''}</button>
+                    </div>
+                    <button onclick="app.openOfficeModal()" class="bld-desk" title="مكتب الإدارة" aria-label="مكتب الإدارة"><span>الإدارة</span></button>
+                `);
+            },
+
+            /** One doorway: the two leaves are cut from the picture itself, so closed doors look untouched. */
+            doorwayHtml(door, band, cls, isNew, timeline) {
+                const box = [0, band[0], BUILDING.width, band[1] - band[0]];
+                const [x, y, w, h] = door.rect;
+                const at = `left:${((x / box[2]) * 100).toFixed(4)}%;top:${(((y - box[1]) / box[3]) * 100).toFixed(4)}%;width:${((w / box[2]) * 100).toFixed(4)}%;height:${((h / box[3]) * 100).toFixed(4)}%`;
+                const slot = `left:${(((x + w / 2 - 170) / box[2]) * 100).toFixed(4)}%;width:${((340 / box[2]) * 100).toFixed(4)}%`;
+                const outline = (from, width) => `polygon(${door.shape.map(([px, py]) => `${(((px - from) / width) * 100).toFixed(2)}% ${((py / h) * 100).toFixed(2)}%`).join(',')})`;
+                const lamp = [x + door.seam - 22, door.lamp, 44, 46];
+                if (!cls) {
+                    // No circle here yet: the doorway is walled up with the building's own stone and its lantern is out.
+                    const right = x > BUILDING.width / 2;
+                    const dark = [right ? 424 : 0, box[1], 500, box[3]];
+                    // Courses of clean stone from the office wall, cut along their joints so they stack without a visible seam.
+                    const courses = [[532, 340, 186, 132], [165, 340, 186, 130], [532, 387, 186, 85]];
+                    const total = courses.reduce((sum, c) => sum + c[3], 0);
+                    let top = 0;
+                    const stones = courses.map(source => {
+                        const html = `<span class="bld-pic" style="${this.pictureStyle(source, source)};top:${(top / total * 100).toFixed(2)}%;height:${(source[3] / total * 100 + 0.2).toFixed(2)}%"></span>`;
+                        top += source[3];
+                        return html;
+                    }).join('');
+                    return `
+                        <div class="bld-pic bld-off bld-unlit ${right ? 'right' : 'left'}" style="${this.pictureStyle(dark, box)}" aria-hidden="true"></div>
+                        <div class="bld-door" style="${at}" aria-hidden="true">
+                            <span class="bld-wall" style="clip-path:${outline(0, w)}">${stones}</span>
+                            <span class="bld-pic bld-off bld-lamp" style="${this.pictureStyle(lamp, door.rect)}"></span>
+                        </div>
+                        ${isNew ? `
+                            <div class="bld-slot" style="${slot}">
+                                <button onclick="app.openClassModal()" class="bld-enter" aria-label="حلقة جديدة">
+                                    <span class="bld-plate new"><i class="fa-solid fa-plus"></i><strong>حلقة جديدة</strong></span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    `;
+                }
+
+                const theme = CLASS_THEMES[cls.theme] || CLASS_THEMES.indigo;
+                const live = timeline.find(s => s.cls.id === cls.id && s.state === 'now');
+                const today = timeline.find(s => s.cls.id === cls.id && s.state !== 'done');
+                const leaf = (side, from, width) => `<span class="bld-pic bld-leaf ${side}" style="${this.pictureStyle([x + from, y, width, h], door.rect)};clip-path:${outline(from, width)}"></span>`;
+                return `
+                    <div class="bld-door" id="door_${cls.id}" style="${at}" aria-hidden="true">
+                        <span class="bld-room" style="clip-path:${outline(0, w)}"></span>
+                        ${leaf('left', 0, door.seam)}
+                        ${leaf('right', door.seam, w - door.seam)}
+                        <span class="bld-pic bld-lamp" style="${this.pictureStyle(lamp, door.rect)}"></span>
+                    </div>
+                    <div class="bld-slot" style="${slot}">
+                        ${live ? '<span class="bld-glow" aria-hidden="true"></span>' : ''}
+                        <button onclick="app.openDoor('${cls.id}', event)" class="bld-enter" aria-label="فتح ${esc(cls.name)}">
+                            <span class="bld-plate">
+                                ${cls.photo ? `<img src="${esc(cls.photo)}" alt="">` : `<span class="bld-seal bg-gradient-to-l ${theme.bgGrad}"></span>`}
+                                <strong>${esc(cls.name)}</strong>
+                                <small>${esc(cls.subject)}</small>
+                            </span>
+                        </button>
+                        ${live ? '<span class="bld-badge now">الآن</span>' : (today ? `<span class="bld-badge" dir="ltr">${esc(today.start)}</span>` : '')}
+                        ${this.editBuilding ? '<span class="door-edit" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>' : ''}
+                    </div>
+                `;
+            },
+
+            renderHomeHero() {
+                const box = document.getElementById('schoolBuilding');
+                // A door that is opening must not be redrawn under the teacher's finger.
+                if (!box || this.doorOpening) return;
+                box.classList.toggle('pictured', this.homeStyle === 'antique');
+                box.innerHTML = this.homeStyle === 'antique' ? this.antiqueBuildingHtml() : this.drawnBuildingHtml();
+            },
+
+            /** The home page design is a choice of this device, like the day and night mode. */
+            setHomeStyle(style) {
+                this.homeStyle = style === 'drawn' ? 'drawn' : 'antique';
+                localStorage.setItem(this.HOME_STYLE_KEY, this.homeStyle);
+                sfx.play('click');
+                this.renderHomeHero();
+                document.querySelectorAll('[data-home-style]').forEach(btn => {
+                    btn.setAttribute('aria-pressed', String(btn.dataset.homeStyle === this.homeStyle));
+                });
+            },
+
+            antiqueBuildingHtml() {
+                const classes = this.activeClasses();
+                const timeline = this.todayTimeline();
+                // Two doors on every floor, and always one free doorway for a new circle.
+                const floorCount = Math.max(2, Math.ceil((classes.length + 1) / 2));
+                const floors = Array.from({ length: floorCount }, (_, i) => {
+                    const floor = BUILDING.floors[i % BUILDING.floors.length];
+                    const doors = floor.doors.map((door, j) => {
+                        const n = i * 2 + j;
+                        return this.doorwayHtml(door, floor.band, classes[n], n === classes.length, timeline);
+                    });
+                    return this.bandHtml(floor.band, 'bld-floor', `الطابق ${i + 1}`, doors.join(''));
+                });
+                return `<div class="bld">${this.officeHtml()}${floors.join('')}${this.bandHtml(BUILDING.pavement, 'bld-pavement', '', '')}</div>`;
             },
 
             toggleBuildingEdit() {
@@ -1885,17 +2029,128 @@
                 this.renderHomeHero();
             },
 
-            /** The door swings open before the classroom appears. */
+            /** Everything that can be done to a circle from the home page, reached through "تعديل". */
+            openClassActions(classId) {
+                const cls = this.data.classes.find(c => c.id === classId);
+                if (!cls) return;
+                const actions = [
+                    ['fa-pen', 'تعديل الحلقة', 'الاسم والمواعيد والصورة', `app.openClassModal('${cls.id}')`],
+                    ['fa-share-nodes', 'إرسال الحلقة', 'ملف فيه طلابها وسجلاتها لمحفّظ آخر أو جهاز آخر', `app.confirmSendClass('${cls.id}')`],
+                    ['fa-copy', 'نسخ الحلقة', 'نسخة بالطلاب والإعدادات دون السجلات', `app.closeModal(); app.duplicateClass('${cls.id}')`],
+                    ['fa-box-archive', 'أرشفة الحلقة', 'تُخفى من الواجهة وتبقى في الأرشيف', `app.archiveClass('${cls.id}')`],
+                    ['fa-trash', 'حذف الحلقة', 'تُنقل إلى سلة المهملات ويمكن استعادتها', `app.confirmTrashClass('${cls.id}')`]
+                ];
+                this.openModal(esc(cls.name), `
+                    <div class="space-y-2">
+                        ${actions.map(([icon, title, text, action]) => `
+                            <button onclick="${action}" class="w-full flex items-center gap-3 text-right p-3 rounded-xl border ${icon === 'fa-trash' ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}">
+                                <span class="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 ${icon === 'fa-trash' ? 'bg-rose-600' : 'bg-indigo-600'}"><i class="fa-solid ${icon}"></i></span>
+                                <span><strong class="block text-sm ${icon === 'fa-trash' ? 'text-rose-700' : 'text-slate-900'}">${title}</strong><span class="text-xs text-slate-500">${text}</span></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `);
+            },
+
+            confirmSendClass(classId) {
+                const cls = this.data.classes.find(c => c.id === classId);
+                if (!cls) return;
+                this.openModal('إرسال الحلقة', `
+                    <div class="space-y-4 text-sm text-slate-600">
+                        <p>سيُجهَّز ملف فيه <b>${esc(cls.name)}</b> كاملة: ${cls.students.length} طلاب مع هواتف أوليائهم وصورهم وسجلاتهم. أرسله إلى من تثق به فقط.</p>
+                        <p class="text-xs text-slate-500">من يستلمه يفتح التطبيق، ثم الإعدادات، ثم يستورد الملف، فتُضاف الحلقة إلى حلقاته دون أن يتغير شيء عنده.</p>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">تراجع</button>
+                            <button onclick="app.sendClass('${cls.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">إرسال الملف</button>
+                        </div>
+                    </div>
+                `);
+            },
+
+            /** Opens the phone's share sheet with the file, or downloads it where sharing files is not possible. */
+            async sendClass(classId) {
+                const cls = this.data.classes.find(c => c.id === classId);
+                if (!cls) return;
+                const text = JSON.stringify({ kind: CLASS_FILE_KIND, class: cls });
+                const name = `${cls.name.replace(/[\s/\\:*?"<>|]+/g, '_')}`;
+                this.closeModal();
+                // Some browsers share text files but not JSON; the content is the same.
+                const files = [['json', 'application/json'], ['txt', 'text/plain']].map(([ext, type]) => new File([text], `${name}.${ext}`, { type }));
+                const file = files.find(f => navigator.canShare?.({ files: [f] }));
+                if (file) {
+                    try {
+                        await navigator.share({ files: [file], title: cls.name });
+                        return;
+                    } catch (e) {
+                        if (e.name === 'AbortError') return;
+                    }
+                }
+                this.downloadBlob(text, 'application/json', `${name}.json`);
+                this.showToast('حُمّل ملف الحلقة، أرسله من تنزيلاتك');
+            },
+
+            /** A received circle is added beside the others; nothing already here is replaced. */
+            confirmReceiveClass(raw) {
+                const [cls] = sanitizeData({ classes: [raw] }).classes;
+                if (this.data.classes.some(c => c.id === cls.id)) cls.id = `cls_${Date.now()}`;
+                Object.assign(cls, { archived: false, deletedAt: '' });
+                this.receivedClass = cls;
+                this.openModal('إضافة حلقة مستلمة', `
+                    <div class="space-y-4">
+                        <p class="text-sm text-slate-600">ستُضاف <b>${esc(cls.name)}</b> وفيها ${cls.students.length} طلاب إلى حلقاتك. لن يتغير شيء من بياناتك الحالية.</p>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">تراجع</button>
+                            <button onclick="app.receiveClass()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">إضافة الحلقة</button>
+                        </div>
+                    </div>
+                `);
+            },
+
+            receiveClass() {
+                if (!this.receivedClass) return;
+                this.data.classes.push(this.receivedClass);
+                this.receivedClass = null;
+                this.saveData();
+                this.closeModal();
+                this.showDashboard();
+                this.showToast('أُضيفت الحلقة');
+            },
+
+            /** Both leaves swing inward from the middle while the view moves through the doorway. */
             openDoor(classId, event) {
+                if (this.doorOpening) return;
                 sfx.play('click');
+                if (this.editBuilding) {
+                    this.openClassActions(classId);
+                    return;
+                }
                 const door = document.getElementById(`door_${classId}`);
+                const building = door?.closest('.bld');
                 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
                 if (!door || reduced || document.visibilityState !== 'visible') {
                     this.openClass(classId, 'seating');
                     return;
                 }
+                this.doorOpening = true;
+                if (!building) {
+                    // The drawn building: one leaf swings on its hinge.
+                    door.classList.add('open');
+                    setTimeout(() => {
+                        this.doorOpening = false;
+                        this.openClass(classId, 'seating');
+                    }, 420);
+                    return;
+                }
+                const d = door.getBoundingClientRect();
+                const b = building.getBoundingClientRect();
+                building.style.transformOrigin = `${d.left - b.left + d.width / 2}px ${d.top - b.top + d.height * 0.6}px`;
                 door.classList.add('open');
-                setTimeout(() => this.openClass(classId, 'seating'), 420);
+                door.nextElementSibling?.classList.add('opening');
+                building.classList.add('entering-door');
+                setTimeout(() => {
+                    this.doorOpening = false;
+                    this.openClass(classId, 'seating');
+                }, 850);
             },
 
             openOfficeModal() {
@@ -3928,7 +4183,8 @@
 
             openTrashModal() {
                 const trashed = this.data.classes.filter(c => c.deletedAt);
-                this.openModal('🗑 سلة المهملات', trashed.length ? `
+                const present = this.data.classes.length - trashed.length;
+                this.openModal('الحذف وسلة المهملات', `${trashed.length ? `
                     <div class="space-y-2">
                         ${trashed.map(c => `
                             <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
@@ -3942,8 +4198,50 @@
                                 </div>
                             </div>
                         `).join('')}
+                        ${trashed.length > 1 ? '<button onclick="app.restoreAllFromTrash()" class="w-full p-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">استعادة الكل</button>' : ''}
                     </div>
-                ` : '<p class="text-sm text-slate-500">سلة المهملات فارغة.</p>');
+                ` : '<p class="text-sm text-slate-500">سلة المهملات فارغة.</p>'}
+                ${present ? `
+                    <div class="mt-5 pt-4 border-t border-slate-200 space-y-2">
+                        <button onclick="app.confirmTrashCenter()" class="w-full flex items-center gap-3 text-right p-3 rounded-xl bg-rose-50 border border-rose-200">
+                            <span class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-trash"></i></span>
+                            <span><strong class="block text-sm text-rose-700">حذف المركز كاملًا</strong><span class="text-xs text-slate-500">كل الحلقات مع طلابها وسجلاتها</span></span>
+                        </button>
+                        <p class="text-xs text-slate-500">لحذف حلقة واحدة أو أرشفتها أو إرسالها: اضغط «تعديل» ثم الحلقة.</p>
+                    </div>
+                ` : ''}`);
+            },
+
+            confirmTrashCenter() {
+                const present = this.data.classes.filter(c => !c.deletedAt);
+                const students = present.reduce((sum, c) => sum + c.students.length, 0);
+                this.openModal('حذف المركز كاملًا', `
+                    <div class="space-y-4">
+                        <p class="text-sm text-slate-600">ستُنقل كل الحلقات (${present.length}، ومنها المؤرشفة) وفيها ${students} طالبًا إلى سلة المهملات. لن يُمحى شيء نهائيًا، ويمكنك استعادتها من السلة.</p>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">تراجع</button>
+                            <button onclick="app.trashCenter()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">نعم، احذف المركز</button>
+                        </div>
+                    </div>
+                `);
+            },
+
+            trashCenter() {
+                const now = new Date().toISOString();
+                this.data.classes.filter(c => !c.deletedAt).forEach(c => { c.deletedAt = now; });
+                this.editBuilding = false;
+                this.saveData();
+                this.closeModal();
+                this.showDashboard();
+                this.showToast('نُقلت كل الحلقات إلى سلة المهملات');
+            },
+
+            restoreAllFromTrash() {
+                this.data.classes.forEach(c => { c.deletedAt = ''; });
+                this.saveData();
+                this.closeModal();
+                this.renderDashboard();
+                this.showToast('استُعيدت كل الحلقات');
             },
 
             /* ==========================================
@@ -7113,6 +7411,12 @@
                                 `).join('')}
                             </div>
                             <p class="text-[11px] text-slate-500">التلقائي: ليلي من السابعة مساءً حتى السادسة صباحًا.</p>
+                            <div class="text-xs font-bold text-slate-700 pt-1">واجهة الدخول</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${[['antique', 'العتيق'], ['drawn', 'المرسوم']].map(([style, label]) => `
+                                    <button data-home-style="${style}" onclick="app.setHomeStyle('${style}')" aria-pressed="${this.homeStyle === style}" class="home-style-btn">${label}</button>
+                                `).join('')}
+                            </div>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -7205,7 +7509,7 @@
                                 <label class="p-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-upload"></i>
                                     <span>استيراد ملف بيانات</span>
-                                    <input type="file" accept=".json" onchange="app.importBackupJSON(event)" class="hidden">
+                                    <input type="file" accept=".json,.txt" onchange="app.importBackupJSON(event)" class="hidden">
                                 </label>
                             </div>
                             <details class="text-xs">
@@ -7639,7 +7943,9 @@
 
             importFromText(text, sourceLabel) {
                 try {
-                    this.confirmReplaceData(sanitizeData(JSON.parse(text)), sourceLabel);
+                    const parsed = JSON.parse(text);
+                    if (parsed?.kind === CLASS_FILE_KIND) this.confirmReceiveClass(parsed.class);
+                    else this.confirmReplaceData(sanitizeData(parsed), sourceLabel);
                 } catch (e) {
                     this.showToast('البيانات غير صالحة، ولم يتغير شيء', 'error');
                 }
@@ -7737,7 +8043,7 @@
                 });
                 window.addEventListener('resize', () => {
                     const home = !document.getElementById('dashboardView').classList.contains('hidden');
-                    if (home && this.doorsPerFloor() !== this.renderedFloorSize) this.renderHomeHero();
+                    if (home && this.homeStyle === 'drawn' && this.doorsPerFloor() !== this.renderedFloorSize) this.renderHomeHero();
                 });
                 window.addEventListener('online', () => this.scheduleCloudSync());
                 // Paper is always printed in the day theme.

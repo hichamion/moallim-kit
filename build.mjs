@@ -68,7 +68,7 @@ const LUCIDE = {
   'fa-file-code': 'file-code', 'fa-file-export': 'file-output', 'fa-floppy-disk': 'save', 'fa-folder-open': 'folder-open',
   'fa-folder-plus': 'folder-plus', 'fa-graduation-cap': 'graduation-cap', 'fa-hard-drive': 'hard-drive', 'fa-house': 'house',
   'fa-layer-group': 'layers', 'fa-magnifying-glass': 'search', 'fa-map': 'map', 'fa-moon': 'moon', 'fa-mosque': 'book-open-text',
-  'fa-pen': 'pencil', 'fa-pen-to-square': 'square-pen', 'fa-phone': 'phone', 'fa-plus': 'plus', 'fa-plus-circle': 'circle-plus', 'fa-play': 'play',
+  'fa-pen': 'pencil', 'fa-pen-to-square': 'square-pen', 'fa-phone': 'phone', 'fa-plus': 'plus', 'fa-plus-circle': 'circle-plus', 'fa-play': 'play', 'fa-share-nodes': 'share-2',
   'fa-print': 'printer', 'fa-right-from-bracket': 'log-out', 'fa-right-left': 'arrow-right-left', 'fa-rotate-left': 'rotate-ccw',
   'fa-shuffle': 'shuffle', 'fa-sliders': 'sliders-horizontal', 'fa-sun': 'sun', 'fa-table-cells-large': 'layout-grid',
   'fa-up-down-left-right': 'move', 'fa-upload': 'upload', 'fa-user-magnifying-glass': 'user-search', 'fa-users': 'users',
@@ -251,13 +251,16 @@ self.addEventListener('fetch', (event) => {
 }
 
 mkdirSync(join(root, 'dist'), { recursive: true });
-const image = (file) => `data:image/jpeg;base64,${read(file, null).toString('base64')}`;
+const image = (file) => `data:image/${file.endsWith('.webp') ? 'webp' : 'jpeg'};base64,${read(file, null).toString('base64')}`;
 const QURAN_GZ = quranGz();
 const css = (buildCairo() + buildAmiriQuran() + buildFontAwesome() + buildTailwind() + buildIcons())
   .replace(/__BG_APP__/g, () => image('src/assets/bg-app.jpg'))
   .replace(/__BG_CIRCLE__/g, () => image('src/assets/bg-circle.jpg'))
   .replace(/__BG_REVISION__/g, () => image('src/assets/bg-revision.jpg'))
-  .replace(/__BG_NEW__/g, () => image('src/assets/bg-new.jpg'));
+  .replace(/__BG_NEW__/g, () => image('src/assets/bg-new.jpg'))
+  .replace(/__BUILDING_DAY__/g, () => image('src/assets/building-day.webp'))
+  .replace(/__BUILDING_NIGHT_OFF__/g, () => image('src/assets/building-night-off.webp'))
+  .replace(/__BUILDING_NIGHT__/g, () => image('src/assets/building-night.webp'));
 const logo = `data:image/jpeg;base64,${read('src/assets/logo-96.jpg', null).toString('base64')}`;
 const account = buildAccount();
 const html = page({ test: false, css, account });

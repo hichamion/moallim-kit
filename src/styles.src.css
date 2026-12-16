@@ -3047,3 +3047,242 @@ html.dark .type-seg button[aria-pressed="true"] { background: var(--c); color: #
     .wall-frame i { font-size: 14px; }
     .office-desk { width: 92px; }
 }
+
+/* ==========================================
+   HOME: the building picture, day and night
+   ========================================== */
+.bld-pic {
+    position: absolute;
+    background-image: url("__BUILDING_DAY__");
+    background-repeat: no-repeat;
+}
+
+html.dark .bld-pic { background-image: url("__BUILDING_NIGHT__"); }
+
+#schoolBuilding.pictured { overflow: hidden; max-width: 600px; margin-inline: auto; border-radius: 18px; box-shadow: 0 14px 34px rgba(40, 28, 10, 0.28); }
+
+/* The picture is laid out left to right whatever the page direction is */
+.bld { direction: ltr; container-type: inline-size; background: #b79a6c; }
+html.dark .bld { background: #2b2c33; }
+.bld button { direction: rtl; min-width: 0 !important; min-height: 0 !important; }
+
+.bld-band { position: relative; width: 100%; }
+/* One pixel of overlap hides hairlines between the bands */
+.bld-back { margin-top: -0.5px; padding-bottom: 1px; }
+
+.bld.entering-door {
+    pointer-events: none;
+    transform: scale(2.1);
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.5, 0, 0.75, 0.6) 0.28s, opacity 0.24s ease-in 0.6s;
+}
+
+/* Doors */
+.bld-door { position: absolute; perspective: 60cqw; }
+.bld-room {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 62%, #fff3cf 0%, #f3d48f 38%, #a8733a 78%, #5b3818 100%);
+}
+.bld-leaf { transition: transform 0.6s cubic-bezier(0.45, 0, 0.3, 1), filter 0.6s ease; }
+.bld-leaf.left { transform-origin: left center; }
+.bld-leaf.right { transform-origin: right center; }
+.bld-door.open .bld-leaf { filter: brightness(0.62); }
+.bld-door.open .bld-leaf.left { transform: rotateY(76deg); }
+.bld-door.open .bld-leaf.right { transform: rotateY(-76deg); }
+/* The lantern hangs in front of the door, so it stays still while the leaves move */
+.bld-lamp { clip-path: polygon(8% 0, 92% 0, 92% 52%, 82% 72%, 60% 90%, 50% 100%, 40% 90%, 18% 72%, 8% 52%); }
+
+/* Everything the teacher presses or reads at a doorway */
+.bld-slot { position: absolute; top: 5%; bottom: 0; pointer-events: none; }
+.bld-slot > * { pointer-events: auto; }
+.bld-enter { position: absolute; inset: 14% 20% 0; border-radius: 45% 45% 0 0; cursor: pointer; }
+.bld-enter:focus-visible { outline: 3px solid #f0b93f; outline-offset: 2px; }
+/* The circle's name on a scrap of an old letter: thin enough to show the door behind it */
+.bld-plate {
+    position: absolute;
+    bottom: 9%;
+    left: 50%;
+    translate: -50% 0;
+    rotate: -1.2deg;
+    display: block;
+    width: 25cqw;
+    max-width: 146px;
+    padding: 13px 9px 9px;
+    color: #3a2109;
+    text-align: center;
+    line-height: 1.3;
+    text-shadow: 0 0 2px #ffefc9, 0 0 4px rgba(255, 239, 201, 0.9), 0 0 7px rgba(255, 239, 201, 0.6);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 110' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.5' cy='.5' r='.72'%3E%3Cstop offset='.35' stop-color='%23f6e7c1' stop-opacity='.3'/%3E%3Cstop offset='.8' stop-color='%23e3c68d' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%239a6a32' stop-opacity='.5'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M6.0 7.0L13.2 3.8L20.5 6.8L27.7 3.6L34.9 5.0L42.2 8.4L49.4 6.7L56.6 6.4L63.8 11.1L71.1 5.3L78.3 5.0L85.5 4.3L92.8 6.7L100.0 6.4L107.2 4.5L114.5 5.6L121.7 6.4L128.9 5.0L136.2 7.0L143.4 6.4L150.6 8.0L157.8 4.9L165.1 4.0L172.3 8.8L179.5 3.6L186.8 7.4L196.0 6.0L195.0 12.5L194.4 19.1L195.8 25.6L193.9 32.1L191.7 38.7L194.8 45.2L195.7 51.7L193.4 58.3L191.5 64.8L192.5 71.3L196.1 77.9L193.4 84.4L191.8 90.9L194.3 97.5L194.0 105.7L186.8 102.8L179.5 103.3L172.3 106.9L165.1 102.6L157.8 103.9L150.6 104.0L143.4 103.3L136.2 106.4L128.9 104.1L121.7 107.6L114.5 105.5L107.2 105.5L100.0 105.4L92.8 102.3L85.5 102.2L78.3 102.1L71.1 101.9L63.8 101.5L56.6 105.3L49.4 103.2L42.2 102.0L34.9 106.6L27.7 104.2L20.5 103.2L13.2 105.8L8.3 104.0L4.2 97.5L3.5 90.9L8.5 84.4L7.0 77.9L7.6 71.3L6.2 64.8L5.1 58.3L7.6 51.7L7.8 45.2L7.7 38.7L4.6 32.1L5.3 25.6L4.9 19.1L7.0 12.5Z' fill='url%28%23a%29' stroke='%236f4519' stroke-opacity='.85' stroke-width='1.6'/%3E%3Cpath d='M8 39Q100 36 192 40M8 73Q100 76 192 72' fill='none' stroke='%237a4f20' stroke-opacity='.16' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+    transition: opacity 0.18s ease;
+}
+.bld-plate strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13.5px; font-weight: 900; }
+.bld-plate small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 9.5px; font-weight: 800; }
+html.dark .bld-plate { color: #fff3d6; text-shadow: 0 1px 2px #1d0f02, 0 0 4px rgba(29, 15, 2, 0.95), 0 0 8px rgba(29, 15, 2, 0.6); }
+/* A wax seal keeps the circle's own colour */
+.bld-seal {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    translate: -50% 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 48% 52% 45% 55%;
+    box-shadow: inset 0 0 0 2.5px rgba(0, 0, 0, 0.18), inset 1px 1px 2px rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.bld-plate img { display: block; width: 30px; height: 30px; margin: -28px auto 1px; border-radius: 50%; border: 2px solid #8d6234; object-fit: cover; }
+.bld-plate.new { padding-top: 10px; rotate: 1deg; }
+.bld-plate.new strong { font-size: 12.5px; }
+
+/* An empty doorway: stone instead of a door, and an unlit lantern */
+.bld-wall { position: absolute; inset: 0; overflow: hidden; }
+.bld-wall > .bld-pic { left: 0 !important; width: 100% !important; }
+.bld-wall::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(30, 16, 4, 0.5), transparent 16%, transparent 88%, rgba(30, 16, 4, 0.3)), linear-gradient(180deg, rgba(30, 16, 4, 0.55), transparent 30%);
+}
+html.dark .bld-off { background-image: url("__BUILDING_NIGHT_OFF__"); }
+.bld-unlit { display: none; }
+html.dark .bld-unlit { display: block; mask-composite: intersect; }
+.bld-unlit.left { mask-image: linear-gradient(90deg, #000 84%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 93%, transparent); }
+.bld-unlit.right { mask-image: linear-gradient(270deg, #000 84%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 93%, transparent); }
+
+/* "تعديل": a pencil on every door says that pressing it opens the circle's options */
+.door-edit {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid #f7ecd0;
+    font-size: 17px;
+    color: #fff;
+    background: #1f6f66;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.5);
+    pointer-events: none !important;
+}
+.door-unit .door-edit { top: 62%; }
+
+.bld-slot.opening > :not(.bld-enter), .bld-slot.opening .bld-plate { opacity: 0; }
+
+.bld-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #4a3212;
+    background: #f7ecd0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.bld-badge.now { color: #fff; background: #b23a4b; }
+/* The lantern shines while the circle's session is on */
+.bld-glow {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 60%;
+    aspect-ratio: 1;
+    translate: -50% -12%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 214, 120, 0.85), rgba(255, 190, 80, 0.3) 40%, transparent 70%);
+    animation: bldGlow 2.6s ease-in-out infinite;
+}
+@keyframes bldGlow { 50% { opacity: 0.6; } }
+
+/* Office */
+.bld-title {
+    position: absolute;
+    top: 28.5%;
+    left: 5%;
+    right: 5%;
+    height: 34px;
+    direction: rtl;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+.bld-title > span {
+    padding: 4px 16px;
+    border-radius: 9px;
+    border: 1.5px solid #e2c27e;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(180deg, #2f8176, #1f5d5f);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.bld-title > .bld-btn { justify-self: start; }
+.bld-title-end { justify-self: end; display: flex; gap: 6px; }
+.bld-btn {
+    height: 34px;
+    min-width: 40px !important;
+    padding: 0 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(40, 28, 12, 0.74);
+}
+
+.bld-frames { position: absolute; top: 56%; left: 7.2%; width: 35%; display: flex; justify-content: center; gap: 2.2cqw; }
+.bld-frames.behind-desk { left: 60%; width: 32%; }
+.bld-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 9.6cqw;
+    height: 9.6cqw;
+    max-width: 50px;
+    max-height: 50px;
+    border-radius: 6px;
+    border: 2.5px solid #7c4d24;
+    font-size: 18px;
+    color: #1f5d5f;
+    background: #fbf5e4;
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
+}
+.bld-frame b { position: absolute; top: -8px; right: -8px; min-width: 18px; padding: 0 4px; border-radius: 99px; font-size: 11px; line-height: 18px; color: #fff; background: #b23a4b; }
+html.dark .bld-frame { color: #f0d79a; background: #2a2620; border-color: #8d6234; }
+
+.bld-window { position: absolute; left: 42.7%; top: 61%; width: 14.7%; height: 35%; border-radius: 40% 40% 4px 4px; cursor: pointer; }
+.bld-window:focus-visible, .bld-desk:focus-visible { outline: 3px solid #f0b93f; }
+.bld-desk { position: absolute; left: 69%; top: 82%; width: 25.500%; height: 18%; cursor: pointer; }
+.bld-desk span {
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    translate: -50% 0;
+    padding: 1px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    background: #1f5d5f;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* Phone: the building runs from edge to edge */
+@media (max-width: 640px) {
+    #schoolBuilding.pictured { margin-inline: -16px; border-radius: 0; max-width: none; }
+}
+
+.home-style-btn { padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 800; color: rgb(51 65 85); background: rgb(241 245 249); }
+html.dark .home-style-btn { color: #dfe6e3; background: rgba(255, 255, 255, 0.08); }
+.home-style-btn[aria-pressed="true"] { color: #fff !important; background: #1f6f66 !important; }
+
+/* The drawn office: the archive hangs on the wall behind the desk */
+.office-frames.office-archive { left: auto; right: 34px; }
