@@ -508,6 +508,7 @@
                 id: requireSafeId(raw.id),
                 name: cleanText(raw.name, 200) || 'حلقة بدون اسم',
                 subject: cleanText(raw.subject, 200),
+                teacher: cleanText(raw.teacher, 120),
                 room: cleanText(raw.room, 200),
                 schedule: cleanText(raw.schedule, 200),
                 theme: Object.hasOwn(CLASS_THEMES, raw.theme) ? raw.theme : 'indigo',
@@ -570,6 +571,18 @@
             if (log?.reviewKind === 'near') return 'مراجعة قريبة';
             return 'مراجعة';
         }
+
+        /** The outline of one tab: a lobed arch with a pointed tip, in a 100 x 180 box. */
+        const ARCH_PATH = 'M1 181V50Q1 38 13 37Q15 25 27 23Q30 13 40 10Q47 7 50 1Q53 7 60 10Q70 13 73 23Q85 25 87 37Q99 38 99 50';
+
+        /** The five sections of a circle, from right to left. */
+        const CLASS_ARCHES = [
+            { id: 'seating', label: 'الطلاب والحضور', icon: '<g fill="currentColor"><circle cx="24" cy="13" r="7"></circle><circle cx="9.500" cy="18" r="5"></circle><circle cx="38.500" cy="18" r="5"></circle><path d="M12 39V33c0-7 5-11 12-11 5 0 9 2 11 6-5 1-8 5-8 10v1z"></path><path d="M1 37v-4c0-5 3-8 8-8 2 0 3 .4 4 1-2 3-3 5-3 8v3z"></path><path d="M37.500 28a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.400 13.400-4-4 2-2 2 2 4.400-4.700 2.100 2z" fill-rule="evenodd"></path></g>' },
+            { id: 'recite', label: 'التسميع', icon: '<g fill="currentColor"><path d="M23 13C18 8 11 6 4 7L2 10v19c8-1 15 1 21 6z"></path><path d="M25 13c5-5 12-7 19-6l2 3v19c-8-1-15 1-21 6z"></path><path d="M10 33l14 6 14-6 3 2-12 6 8 4-3 2-10-5-10 5-3-2 8-4-12-6z"></path></g>' },
+            { id: 'behavior', label: 'تقييم السلوك', icon: '<g fill="currentColor"><path d="M22 41C10 33 3 26 3 17 3 10 8 6 13 6c4 0 7 2 9 6 2-4 5-6 9-6 6 0 10 5 10 11 0 2-.300 3.500-1 5l-5-.500-4.500 8.500-8 2 4 5.500z"></path><path d="M36 25l3.400 6.600 7.300 1.100-5.300 5.200 1.300 7.300L36 41.800l-6.700 3.400 1.300-7.300-5.300-5.200 7.300-1.100z"></path></g>' },
+            { id: 'grades', label: 'الواجب والاختبارات', icon: '<g fill="currentColor" fill-rule="evenodd"><path d="M10 3h24c2 0 4 2 4 4v15h-8c-4 0-7 3-7 7v8H11c-1.500 0-2.500 1-2.500 2.200S9.500 41.500 11 41.500h12V45H11c-4 0-7-2-7-6V9c0-3 3-6 6-6zm4 7v7h16v-7z"></path><path d="M30 25h12a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V29a4 4 0 0 1 4-4zm4.800 12.800h2.600c0-2.600 3.200-2.700 3.200-5.800 0-2.300-1.900-3.900-4.500-3.900-2.700 0-4.600 1.700-4.600 4.300h2.600c0-1.200.800-2 2-2 1.100 0 1.800.700 1.800 1.700 0 1.900-3.100 2-3.100 5.700zM36 43a1.600 1.600 0 1 0 0-3.200 1.600 1.600 0 0 0 0 3.200z"></path></g>' },
+            { id: 'reports', label: 'التقارير', icon: '<g fill="currentColor"><rect x="4" y="31" width="7.500" height="13" rx="1"></rect><rect x="15" y="25" width="7.500" height="19" rx="1"></rect><rect x="26" y="28" width="7.500" height="16" rx="1"></rect><rect x="37" y="18" width="7.500" height="26" rx="1"></rect></g><path d="M4 23l14-11 9 6L41 5M33 4.500h9v9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>' }
+        ];
 
         /** Built-in covers a teacher can pick for a circle; each is a small original illustration. */
         /** Stickers: the picture a circle shows on its door and header when it has no photo of its own. */
@@ -1109,7 +1122,7 @@
             accountBusy: false,
             accountTimer: null,
             pendingAccountCloud: null,
-            circleView: 'seats',
+            circleView: 'list',
             sessionsFilter: 'upcoming',
             activeSessionKey: '',
             sessionEdit: false,
@@ -1499,7 +1512,6 @@
                 this.setNavActive('home');
                 document.getElementById('dashboardView').classList.remove('hidden');
                 document.getElementById('classWorkspaceView').classList.add('hidden');
-                document.getElementById('classNavBar').classList.add('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('hidden');
                 document.getElementById('headerAddClassBtn').classList.remove('hidden');
                 this.renderDashboard();
@@ -1520,7 +1532,6 @@
                 document.getElementById('scheduleView').classList.add('hidden');
                 document.getElementById('dashboardView').classList.add('hidden');
                 document.getElementById('classWorkspaceView').classList.remove('hidden');
-                document.getElementById('classNavBar').classList.remove('hidden');
                 document.getElementById('headerBreadcrumb').classList.remove('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('flex');
                 document.getElementById('headerAddClassBtn').classList.add('hidden');
@@ -1544,6 +1555,19 @@
 
             switchTab(tabName) {
                 sfx.play('click');
+                // Leaving an unsaved recitation asks first; the arch itself always opens the list of students.
+                if (this.activeTab === 'recite' && this.recite?.studentId && this.reciteHasSelection()) {
+                    this.guardRecite(() => {
+                        this.recite = { ...this.recite, studentId: null, start: null, end: null, viewLog: null, marks: {}, savedMarks: '{}' };
+                        this.switchTab(tabName);
+                    });
+                    return;
+                }
+                if (tabName === 'recite') {
+                    this.startRecite();
+                    return;
+                }
+                if (tabName === 'seating') this.circleView = 'list';
                 if (this.activeTab !== tabName) this.prevTab = this.activeTab;
                 this.activeTab = tabName;
                 this.animateNext = true;
@@ -1633,7 +1657,6 @@
                 document.body.classList.remove('in-class', 'reciting');
                 document.getElementById('dashboardView').classList.add('hidden');
                 document.getElementById('classWorkspaceView').classList.add('hidden');
-                document.getElementById('classNavBar').classList.add('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('hidden');
                 document.getElementById('headerAddClassBtn').classList.add('hidden');
                 document.getElementById('scheduleView').classList.remove('hidden');
@@ -2379,104 +2402,6 @@
                         event.preventDefault();
                     }
                 }, true);
-            },
-
-            renderAttendanceTab(cls, container) {
-                if (!cls.attendance) cls.attendance = {};
-                const key = this.attendanceKey();
-                const day = cls.attendance[key] || {};
-                const types = this.attendanceTypes();
-                const counts = Object.fromEntries(types.map(t => [t.id, 0]));
-                let unmarked = 0;
-                cls.students.forEach(st => {
-                    if (day[st.id] in counts) counts[day[st.id]]++;
-                    else unmarked++;
-                });
-                const lessons = Math.max(this.selectedLesson, ...Object.keys(cls.attendance)
-                    .filter(k => k.startsWith(this.selectedDate))
-                    .map(k => Number(k.split('~')[1] || 1)));
-
-                const makeDesk = st => {
-                    const type = this.attendanceType(day[st.id]);
-                    const absences = this.getStudentAttendanceStats(cls, st.id).absent;
-                    return this.deskHtml(cls, st, {
-                        action: `app.CycleStudentAttendance('${st.id}')`,
-                        ribbonText: type?.label || 'لم يُرصد',
-                        ribbonClass: type ? '' : 'none',
-                        ribbonColor: type?.color,
-                        badge: type?.countsAs === 'absent' && absences ? String(absences) : ''
-                    });
-                };
-
-                container.innerHTML = `
-                    <div class="animate-pop">
-                        ${this.classToolbar(`
-                            <button onclick="app.shiftAttendanceDate(1)" class="tool-btn" title="اليوم التالي" aria-label="اليوم التالي"><i class="fa-solid fa-chevron-right"></i></button>
-                            <span class="tool-date">${this.dateInputHtml('attDateInput', this.selectedDate, 'aria-label="تاريخ الحصة" onchange="app.onAttendanceDateText(this.value)"')}</span>
-                            <button onclick="app.shiftAttendanceDate(-1)" class="tool-btn" title="اليوم السابق" aria-label="اليوم السابق"><i class="fa-solid fa-chevron-left"></i></button>
-                            <select aria-label="الحصة" onchange="app.selectedLesson = Number(this.value); app.renderClassWorkspace();" class="tool-btn">
-                                ${Array.from({ length: lessons + 1 }, (_, i) => i + 1).map(n => `<option value="${n}" ${n === this.selectedLesson ? 'selected' : ''}>${n > lessons ? '+ حصة أخرى' : `الحصة ${n}`}</option>`).join('')}
-                            </select>
-                            <button onclick="app.selectedDate = '${getTodayStr(0)}'; app.selectedLesson = 1; app.renderClassWorkspace();" class="tool-btn"><span>اليوم</span></button>
-                            <button onclick="app.markAllAttendance('${types[0].id}')" class="tool-btn active"><i class="fa-solid fa-check-double"></i><span>${esc(types[0].label)} للجميع</span></button>
-                            <button onclick="app.clearDayAttendance()" class="tool-btn"><i class="fa-solid fa-rotate-left"></i><span>مسح</span></button>
-                        `)}
-                        <div class="att-counts no-print">
-                            ${types.map(t => `<span style="background:${t.color}">${esc(t.label)} ${counts[t.id]}</span>`).join('')}
-                            <span class="none">لم يُرصد ${unmarked}</span>
-                        </div>
-                        <p class="floor-hint no-print">اضغط على الطالب لتغيير حالته: ${types.map(t => esc(t.label)).join('، ')}</p>
-                        ${this.floorHtml(cls, makeDesk)}
-                    </div>
-                `;
-            },
-
-            renderBehaviorTab(cls, container) {
-                const selecting = this.behaviorSelectMode;
-                const picked = this.selectedBehaviorStudentIds;
-                const logs = [...(cls.behaviorLogs || [])].reverse().slice(0, 20);
-                const nameOf = id => cls.students.find(s => s.id === id)?.name
-                    || (cls.archivedStudents || []).find(s => s.id === id)?.name || 'طالب محذوف';
-
-                const makeDesk = st => {
-                    const stats = this.getStudentBehaviorStats(cls, st.id);
-                    return this.deskHtml(cls, st, {
-                        selected: picked.includes(st.id),
-                        action: selecting ? `app.toggleBehaviorStudentSelection('${st.id}')` : `app.openGiveBehaviorModal(['${st.id}'])`,
-                        ribbonText: stats.net > 0 ? `+${stats.net}` : String(stats.net),
-                        ribbonClass: stats.net > 0 ? 'present' : (stats.net < 0 ? 'absent' : 'none')
-                    });
-                };
-
-                container.innerHTML = `
-                    <div class="animate-pop">
-                        ${this.classToolbar(`
-                            <button onclick="app.toggleBehaviorSelect()" class="tool-btn ${selecting ? 'active' : ''}"><i class="fa-solid fa-users"></i><span>${selecting ? 'إلغاء الاختيار' : 'تقييم مجموعة'}</span></button>
-                            ${selecting ? `
-                                <button onclick="app.toggleSelectAllBehaviorStudents()" class="tool-btn"><span>تحديد الكل</span></button>
-                                <button onclick="app.openGiveBehaviorModal(app.selectedBehaviorStudentIds)" class="tool-btn active" ${picked.length ? '' : 'disabled'}><span>تقييم ${picked.length} طلاب</span></button>
-                            ` : ''}
-                        `)}
-                        <p class="floor-hint no-print">اضغط على الطالب لإضافة تقييم إيجابي أو سلبي مع ملاحظة</p>
-                        ${this.floorHtml(cls, makeDesk)}
-                        <div class="mt-4 bg-white rounded-2xl border border-slate-200 p-4">
-                            <h3 class="font-extrabold text-slate-900 text-sm mb-2">آخر التقييمات</h3>
-                            ${logs.length ? `
-                                <div class="space-y-2">
-                                    ${logs.map(log => `
-                                        <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 rounded-xl p-2.5">
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-800 truncate">${esc(nameOf(log.studentId))}: <span class="${log.points > 0 ? 'text-emerald-700' : 'text-rose-600'}">${esc(log.label)} (${log.points > 0 ? '+' : ''}${log.points})</span></div>
-                                                <div class="text-[11px] text-slate-500">${fmtDate(log.date)}${log.note ? ` • ${esc(log.note)}` : ''}</div>
-                                            </div>
-                                            <button onclick="app.deleteBehaviorLog('${log.id}')" title="حذف السجل" class="text-slate-400 hover:text-rose-600 p-1 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            ` : '<p class="text-xs text-slate-500">لا توجد تقييمات بعد</p>'}
-                        </div>
-                    </div>
-                `;
             },
 
             toggleBehaviorSelect() {
@@ -3969,85 +3894,527 @@
             /* ==========================================
                CIRCLE HOME: SEATS OR LIST, AND MANAGEMENT BUTTONS
                ========================================== */
-            /** Settings on the left, the big "start lesson" button in the middle, add on the right. */
-            renderLessonBar(cls) {
-                const bar = document.getElementById('lessonBar');
-                if (!bar) return;
-                // Inside a lesson: attendance, behaviour, tests and reports are reached from the lesson itself.
-                const lessonTabs = [['attendance', 'fa-user-check', 'الحضور'], ['behavior', 'fa-star', 'السلوك'], ['grades', 'fa-award', 'الاختبارات'], ['reports', 'fa-chart-pie', 'التقارير']];
-                if (this.activeTab === 'session' || lessonTabs.some(([k]) => k === this.activeTab)) {
-                    bar.innerHTML = `
-                        <div class="lesson-subbar" dir="rtl">
-                            <button onclick="app.switchTab('sessions')" class="lesson-icon-btn" aria-label="رجوع إلى الحصص"><i class="fa-solid fa-arrow-right"></i><span>الحصص</span></button>
-                            <div class="lesson-tabs" role="group" aria-label="أقسام الدرس">
-                                ${lessonTabs.map(([k, icon, label]) => `<button onclick="app.switchTab('${k}')" class="lesson-tab ${this.activeTab === k ? 'active' : ''}" aria-current="${this.activeTab === k}"><i class="fa-solid ${icon}"></i><span>${label}</span></button>`).join('')}
-                            </div>
-                        </div>
-                    `;
-                    return;
+            /* ==========================================
+               CIRCLE PAGE: HEADER, TIMER, FIVE ARCHES
+               ========================================== */
+            TIMER_KEY: 'moallemkit_class_timers',
+
+            classTimers() {
+                try {
+                    return JSON.parse(localStorage.getItem(this.TIMER_KEY)) || {};
+                } catch (e) {
+                    return {};
                 }
-                bar.innerHTML = `
-                    <div class="lesson-bar" dir="ltr">
-                        <div class="lesson-identity">
-                            <button onclick="app.showDashboard()" class="lesson-icon-btn lesson-back" aria-label="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
-                            <div class="lesson-avatar">${this.classVisualHtml(cls)}</div>
-                            <div class="lesson-name"><strong class="circle-name">${esc(cls.name)}</strong><span>${cls.students.length} طلاب</span></div>
+            },
+
+            /** Each circle has its own timer. It starts when the circle is opened and begins again every day. */
+            classTimer(classId) {
+                const all = this.classTimers();
+                const today = getTodayStr(0);
+                const saved = all[classId];
+                if (saved?.day === today) return saved;
+                const fresh = { day: today, ms: 0, since: Date.now() };
+                this.saveClassTimer(classId, fresh);
+                return fresh;
+            },
+
+            saveClassTimer(classId, timer) {
+                const today = getTodayStr(0);
+                const all = Object.fromEntries(Object.entries(this.classTimers()).filter(([, t]) => t?.day === today));
+                all[classId] = timer;
+                try {
+                    localStorage.setItem(this.TIMER_KEY, JSON.stringify(all));
+                } catch (e) { /* the timer is a convenience: a full storage must not stop the page */ }
+            },
+
+            classTimerText(classId) {
+                const t = this.classTimer(classId);
+                const total = Math.max(0, Math.floor((t.ms + (t.since ? Date.now() - t.since : 0)) / 1000));
+                return [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60].map(n => String(n).padStart(2, '0')).join(':');
+            },
+
+            toggleClassTimer() {
+                const id = this.activeClassId;
+                const t = this.classTimer(id);
+                this.saveClassTimer(id, t.since ? { ...t, ms: t.ms + Date.now() - t.since, since: 0 } : { ...t, since: Date.now() });
+                this.renderClassHead(this.getActiveClass());
+            },
+
+            resetClassTimer() {
+                this.saveClassTimer(this.activeClassId, { day: getTodayStr(0), ms: 0, since: Date.now() });
+                this.closeModal();
+                this.renderClassHead(this.getActiveClass());
+                this.showToast('بدأ المؤقت من جديد');
+            },
+
+            tickClassTimer() {
+                if (this.timerTick) return;
+                this.timerTick = setInterval(() => {
+                    const el = document.getElementById('classTimerText');
+                    if (el && this.activeClassId) el.textContent = this.classTimerText(this.activeClassId);
+                }, 1000);
+            },
+
+            studentCountText(n) {
+                if (n === 0) return 'لا طلاب بعد';
+                if (n === 1) return 'طالب واحد';
+                if (n === 2) return 'طالبان';
+                const rest = n % 100;
+                if (rest >= 3 && rest <= 10) return `${n} طلاب`;
+                return rest >= 11 ? `${n} طالباً` : `${n} طالب`;
+            },
+
+            /** The arch that stays lit for each screen; inner screens belong to the students' arch. */
+            currentArch() {
+                return ['recite', 'behavior', 'grades', 'reports'].includes(this.activeTab) ? this.activeTab : 'seating';
+            },
+
+            renderClassHead(cls) {
+                const running = Boolean(this.classTimer(cls.id).since);
+                const teacher = cls.teacher
+                    ? `<span>الشيخ: ${esc(cls.teacher)}</span>`
+                    : `<button onclick="app.openClassModal('${cls.id}')">الشيخ: أضف الاسم</button>`;
+                const parts = [teacher, cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
+                document.getElementById('classHead').innerHTML = `
+                    <div class="chead">
+                        <div class="chead-timer">
+                            <button onclick="app.toggleClassTimer()" aria-label="${running ? 'إيقاف المؤقت' : 'تشغيل المؤقت'}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3b75f"></circle>${running ? '<path d="M9.3 8v8M14.700 8v8" stroke="#14251f" stroke-width="2.400" stroke-linecap="round"></path>' : '<path d="M9.700 7.600v8.800l7-4.400z" fill="#14251f"></path>'}</svg>
+                            </button>
+                            <span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>
+                            <svg class="watch" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e3b75f" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"></circle><path d="M12 14V9.800M9.500 2.800h5M12 2.800v3.600M18.300 7.200l1.300-1.300"></path></svg>
                         </div>
-                        <div class="lesson-side start">
-                            <button onclick="app.openClassModal('${cls.id}')" class="lesson-icon-btn" aria-label="إعدادات الحلقة"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
+                        <h1 class="circle-name ${cls.name.length > 18 ? 'longest' : (cls.name.length > 11 ? 'long' : '')}">${esc(cls.name)}</h1>
+                        <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
+                        <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
+                    </div>
+                `;
+                const info = document.getElementById('headerClassInfo');
+                if (info) info.textContent = `${this.studentCountText(cls.students.length)} ▪ ${this.scheduleText(cls)}`;
+            },
+
+            renderArches() {
+                const now = this.currentArch();
+                document.getElementById('classTabs').innerHTML = CLASS_ARCHES.map((a, i) => `
+                    <button class="ctab ${a.id === now ? 'on' : ''}" data-tab="${a.id}" onclick="app.switchTab('${a.id}')" ${a.id === now ? 'aria-current="page"' : ''}>
+                        <svg class="ctab-shape" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">
+                            <defs><linearGradient id="arch_${a.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"></stop><stop offset="1" class="s2"></stop></linearGradient></defs>
+                            <path fill="url(#arch_${a.id})" d="${ARCH_PATH}V181H1Z"></path>
+                            <path class="edge" fill="none" d="${ARCH_PATH}V181"></path>
+                        </svg>
+                        <span class="ctab-num">${'١٢٣٤٥'[i]}</span>
+                        <svg class="ctab-icon" viewBox="0 0 48 48" aria-hidden="true">${a.icon}</svg>
+                        <span class="ctab-label">${a.label}</span>
+                    </button>
+                `).join('');
+            },
+
+            /** One step back: from a page inside the circle to its list, and from the list to the circles. */
+            classBack() {
+                const r = this.recite;
+                if (this.activeTab === 'recite' && r?.studentId) {
+                    if (r.viewLog) this.guardRecite(() => this.openStudentFile(r.studentId));
+                    else this.cancelRecite();
+                } else if (this.activeTab === 'quran') this.closeStudentFile();
+                else if (this.activeTab === 'session') this.switchTab('sessions');
+                else if (this.activeTab === 'sessions') this.switchTab('seating');
+                else if (this.activeTab === 'seating' && this.circleView === 'seats') this.setCircleView('list');
+                else this.showDashboard();
+            },
+
+            /** Everything about the circle that is not one of the five arches: filter, day, seats, sessions, messages. */
+            openClassOptions() {
+                const cls = this.getActiveClass();
+                const lessons = Math.max(this.selectedLesson, ...Object.keys(cls.attendance || {})
+                    .filter(k => k.startsWith(this.selectedDate))
+                    .map(k => Number(k.split('~')[1] || 1)));
+                const filters = [['', 'الكل'], ...this.attendanceTypes().map(t => [t.id, t.label]), ['none', 'لم يُرصد']];
+                const link = (icon, text, action) => `<button onclick="app.closeModal(); ${action}" class="opt-link"><i class="fa-solid ${icon}"></i><span>${text}</span></button>`;
+                this.openModal('خيارات الحلقة', `
+                    <div class="class-options">
+                        <h4>عرض الطلاب حسب الحضور</h4>
+                        <div class="opt-chips">
+                            ${filters.map(([id, label]) => `<button onclick="app.rosterFilter = '${id}'; app.closeModal(); app.switchTab('seating');" aria-pressed="${(this.rosterFilter || '') === id}">${esc(label)}</button>`).join('')}
                         </div>
-                        <button onclick="app.startLesson('${cls.id}', this)" class="lesson-start" dir="rtl"><i class="fa-solid fa-play"></i><span>بدء الدرس</span></button>
-                        <div class="lesson-side end">
-                            <button onclick="app.openAddStudentMenu()" class="lesson-icon-btn" aria-label="إضافة"><i class="fa-solid fa-plus"></i><span>إضافة</span></button>
+                        <h4>يوم الحضور</h4>
+                        <div class="opt-day">
+                            <button onclick="app.shiftAttendanceDate(-1); app.openClassOptions();" aria-label="اليوم السابق"><i class="fa-solid fa-chevron-right"></i></button>
+                            ${this.dateInputHtml('attDateInput', this.selectedDate, 'aria-label="تاريخ الحصة" onchange="app.onAttendanceDateText(this.value); app.openClassOptions();"')}
+                            <button onclick="app.shiftAttendanceDate(1); app.openClassOptions();" aria-label="اليوم التالي"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button onclick="app.selectedDate = getTodayStr(0); app.selectedLesson = 1; app.renderClassWorkspace(); app.openClassOptions();" class="wide">اليوم</button>
+                            <select aria-label="الحصة" onchange="app.selectedLesson = Number(this.value); app.renderClassWorkspace();">
+                                ${Array.from({ length: lessons + 1 }, (_, i) => i + 1).map(n => `<option value="${n}" ${n === this.selectedLesson ? 'selected' : ''}>${n > lessons ? 'حصة أخرى' : `الحصة ${n}`}</option>`).join('')}
+                            </select>
                         </div>
+                        <h4>الحلقة</h4>
+                        <div class="opt-links">
+                            ${link('fa-calendar-check', 'الحصص', "app.switchTab('sessions')")}
+                            ${link('fa-chair', 'المقاعد', "app.activeTab = 'seating'; app.setCircleView('seats')")}
+                            ${link('fa-envelope', 'مراسلة', 'app.openMessageMenu()')}
+                            ${link('fa-gear', 'إعدادات الحلقة', `app.openClassModal('${cls.id}')`)}
+                            ${link('fa-rotate-left', 'مسح حضور اليوم', 'app.clearDayAttendance()')}
+                            ${link('fa-clock', 'تصفير المؤقت', 'app.resetClassTimer()')}
+                        </div>
+                    </div>
+                `);
+            },
+
+            /** One student in any of the five lists: picture, two lines of text, and the action on the left. */
+            studentRow(st, { sub = '', sub2 = '', action, end = '', cls = '' }) {
+                return `
+                    <div class="srow ${cls}">
+                        <button class="srow-main" onclick="${action}">
+                            <span class="srow-photo">${this.photoHtml(st)}</span>
+                            <span class="srow-text"><strong>${esc(st.name)}</strong>${sub ? `<small>${sub}</small>` : ''}${sub2 ? `<small>${sub2}</small>` : ''}</span>
+                        </button>
+                        ${end}
                     </div>
                 `;
             },
 
-            /** The button's colour spreads over the page, then the lesson opens on it. */
-            startLesson(classId, button) {
-                const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-                if (reduce || !button) {
-                    this.startRecite();
-                    return;
-                }
-                const rect = button.getBoundingClientRect();
-                const burst = document.createElement('div');
-                burst.className = 'lesson-burst';
-                burst.style.setProperty('--bx', `${rect.left + rect.width / 2}px`);
-                burst.style.setProperty('--by', `${rect.top + rect.height / 2}px`);
-                document.body.appendChild(burst);
-                requestAnimationFrame(() => requestAnimationFrame(() => burst.classList.add('grow')));
-                setTimeout(() => {
-                    this.startRecite();
-                    burst.classList.add('fade');
-                    setTimeout(() => burst.remove(), 500);
-                }, 620);
+            emptyCircleHtml() {
+                return `<div class="cempty"><p>الحلقة فارغة. أضف طلابك ليظهروا هنا.</p><button onclick="app.openAddStudentMenu()" class="cbtn">إضافة الطلاب</button></div>`;
+            },
+
+            planLine(plan, type) {
+                return type === 'new' ? `${plan.newSurah} ${plan.newFrom}-${plan.newTo}` : `${plan.revSurah} ${plan.revFrom}-${plan.revTo}`;
             },
 
             renderCircleHome(cls, container) {
-                const next = this.sessionBuckets(cls).upcoming.find(o => !o.cancelled);
-                const listMode = this.circleView === 'list';
-                container.innerHTML = `
-                    <div class="circle-subbar no-print">
-                        <div class="view-switch" role="group" aria-label="طريقة العرض">
-                            <button onclick="app.setCircleView('seats')" aria-pressed="${!listMode}" class="${listMode ? '' : 'active'}"><i class="fa-solid fa-chair"></i><span>المقاعد</span></button>
-                            <button onclick="app.setCircleView('list')" aria-pressed="${listMode}" class="${listMode ? 'active' : ''}"><i class="fa-solid fa-list"></i><span>قائمة الطلاب</span></button>
-                        </div>
-                        <button onclick="app.activeTab = 'sessions'; app.sessionsFilter = 'upcoming'; app.animateNext = true; app.renderClassWorkspace();" class="next-chip">
-                            <i class="fa-regular fa-clock"></i>
-                            ${next ? `الحصة القادمة: ${weekdayName(next.date)} ${fmtDate(next.date)} • <span dir="ltr">${esc(next.start)}</span>` : 'لا حصص قادمة • حدد الجدول'}
-                        </button>
-                    </div>
-                    <div id="circleBody"></div>
-                `;
-                const body = container.querySelector('#circleBody');
-                if (listMode) {
-                    this.renderRosterTab(cls, body);
-                    this.renderArchivedStudents(cls, body);
-                } else {
-                    this.renderSeatingTab(cls, body);
+                if (this.circleView === 'seats') {
+                    container.innerHTML = `${this.innerBackHtml('رجوع إلى قائمة الطلاب')}<div class="csheet" id="circleBody"></div>`;
+                    this.renderSeatingTab(cls, container.querySelector('#circleBody'));
+                    return;
                 }
+                this.renderRosterTab(cls, container);
+                this.renderArchivedStudents(cls, container);
+            },
+
+            innerBackHtml(text) {
+                return `<button onclick="app.classBack()" class="cbtn inner-back no-print"><i class="fa-solid fa-arrow-right"></i><span>${text}</span></button>`;
+            },
+
+            renderRosterTab(cls, container) {
+                const q = (this.rosterSearchQuery || '').trim().toLowerCase();
+                const day = (cls.attendance || {})[this.attendanceKey()] || {};
+                const types = this.attendanceTypes();
+                const filter = this.rosterFilter || '';
+                const shown = cls.students.filter(s => (!q || s.name.toLowerCase().includes(q))
+                    && (!filter || (filter === 'none' ? !this.attendanceType(day[s.id]) : day[s.id] === filter)));
+                const filterLabel = filter === 'none' ? 'لم يُرصد' : this.attendanceType(filter)?.label;
+
+                const row = st => {
+                    const type = this.attendanceType(day[st.id]);
+                    const rec = this.ensureStudentQuranRecord(cls, st.id);
+                    const last = rec.logs[0];
+                    const sub = last ? `سورة ${esc(last.surahName)} - ${esc(quranTypeLabel(last))}` : `المقرر: ${esc(this.planLine(rec.nextPlan, 'new'))}`;
+                    const mark = type?.countsAs === 'present'
+                        ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 8.500l3.500 3.500 7.500-8" fill="none" stroke="#5fe3a1" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+                        : `<b style="${type ? `background:${esc(type.color)}` : ''}"></b>`;
+                    return this.studentRow(st, {
+                        sub,
+                        action: `app.openStudentFile('${st.id}')`,
+                        end: `<button class="spill ${type ? `is-${type.countsAs}` : 'is-none'}" onclick="app.CycleStudentAttendance('${st.id}')" aria-label="حضور ${esc(st.name)}: ${esc(type?.label || 'لم يُرصد')}، اضغط لتغييره">${mark}<span>${esc(type?.label || 'لم يُرصد')}</span></button>`
+                    });
+                };
+
+                container.innerHTML = `
+                    <div class="chead-row">
+                        <h2>قائمة الطلاب والحضور <small>(${this.studentCountText(cls.students.length)})</small></h2>
+                        <button onclick="app.markAllAttendance('${types[0].id}')" class="cbtn">حضور جماعي</button>
+                    </div>
+                    <div class="csearch">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="rosterSearchInput" value="${esc(this.rosterSearchQuery)}" oninput="app.onRosterSearch(this.value)" placeholder="ابحث عن طالب..." aria-label="ابحث عن طالب">
+                        <button onclick="app.openClassOptions()" class="${filter ? 'filtered' : ''}" aria-label="تصفية وخيارات"><i class="fa-solid fa-sliders"></i></button>
+                    </div>
+                    ${filterLabel ? `<button class="cfilter" onclick="app.rosterFilter = ''; app.renderClassWorkspace();">${esc(filterLabel)} (${shown.length})<i class="fa-solid fa-xmark"></i></button>` : ''}
+                    ${!cls.students.length ? this.emptyCircleHtml() : (shown.length ? `<div class="srows">${shown.map(row).join('')}</div>` : '<p class="cempty">لا يوجد طالب مطابق</p>')}
+                    <div class="cfab"><button onclick="app.openAddStudentMenu()"><i class="fa-solid fa-plus"></i><span>إضافة طالب جديد</span></button></div>
+                `;
+            },
+
+            renderRecitePicker(cls, container) {
+                const type = this.recite?.type || 'new';
+                const types = [['new', 'تسميع جديد', 'fa-circle-check'], ['near', 'مراجعة قريبة', 'fa-book-open'], ['far', 'مراجعة بعيدة', 'fa-clock-rotate-left']];
+                container.innerHTML = `
+                    <div class="cbox">
+                        <h2>جلسة التسميع</h2>
+                        <p>اختر نوع التسميع، ثم الطالب الذي تستمع إليه</p>
+                        <div class="ctypes" role="group" aria-label="نوع التسميع">
+                            ${types.map(([k, l, icon]) => `<button data-type="${k}" onclick="app.recite = { ...(app.recite || {}), type: '${k}' }; app.renderClassWorkspace();" aria-pressed="${type === k}"><i class="fa-solid ${icon}"></i><span>${l}</span></button>`).join('')}
+                        </div>
+                    </div>
+                    ${cls.students.length ? `<div class="srows">${cls.students.map(st => {
+                        const rec = this.ensureStudentQuranRecord(cls, st.id);
+                        const last = rec.logs[0];
+                        const start = `app.startRecite('${st.id}', '${type}')`;
+                        return this.studentRow(st, {
+                            sub: `المقترح: ${esc(this.planLine(rec.nextPlan, type))}`,
+                            sub2: last ? `آخر تسميع: ${esc(quranTypeLabel(last))} ▪ ${esc(last.surahName)} ${last.fromAyah}-${last.toAyah}` : '',
+                            action: start,
+                            end: `<button class="sgo" onclick="${start}" aria-label="بدء تسميع ${esc(st.name)}"><i class="fa-solid fa-book-open"></i><span>بدء</span></button>`
+                        });
+                    }).join('')}</div>` : this.emptyCircleHtml()}
+                `;
+            },
+
+            renderBehaviorTab(cls, container) {
+                const selecting = this.behaviorSelectMode;
+                const picked = this.selectedBehaviorStudentIds;
+                const logs = [...(cls.behaviorLogs || [])].reverse().slice(0, 20);
+                const nameOf = id => cls.students.find(s => s.id === id)?.name
+                    || (cls.archivedStudents || []).find(s => s.id === id)?.name || 'طالب محذوف';
+
+                container.innerHTML = `
+                    <div class="chead-row">
+                        <h2>تقييم السلوك <small>(${this.studentCountText(cls.students.length)})</small></h2>
+                        ${cls.students.length ? `<div class="cbtns">
+                            ${selecting ? '<button onclick="app.toggleSelectAllBehaviorStudents()" class="cbtn">تحديد الكل</button>' : ''}
+                            <button onclick="app.toggleBehaviorSelect()" class="cbtn">${selecting ? 'إلغاء' : 'تقييم جماعي'}</button>
+                        </div>` : ''}
+                    </div>
+                    <p class="chint">${selecting ? 'اختر الطلاب، ثم اضغط زر التقييم في الأسفل' : 'اضغط على الطالب لإضافة تقييم إيجابي أو سلبي مع ملاحظة'}</p>
+                    ${cls.students.length ? `<div class="srows">${cls.students.map(st => {
+                        const stats = this.getStudentBehaviorStats(cls, st.id);
+                        const on = picked.includes(st.id);
+                        const action = selecting ? `app.toggleBehaviorStudentSelection('${st.id}')` : `app.openGiveBehaviorModal(['${st.id}'])`;
+                        return this.studentRow(st, {
+                            cls: on ? 'picked' : '',
+                            sub: `${stats.positive} إيجابي ▪ ${stats.negative} سلبي`,
+                            action,
+                            end: selecting
+                                ? `<button class="spick" onclick="${action}" aria-pressed="${on}" aria-label="اختيار ${esc(st.name)}">${on ? '<i class="fa-solid fa-check"></i>' : ''}</button>`
+                                : `<button class="spill ${stats.net > 0 ? 'is-present' : (stats.net < 0 ? 'is-absent' : 'is-none')}" onclick="${action}" aria-label="نقاط ${esc(st.name)}"><span dir="ltr">${stats.net > 0 ? '+' : ''}${stats.net}</span><i class="fa-solid fa-star"></i></button>`
+                        });
+                    }).join('')}</div>` : this.emptyCircleHtml()}
+                    ${logs.length ? `
+                        <div class="cbox clogs">
+                            <h2>آخر التقييمات</h2>
+                            ${logs.map(log => `
+                                <div class="clog">
+                                    <span><strong>${esc(nameOf(log.studentId))}</strong><small>${esc(log.label)} (<bdi dir="ltr">${log.points > 0 ? '+' : ''}${log.points}</bdi>) ▪ ${fmtDate(log.date)}${log.note ? ` ▪ ${esc(log.note)}` : ''}</small></span>
+                                    <button onclick="app.deleteBehaviorLog('${log.id}')" aria-label="حذف السجل"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${selecting ? `<div class="cfab"><button onclick="app.openGiveBehaviorModal(app.selectedBehaviorStudentIds)" ${picked.length ? '' : 'disabled'}><i class="fa-solid fa-star"></i><span>تقييم المختارين (${picked.length})</span></button></div>` : ''}
+                `;
+            },
+
+            /** Homework is each student's next portion; tests are the gradebook. */
+            renderWorkTab(cls, container) {
+                const tests = this.workView === 'tests';
+                container.innerHTML = `
+                    <div class="cseg" role="group" aria-label="الواجب أو الاختبارات">
+                        <button onclick="app.workView = 'homework'; app.renderClassWorkspace();" aria-pressed="${!tests}">الواجب</button>
+                        <button onclick="app.workView = 'tests'; app.renderClassWorkspace();" aria-pressed="${tests}">الاختبارات</button>
+                    </div>
+                    <div id="workBody" class="${tests ? 'csheet' : ''}"></div>
+                `;
+                const body = container.querySelector('#workBody');
+                if (tests) {
+                    this.renderGradesTab(cls, body);
+                    return;
+                }
+                body.innerHTML = `
+                    <div class="chead-row"><h2>واجب الحصة القادمة</h2></div>
+                    <p class="chint">يتحدد تلقائيًا بعد كل تسميع، ويمكنك تعديله لكل طالب</p>
+                    ${cls.students.length ? `<div class="srows">${cls.students.map(st => {
+                        const plan = this.ensureStudentQuranRecord(cls, st.id).nextPlan;
+                        const edit = `app.openHomeworkModal('${st.id}')`;
+                        return this.studentRow(st, {
+                            sub: `الحفظ: ${esc(this.planLine(plan, 'new'))}`,
+                            sub2: `المراجعة: ${esc(this.planLine(plan, 'near'))}`,
+                            action: edit,
+                            end: `<button class="sgo" onclick="${edit}" aria-label="تعديل واجب ${esc(st.name)}"><i class="fa-solid fa-pen"></i><span>تعديل</span></button>`
+                        });
+                    }).join('')}</div>` : this.emptyCircleHtml()}
+                `;
+            },
+
+            openHomeworkModal(studentId) {
+                const cls = this.getActiveClass();
+                const st = cls.students.find(s => s.id === studentId);
+                const plan = this.ensureStudentQuranRecord(cls, studentId).nextPlan;
+                const part = (key, title) => `
+                    <fieldset class="hw-part">
+                        <legend>${title}</legend>
+                        <select id="hw_${key}_surah" aria-label="${title}: السورة">${ALL_SURAHS.map(s => `<option value="${esc(s.name)}" ${s.name === plan[`${key}Surah`] ? 'selected' : ''}>${s.num}. ${esc(s.name)}</option>`).join('')}</select>
+                        <label>من الآية <input id="hw_${key}_from" type="number" inputmode="numeric" min="1" value="${esc(plan[`${key}From`])}"></label>
+                        <label>إلى الآية <input id="hw_${key}_to" type="number" inputmode="numeric" min="1" value="${esc(plan[`${key}To`])}"></label>
+                    </fieldset>`;
+                this.openModal(`واجب ${st.name}`, `
+                    <form onsubmit="event.preventDefault(); app.saveHomework('${studentId}');" class="space-y-3">
+                        ${part('new', 'الحفظ الجديد')}
+                        ${part('rev', 'المراجعة')}
+                        <button type="submit" class="w-full p-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ الواجب</button>
+                    </form>
+                `);
+            },
+
+            saveHomework(studentId) {
+                const plan = {};
+                for (const key of ['new', 'rev']) {
+                    const surah = surahByName(document.getElementById(`hw_${key}_surah`).value);
+                    const from = Number(document.getElementById(`hw_${key}_from`).value);
+                    const to = Number(document.getElementById(`hw_${key}_to`).value);
+                    if (!surah || !Number.isInteger(from) || !Number.isInteger(to) || from < 1 || from > to || to > surah.ayahs) {
+                        this.showToast(surah ? `سورة ${surah.name}: الآيات من 1 إلى ${surah.ayahs}` : 'اختر سورة من القائمة', 'error');
+                        return;
+                    }
+                    Object.assign(plan, { [`${key}Surah`]: surah.name, [`${key}From`]: from, [`${key}To`]: to });
+                }
+                Object.assign(this.ensureStudentQuranRecord(this.getActiveClass(), studentId).nextPlan, plan);
+                this.saveData();
+                this.closeModal();
+                this.renderClassWorkspace();
+                this.showToast('تم حفظ الواجب');
+            },
+
+            /** The figures of one session: the day shown in the circle's header. */
+            sessionFigures(cls) {
+                const day = (cls.attendance || {})[this.attendanceKey()] || {};
+                const meaning = { present: 0, late: 0, absent: 0, excused: 0 };
+                cls.students.forEach(st => {
+                    const m = this.attendanceMeaning(day[st.id]);
+                    if (m in meaning) meaning[m]++;
+                });
+                const marked = meaning.present + meaning.late + meaning.absent + meaning.excused;
+                const points = { 'ممتاز متقن': 5, 'جيد جداً': 4, 'جيد': 3, 'يحتاج إعادة': 2 };
+                const logs = cls.students.map(st => ({ st, logs: this.ensureStudentQuranRecord(cls, st.id).logs.filter(l => l.date === this.selectedDate) }));
+                const scores = logs.flatMap(x => x.logs).map(l => points[l.rating]).filter(Boolean);
+                return {
+                    ...meaning,
+                    marked,
+                    attPct: marked ? Math.round((meaning.present + meaning.late) / marked * 100) : null,
+                    recited: logs.filter(x => x.logs.length).length,
+                    logs,
+                    score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 10) / 10 : null,
+                    behavior: (cls.behaviorLogs || []).filter(l => l.date === this.selectedDate)
+                };
+            },
+
+            renderReportsHub(cls, container) {
+                const f = this.sessionFigures(cls);
+                const total = cls.students.length;
+                const card = (title, pct, note, gold = '') => `<div class="cstat"><strong>${title}</strong><span class="cbar ${gold}"><i style="width:${Math.max(0, Math.min(100, pct || 0))}%"></i></span><small>${note}</small></div>`;
+                const row = (icon, title, note, kind, end = '<i class="fa-solid fa-chevron-left"></i>') => `
+                    <button class="crep" onclick="app.openSessionReport('${kind}')">
+                        <svg viewBox="0 0 48 48" aria-hidden="true">${icon}</svg>
+                        <span><strong>${title}</strong><small>${note}</small></span>
+                        ${end}
+                    </button>`;
+                const icon = id => CLASS_ARCHES.find(a => a.id === id).icon;
+                const scoreWord = f.score === null ? 'لا تسميع في هذا اليوم' : (f.score >= 4.5 ? 'ممتاز' : (f.score >= 3.5 ? 'جيد جداً' : (f.score >= 2.5 ? 'جيد' : 'يحتاج إعادة')));
+                container.innerHTML = `
+                    <div class="no-print">
+                        <div class="chead-row">
+                            <h2>تقارير الجلسة الحالية والطلاب</h2>
+                            <button onclick="window.print()" class="cbtn"><i class="fa-solid fa-print"></i><span>تصدير PDF</span></button>
+                        </div>
+                        <div class="cstats">
+                            ${card(`نسبة الحضور: ${f.attPct === null ? '—' : `${f.attPct}%`}`, f.attPct, f.marked ? `${f.present} حاضر ▪ ${f.late} متأخر ▪ ${f.absent} غائب` : 'لم يُرصد الحضور بعد')}
+                            ${card(`الإنجاز: ${f.recited ? this.studentCountText(f.recited) : '0 طلاب'}`, total ? f.recited / total * 100 : 0, `أتموا التسميع ▪ ${total - f.recited} متبقٍ`)}
+                            ${card(`متوسط التقييم: ${f.score === null ? '—' : `<bdi dir="ltr">${f.score} / 5</bdi>`}`, (f.score || 0) * 20, scoreWord, 'gold')}
+                        </div>
+                        <div class="creps">
+                            ${row('<g fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="31" rx="5"></rect><path d="M7 19h34M16 6v7M32 6v7M18 30l4.500 4.500 8-9"></path></g>', 'تقرير الحضور والانضباط اليومي', f.marked ? '<em>جاهز</em> تم رصد الحضور' : 'لم يُرصد الحضور بعد', 'attendance', '<span class="cbtn">عرض التقرير</span>')}
+                            ${row(icon('recite'), 'تقرير إنجاز التسميع والحفظ', `<bdi dir="ltr">${f.recited}/${total}</bdi> أتموا التسميع`, 'recite')}
+                            ${row(icon('behavior'), 'تقرير السلوك والمشاركة', f.behavior.length ? `${f.behavior.length} تقييم في هذا اليوم` : 'لا تقييمات في هذا اليوم', 'behavior')}
+                            ${row(icon('grades'), 'تقرير الاختبارات والتقييم الدوري', `متوسط الدرجات ${fmtPct(this.getClassAverageGrade(cls))}`, 'grades')}
+                            ${row(icon('seating'), 'تقارير الطلاب الفردية (لأولياء الأمور)', `ملف كل طالب من ${this.studentCountText(total)}`, 'students')}
+                        </div>
+                        <button class="cbtn cfull" onclick="app.fullReport = !app.fullReport; app.renderClassWorkspace();" aria-expanded="${Boolean(this.fullReport)}">${this.fullReport ? 'إخفاء التقرير الشامل' : 'التقرير الشامل والرسوم وملف Excel'}</button>
+                    </div>
+                    <div class="csheet full-report ${this.fullReport ? 'open' : ''}"></div>
+                    <div class="cfab"><button onclick="app.openSendReport()"><i class="fa-solid fa-check"></i><span>اعتماد وإرسال تقرير الجلسة</span></button></div>
+                `;
+                const full = container.querySelector('.full-report');
+                this.renderReportsTab(cls, full);
+                full.firstElementChild?.insertAdjacentHTML('afterbegin', this.reportChartsHtml(cls));
+            },
+
+            openSessionReport(kind) {
+                const cls = this.getActiveClass();
+                const f = this.sessionFigures(cls);
+                const day = (cls.attendance || {})[this.attendanceKey()] || {};
+                const reports = {
+                    attendance: ['تقرير الحضور والانضباط', st => [esc(this.attendanceType(day[st.id])?.label || 'لم يُرصد'), `نسبة حضوره العامة ${fmtPct(this.getStudentAttendanceStats(cls, st.id).rate)}`]],
+                    recite: ['تقرير التسميع والحفظ', st => {
+                        const logs = f.logs.find(x => x.st === st).logs;
+                        return [logs.length ? esc(logs[0].rating) : 'لم يُسمّع', logs.map(l => `${esc(quranTypeLabel(l))}: ${esc(l.surahName)} ${l.fromAyah}-${l.toAyah}`).join('، ')];
+                    }],
+                    behavior: ['تقرير السلوك والمشاركة', st => {
+                        const s = this.getStudentBehaviorStats(cls, st.id);
+                        return [`<bdi dir="ltr">${s.net > 0 ? '+' : ''}${s.net}</bdi>`, `${s.positive} إيجابي ▪ ${s.negative} سلبي`];
+                    }],
+                    grades: ['تقرير الاختبارات', st => {
+                        const s = this.getStudentGradeStats(cls, st.id);
+                        return [fmtPct(s.pct), esc(s.label)];
+                    }],
+                    students: ['تقارير الطلاب الفردية', st => ['عرض', esc(st.parentEmail || st.guardianPhone || '')]]
+                };
+                const [title, line] = reports[kind];
+                this.openModal(`${title} • ${fmtDate(this.selectedDate)}`, cls.students.length ? `
+                    <div class="rep-list">
+                        ${cls.students.map(st => {
+                            const [value, note] = line(st);
+                            return `<button onclick="app.openStudentSummaryModal('${st.id}')"><span><strong>${esc(st.name)}</strong>${note ? `<small>${note}</small>` : ''}</span><b>${value}</b></button>`;
+                        }).join('')}
+                    </div>
+                ` : '<p class="text-sm text-slate-500 text-center py-6">لا طلاب في الحلقة بعد</p>');
+            },
+
+            /** Figures only: a message to every family never names a student. */
+            sessionReportText(cls) {
+                const f = this.sessionFigures(cls);
+                return [
+                    `تقرير ${cls.name} - ${fmtDate(this.selectedDate)}`,
+                    cls.teacher ? `الشيخ: ${cls.teacher}` : '',
+                    f.marked ? `الحضور: ${f.present} حاضر، ${f.late} متأخر، ${f.absent} غائب${f.excused ? `، ${f.excused} مستأذن` : ''} (${f.attPct}%)` : 'الحضور: لم يُرصد',
+                    `التسميع: ${f.recited} من ${cls.students.length}`,
+                    f.score === null ? '' : `متوسط التقييم: ${f.score} من 5`
+                ].filter(Boolean).join('\n');
+            },
+
+            openSendReport() {
+                const cls = this.getActiveClass();
+                this.openModal('إرسال تقرير الجلسة', `
+                    <div class="space-y-3">
+                        <textarea id="sessionReportText" rows="6" aria-label="نص التقرير" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-sm leading-7">${esc(this.sessionReportText(cls))}</textarea>
+                        <p class="text-xs text-slate-500">راجع النص وعدّله، ثم اختر طريقة الإرسال. التقرير أرقام فقط دون أسماء الطلاب.</p>
+                        <button onclick="app.shareSessionReport()" class="w-full p-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">مشاركة (واتساب وغيره)</button>
+                        <button onclick="app.emailSessionReport()" class="w-full p-3 rounded-xl bg-white border border-indigo-300 text-indigo-700 text-sm font-bold">بريد أولياء الأمور (${cls.students.filter(s => s.parentEmail).length})</button>
+                    </div>
+                `);
+            },
+
+            async shareSessionReport() {
+                const text = document.getElementById('sessionReportText').value;
+                try {
+                    if (navigator.share) await navigator.share({ text });
+                    else {
+                        await navigator.clipboard.writeText(text);
+                        this.showToast('نُسخ التقرير، ألصقه حيث تريد');
+                    }
+                    this.closeModal();
+                } catch (e) {
+                    if (e.name !== 'AbortError') this.showToast('تعذرت المشاركة. انسخ النص من المربع', 'error');
+                }
+            },
+
+            emailSessionReport() {
+                const cls = this.getActiveClass();
+                const emails = cls.students.map(s => s.parentEmail).filter(e => /^[^\s@]+@[^\s@]+$/.test(e || ''));
+                if (!emails.length) {
+                    this.showToast('لا توجد عناوين بريد لأولياء الأمور', 'error');
+                    return;
+                }
+                const text = document.getElementById('sessionReportText').value;
+                this.closeModal();
+                window.location.href = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(`تقرير ${cls.name}`)}&body=${encodeURIComponent(text)}`;
             },
 
             setCircleView(mode) {
@@ -5277,43 +5644,6 @@
                 if (target > 1) requestAnimationFrame(() => document.getElementById(`ayah_${target}`)?.scrollIntoView({ block: 'center' }));
             },
 
-            renderRecitePicker(cls, container) {
-                const type = this.recite?.type || 'new';
-                const types = [['new', 'تسميع جديد'], ['near', 'مراجعة قريبة'], ['far', 'مراجعة بعيدة']];
-                container.innerHTML = `
-                    <div class="animate-pop space-y-3 recite-type-${type}">
-                        <div class="card p-4">
-                            <h2 class="text-lg font-extrabold text-slate-900">جلسة التسميع</h2>
-                            <p class="text-xs text-slate-500 mb-3">اختر نوع التسميع، ثم الطالب الذي تستمع إليه</p>
-                            <div class="type-seg" role="group" aria-label="نوع التسميع">
-                                ${types.map(([k, l]) => `<button data-type="${k}" onclick="app.recite = { ...(app.recite || {}), type: '${k}' }; app.renderClassWorkspace();" aria-pressed="${type === k}">${l}</button>`).join('')}
-                            </div>
-                        </div>
-                        ${cls.students.length ? `
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 stagger">
-                                ${cls.students.map(st => {
-                                    const rec = this.ensureStudentQuranRecord(cls, st.id);
-                                    const last = rec.logs[0];
-                                    const plan = rec.nextPlan;
-                                    const planText = type === 'new' ? `${plan.newSurah} ${plan.newFrom}-${plan.newTo}` : `${plan.revSurah} ${plan.revFrom}-${plan.revTo}`;
-                                    return `
-                                        <button onclick="app.startRecite('${st.id}', '${type}')" class="pick-card card text-right">
-                                            <div class="rec-photo ${this.genderClass(st)}">${this.photoHtml(st)}</div>
-                                            <div class="min-w-0 flex-1">
-                                                <div class="font-extrabold text-slate-900 truncate">${esc(st.name)}</div>
-                                                <div class="text-[11px] text-slate-500 truncate">المقترح: ${esc(planText)}</div>
-                                                ${last ? `<div class="text-[11px] text-slate-500 truncate">آخر تسميع: ${esc(quranTypeLabel(last))} • ${esc(last.surahName)} ${last.fromAyah}-${last.toAyah} • ${fmtDate(last.date)}</div>` : ''}
-                                            </div>
-                                            <span class="pick-go"><i class="fa-solid fa-book-open"></i> بدء</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : '<p class="text-center text-sm text-slate-500 py-8">أضف طلابًا إلى الحلقة أولًا</p>'}
-                    </div>
-                `;
-            },
-
             cancelRecite() {
                 this.guardRecite(() => {
                     this.recite = { ...this.recite, studentId: null, start: null, end: null, viewLog: null, marks: {}, savedMarks: '{}' };
@@ -5708,41 +6038,10 @@
                 const cls = this.getActiveClass();
                 if (!cls) return this.showDashboard();
 
-                const attRate = this.getClassAttendanceRate(cls);
-                const avgGrade = this.getClassAverageGrade(cls);
-
-                const pageCover = cls.cover && CIRCLE_COVERS[cls.cover] ? `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : '';
-                const workspace = document.getElementById('tabContentArea');
-                workspace.classList.toggle('has-page-cover', !!pageCover);
-                if (pageCover) workspace.style.setProperty('--page-cover', pageCover);
-                else workspace.style.removeProperty('--page-cover');
-
-                // Update Top Class Banner
-                const headerCard = document.getElementById('classHeaderCard');
-                headerCard.className = 'no-print';
-                headerCard.innerHTML = `
-                    <div class="circle-hero compact" style="${cls.cover && CIRCLE_COVERS[cls.cover] ? `--cover:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[cls.cover].svg}</svg>`)}')` : ''}">
-                        <button onclick="app.showDashboard()" class="hero-back" aria-label="رجوع إلى الحلقات" title="رجوع إلى الحلقات"><i class="fa-solid fa-arrow-right"></i></button>
-                        <div class="hero-title">
-                            <h1 class="circle-name">${esc(cls.name)}${cls.code ? ` <small>(${esc(cls.code)})</small>` : ''}</h1>
-                            <p>${cls.students.length} طلاب • ${esc(this.scheduleText(cls))}</p>
-                        </div>
-                        <div class="hero-avatar">${this.classVisualHtml(cls)}</div>
-                    </div>
-                `;
-                const stats = document.getElementById('classNavStats');
-                if (stats) stats.innerHTML = `<span>حضور <b class="text-indigo-700">${fmtPct(attRate)}</b></span><span>درجات <b class="text-indigo-700">${fmtPct(avgGrade)}</b></span>`;
-
-                // Highlight Active Tab Button
-                document.querySelectorAll('.class-tab-btn').forEach(btn => {
-                    const isAct = btn.getAttribute('data-tab') === ({ quran: 'seating', session: 'sessions' }[this.activeTab] || this.activeTab);
-                    btn.className = `class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                        isAct
-                            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                            : 'text-slate-600 hover:bg-slate-100'
-                    }${!isAct && btn.getAttribute('data-tab') === this.prevTab ? ' prev-tab' : ''}`;
-                });
-                this.renderLessonBar(cls);
+                // A circle with its own background shows it behind the header and around the panel.
+                const cover = cls.cover && CIRCLE_COVERS[cls.cover];
+                document.body.classList.toggle('has-cover', Boolean(cover));
+                if (cover) document.body.style.setProperty('--class-cover', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">${cover.svg}</svg>`).replace(/'/g, '%27')}")`);
 
                 // Render Selected Module
                 const container = document.getElementById('tabContentArea');
@@ -5750,26 +6049,39 @@
                     this.activeTab = 'seating';
                     this.circleView = 'list';
                 }
+                if (this.activeTab === 'attendance') {
+                    this.activeTab = 'seating';
+                    this.circleView = 'list';
+                }
                 if (['calendar'].includes(this.activeTab)) this.activeTab = 'sessions';
                 if (this.activeTab === 'quran' && !cls.students.some(s => s.id === this.activeQuranStudentId)) this.activeTab = 'seating';
                 if (this.activeTab === 'session' && !this.activeSessionKey) this.activeTab = 'sessions';
-                container.classList.toggle('no-anim', !this.animateNext);
+                const arch = this.currentArch();
+                document.body.dataset.arch = arch;
+                document.body.classList.remove('reciting');
+                this.renderClassHead(cls);
+                this.renderArches();
+                this.tickClassTimer();
+                document.body.style.setProperty('--navh', `${document.getElementById('bottomNav').offsetHeight}px`);
+                this.setNavActive(arch === 'reports' ? 'reports' : 'home');
+                const deep = ['quran', 'session', 'sessions'].includes(this.activeTab)
+                    || (this.activeTab === 'recite' && cls.students.some(s => s.id === this.recite?.studentId));
+                container.className = `cpanel${deep ? ' deep' : ''}${this.animateNext ? ' arrive' : ''}`;
                 this.animateNext = false;
                 if (this.activeTab === 'sessions') this.renderSessionsTab(cls, container);
                 else if (this.activeTab === 'session') this.renderSessionPage(cls, container);
                 else if (this.activeTab === 'recite') this.renderReciteTab(cls, container);
-                else if (this.activeTab === 'attendance') this.renderAttendanceTab(cls, container);
                 else if (this.activeTab === 'behavior') this.renderBehaviorTab(cls, container);
                 else if (this.activeTab === 'quran') this.renderQuranTab(cls, container);
-                else if (this.activeTab === 'grades') this.renderGradesTab(cls, container);
+                else if (this.activeTab === 'grades') this.renderWorkTab(cls, container);
                 else if (this.activeTab === 'seating') this.renderCircleHome(cls, container);
-                else if (this.activeTab === 'reports') this.renderReportsTab(cls, container);
+                else if (this.activeTab === 'reports') this.renderReportsHub(cls, container);
                 else if (this.activeTab === 'calendar') this.renderCalendarTab(cls, container);
-                if (this.activeTab === 'reports') container.firstElementChild?.insertAdjacentHTML('afterbegin', this.reportChartsHtml(cls));
                 if (this.activeTab === 'quran') {
                     const st = cls.students.find(s => s.id === this.activeQuranStudentId);
                     if (st) container.firstElementChild?.insertAdjacentHTML('afterbegin', this.studentFileCardHtml(cls, st));
                 }
+                if (this.activeTab === 'sessions' || this.activeTab === 'quran') container.insertAdjacentHTML('afterbegin', this.innerBackHtml('رجوع إلى قائمة الطلاب'));
                 const tabName = document.getElementById('circleTabName');
                 if (tabName) tabName.textContent = cls.name;
             },
@@ -5804,107 +6116,6 @@
                         </div>
                     </details>
                 `);
-            },
-
-            renderRosterTab(cls, container) {
-                const filtered = cls.students.filter(s =>
-                    !this.rosterSearchQuery || s.name.toLowerCase().includes(this.rosterSearchQuery.toLowerCase())
-                );
-
-                container.innerHTML = `
-                    <div class="space-y-4 animate-pop">
-                        <!-- Action Bar -->
-                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                            <div class="relative flex-1 max-w-md">
-                                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                                <input type="text" value="${esc(this.rosterSearchQuery)}" id="rosterSearchInput" oninput="app.onRosterSearch(this.value)" placeholder="ابحث عن طالب بالاسم..." class="w-full pr-9 pl-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="app.openBulkStudentsModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors">
-                                    <i class="fa-solid fa-users-gear"></i>
-                                    <span>إضافة مجموعة أسماء</span>
-                                </button>
-                                <button onclick="app.openStudentModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                                    <i class="fa-solid fa-user-plus"></i>
-                                    <span>إضافة طالب</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Students Grid -->
-                        ${filtered.length === 0 ? `
-                            <div class="bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
-                                <i class="fa-solid fa-users text-4xl text-slate-300 mb-2"></i>
-                                <p class="font-bold text-slate-700">لا يوجد طلاب في القائمة حالياً</p>
-                                <button onclick="app.openStudentModal()" class="mt-3 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">+ أضف أول طالب</button>
-                            </div>
-                        ` : `
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                ${filtered.map((st) => {
-                                    const att = this.getStudentAttendanceStats(cls, st.id);
-                                    const beh = this.getStudentBehaviorStats(cls, st.id);
-                                    const grd = this.getStudentGradeStats(cls, st.id);
-                                    const qur = this.getStudentQuranStats(cls, st.id);
-
-                                    return `
-                                        <div onclick="app.openStudentProfileModal('${st.id}')" class="bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-indigo-300 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
-                                            <div>
-                                                <div class="flex items-start justify-between gap-2">
-                                                    <div class="flex items-center gap-3">
-                                                        <div class="w-12 h-12 rounded-2xl ${st.avatarColor} text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
-                                                            ${esc(this.getInitials(st.name))}
-                                                        </div>
-                                                        <div>
-                                                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base group-hover:text-indigo-600 transition-colors">${esc(st.name)}</h3>
-                                                            <div class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                                                                <span><i class="fa-solid fa-phone text-[10px] ml-1"></i>${esc(st.guardianPhone || 'بدون رقم')}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="flex items-center gap-1" onclick="event.stopPropagation()">
-                                                        <button onclick="app.openStudentQuranDetail('${st.id}')" title="متابعة القرآن (جزء عم وتبارك)" class="w-7 h-7 rounded-lg text-teal-600 hover:bg-teal-50 flex items-center justify-center">
-                                                            <i class="fa-solid fa-book-quran text-xs"></i>
-                                                        </button>
-                                                        <button onclick="app.openStudentModal('${st.id}')" title="تعديل بيانات الطالب" class="w-7 h-7 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 flex items-center justify-center">
-                                                            <i class="fa-solid fa-pen text-xs"></i>
-                                                        </button>
-                                                        <button onclick="app.confirmDeleteStudent('${st.id}')" title="حذف الطالب" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center">
-                                                            <i class="fa-solid fa-trash text-xs"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                ${st.notes ? `<p class="mt-2.5 text-xs bg-amber-50/80 text-amber-800 px-2.5 py-1.5 rounded-lg border border-amber-200/60 line-clamp-1"><i class="fa-regular fa-note-sticky ml-1"></i>${esc(st.notes)}</p>` : ''}
-                                            </div>
-
-                                            <!-- Student Mini Stats Footer -->
-                                            <div class="grid grid-cols-4 gap-1.5 mt-4 pt-3 border-t border-slate-100 text-center">
-                                                <div class="bg-slate-50 rounded-xl py-1.5 px-1">
-                                                    <div class="text-[10px] text-slate-400 font-semibold">الحضور</div>
-                                                    <div class="text-xs font-extrabold ${att.rate === null ? 'text-slate-400' : (att.rate >= 85 ? 'text-emerald-600' : 'text-amber-600')}">${fmtPct(att.rate)}</div>
-                                                </div>
-                                                <div class="bg-slate-50 rounded-xl py-1.5 px-1">
-                                                    <div class="text-[10px] text-slate-400 font-semibold">السلوك</div>
-                                                    <div class="text-xs font-extrabold ${beh.net >= 0 ? 'text-emerald-600' : 'text-rose-600'} dir-ltr">
-                                                        ${beh.net > 0 ? `+${beh.net}` : beh.net}
-                                                    </div>
-                                                </div>
-                                                <div class="bg-slate-50 rounded-xl py-1.5 px-1">
-                                                    <div class="text-[10px] text-slate-400 font-semibold">الدرجات</div>
-                                                    <div class="text-xs font-extrabold text-indigo-600">${fmtPct(grd.pct)}</div>
-                                                </div>
-                                                <div onclick="event.stopPropagation(); app.openStudentQuranDetail('${st.id}')" class="bg-teal-50/70 hover:bg-teal-100 rounded-xl py-1.5 px-1 transition-colors">
-                                                    <div class="text-[10px] text-teal-700 font-semibold">جزء عمّ</div>
-                                                    <div class="text-xs font-extrabold text-teal-700">${qur.ammaCompleted}/${qur.ammaTotal}</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        `}
-                    </div>
-                `;
             },
 
             /* ==========================================
@@ -7017,6 +7228,11 @@
                             </div>
                         </div>
 
+                        <div>
+                            <label for="clsTeacherInput" class="block text-xs font-bold text-slate-700 mb-1">اسم الشيخ</label>
+                            <input type="text" id="clsTeacherInput" value="${esc(existing?.teacher || this.data.classes.find(c => c.teacher)?.teacher || '')}" placeholder="مثال: محمد أحمد" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">القاعة / الغرفة</label>
@@ -7149,6 +7365,7 @@
                 const termEnd = this.readDateInput('clsTermEnd', 'نهاية الفترة الدراسية');
                 if (termStart === null || termEnd === null) return;
                 const extra = {
+                    teacher: document.getElementById('clsTeacherInput').value.trim(),
                     code: document.getElementById('clsCodeInput').value.trim(),
                     notes: document.getElementById('clsNotesInput').value.trim(),
                     termStart,
@@ -8055,10 +8272,6 @@
                 });
                 document.querySelectorAll('input[placeholder]:not([aria-label]), textarea[placeholder]:not([aria-label])').forEach(el => {
                     el.setAttribute('aria-label', el.getAttribute('placeholder'));
-                });
-                document.querySelectorAll('.class-tab-btn').forEach(btn => {
-                    if (btn.dataset.tab === ({ quran: 'seating', session: 'sessions' }[this.activeTab] || this.activeTab)) btn.setAttribute('aria-current', 'page');
-                    else btn.removeAttribute('aria-current');
                 });
             },
 

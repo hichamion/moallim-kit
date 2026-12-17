@@ -20,12 +20,14 @@
                     </button>
                     <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
                     <select id="quickClassSwitcher" aria-label="تبديل الحلقة" onchange="app.openClass(this.value)" class="min-w-0 w-full max-w-[120px] sm:max-w-[280px] truncate bg-slate-100 hover:bg-slate-200/70 text-slate-800 font-bold text-xs sm:text-sm rounded-lg px-2.5 py-1.5 border-0 focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-colors"></select>
+                    <span id="headerClassInfo"></span>
                 </div>
             </div>
 
             <!-- Right Actions -->
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                 <!-- Live Auto-Save & Manual Save Button -->
+                <button id="classBackBtn" type="button" onclick="app.classBack()" aria-label="رجوع"><i class="fa-solid fa-chevron-left"></i></button>
                 <button id="accountBtn" type="button" onclick="app.openAccountModal()" class="account-btn" title="تسجيل الدخول (اختياري)" aria-label="تسجيل الدخول (اختياري)"><i class="fa-solid fa-user"></i></button>
 
                 <div class="theme-switch" role="group" aria-label="المظهر">
@@ -62,27 +64,6 @@
         </div>
     </header>
 
-    <!-- Class Navigation Sub-bar (Visible only when inside a class) -->
-    <nav id="classNavBar" aria-label="أقسام الحلقة" class="hidden bg-white border-b border-slate-200 sticky top-16 z-20 no-print shadow-xs overflow-x-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-            <div class="flex items-center space-x-1 space-x-reverse py-1.5 min-w-max">
-                <button onclick="app.switchTab('seating')" data-tab="seating" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
-                    <span class="tab-badge"><i class="fa-solid fa-users"></i></span>
-                    <span>الطلاب</span>
-                </button>
-                <button onclick="app.startRecite()" data-tab="recite" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
-                    <span class="tab-badge"><i class="fa-solid fa-book-open"></i></span>
-                    <span>التسميع</span>
-                </button>
-                <button onclick="app.switchTab('sessions')" data-tab="sessions" class="class-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
-                    <span class="tab-badge"><i class="fa-solid fa-calendar-check"></i></span>
-                    <span>الحصص</span>
-                </button>
-            </div>
-            <div id="classNavStats" class="flex items-center gap-3 text-xs text-slate-600 font-bold shrink-0 ps-3"></div>
-        </div>
-    </nav>
-
     <!-- Main Content Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 print-container">
         
@@ -112,15 +93,12 @@
         <!-- VIEW 2: ACTIVE CLASS WORKSPACE -->
         <section id="scheduleView" class="hidden"></section>
 
-        <section id="classWorkspaceView" class="space-y-6 hidden">
-            <!-- Class Top Banner -->
-            <div id="classHeaderCard" class="no-print"></div>
-
-            <!-- Lesson bar: settings (left), start the lesson (center), add (right) -->
-            <div id="lessonBar" class="no-print"></div>
-
-            <!-- Tab Content Container -->
-            <div id="tabContentArea" class="min-h-[420px]"></div>
+        <section id="classWorkspaceView" class="hidden">
+            <!-- Timer, name and date -->
+            <div id="classHead" class="no-print"></div>
+            <!-- The five arches -->
+            <nav id="classTabs" class="no-print" aria-label="أقسام الحلقة"></nav>
+            <div id="tabContentArea" class="cpanel"></div>
         </section>
 
     </main>
@@ -149,6 +127,9 @@
         </button>
         <button onclick="app.showSchedule()" data-nav="schedule" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
             <i class="fa-regular fa-calendar-days text-base"></i><span>الجدول</span>
+        </button>
+        <button id="navReports" onclick="app.switchTab('reports')" data-nav="reports" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
+            <i class="fa-solid fa-chart-line text-base"></i><span>التقارير</span>
         </button>
         <button onclick="app.openSettingsModal()" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
             <i class="fa-solid fa-gear text-base"></i><span>الإعدادات</span>
