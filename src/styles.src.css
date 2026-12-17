@@ -3490,6 +3490,10 @@ body.in-class #bottomNav button[aria-current="page"]::before { content: ""; posi
 .chead-timer button { display: flex; align-items: center; justify-content: center; width: 24px; height: 34px; min-width: 24px !important; min-height: 34px !important; position: relative; }
 .chead-timer button::after { content: ""; position: absolute; inset: -6px -8px; }
 .chead-timer svg { width: 20px; height: 20px; flex: none; }
+.chead-start { position: relative; justify-self: start; display: flex; align-items: center; gap: 5px; min-height: 34px !important; padding: 0 10px; border-radius: 11px; font-size: 13.500px; font-weight: 700; white-space: nowrap; color: #14251f; background: #ecc980; }
+.chead-start::after { content: ""; position: absolute; inset: -5px 0; }
+.chead-start svg { width: 15px; height: 15px; flex: none; }
+.chead-start:active { transform: scale(0.97); }
 .chead-date { justify-self: end; padding: 0 9px; font-size: 13.500px; }
 .chead p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 7px; font-size: 13px; line-height: 1.500; color: rgba(255, 255, 255, 0.84); text-align: center; }
 .chead p i { font-style: normal; opacity: 0.6; }
@@ -3649,8 +3653,9 @@ html.dark .opt-link i { color: #7cc8ba; }
     .cpanel { min-height: calc(100vh - 340px); }
 }
 @media (max-width: 359px) {
+    .chead h1 { font-size: 20px; }
     .chead h1.long { font-size: 16px; }
-    .chead-timer, .chead-date { font-size: 12px; }
+    .chead-timer, .chead-date, .chead-start { font-size: 12px; }
     .chead-timer .watch { display: none; }
     .ctypes { gap: 5px; }
     .ctypes button { font-size: 11.500px; }
@@ -3664,6 +3669,8 @@ html.dark .opt-link i { color: #7cc8ba; }
     .chead-timer { gap: 10px; padding: 0 12px; min-height: 48px !important; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.18); font-size: 24px; font-weight: 700; }
     .chead-timer svg { width: 26px; height: 26px; }
     .chead-timer button { width: 30px; }
+    .chead-start { min-height: 48px !important; padding: 0 20px; gap: 9px; border-radius: 13px; font-size: 19px; }
+    .chead-start svg { width: 20px; height: 20px; }
     .chead-date { min-height: 48px !important; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 13px; font-size: 19px; }
     .chead p { font-size: 16px; gap: 0 12px; }
     #classTabs { gap: 12px; margin-top: 22px; }

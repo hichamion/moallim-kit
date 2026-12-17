@@ -3897,7 +3897,7 @@
             /* ==========================================
                CIRCLE PAGE: HEADER, TIMER, FIVE ARCHES
                ========================================== */
-            TIMER_KEY: 'moallemkit_class_timers',
+            TIMER_KEY: 'moallemkit_class_timers_v2',
 
             classTimers() {
                 try {
@@ -3907,15 +3907,12 @@
                 }
             },
 
-            /** Each circle has its own timer. It starts when the circle is opened and begins again every day. */
+            /** Each circle has its own timer. It waits for the teacher to start the circle, and is cleared every day. */
             classTimer(classId) {
                 const all = this.classTimers();
                 const today = getTodayStr(0);
                 const saved = all[classId];
-                if (saved?.day === today) return saved;
-                const fresh = { day: today, ms: 0, since: Date.now() };
-                this.saveClassTimer(classId, fresh);
-                return fresh;
+                return saved?.day === today ? saved : { day: today, ms: 0, since: 0 };
             },
 
             saveClassTimer(classId, timer) {
@@ -3941,10 +3938,10 @@
             },
 
             resetClassTimer() {
-                this.saveClassTimer(this.activeClassId, { day: getTodayStr(0), ms: 0, since: Date.now() });
+                this.saveClassTimer(this.activeClassId, { day: getTodayStr(0), ms: 0, since: 0 });
                 this.closeModal();
                 this.renderClassHead(this.getActiveClass());
-                this.showToast('بدأ المؤقت من جديد');
+                this.showToast('عاد المؤقت إلى الصفر');
             },
 
             tickClassTimer() {
@@ -3970,20 +3967,21 @@
             },
 
             renderClassHead(cls) {
-                const running = Boolean(this.classTimer(cls.id).since);
+                const timer = this.classTimer(cls.id);
+                const running = Boolean(timer.since);
                 const teacher = cls.teacher
                     ? `<span>الشيخ: ${esc(cls.teacher)}</span>`
                     : `<button onclick="app.openClassModal('${cls.id}')">الشيخ: أضف الاسم</button>`;
                 const parts = [teacher, cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
                 document.getElementById('classHead').innerHTML = `
                     <div class="chead">
-                        <div class="chead-timer">
+                        ${!running && !timer.ms ? `<button class="chead-start" onclick="app.toggleClassTimer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timer">
                             <button onclick="app.toggleClassTimer()" aria-label="${running ? 'إيقاف المؤقت' : 'تشغيل المؤقت'}">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3b75f"></circle>${running ? '<path d="M9.3 8v8M14.700 8v8" stroke="#14251f" stroke-width="2.400" stroke-linecap="round"></path>' : '<path d="M9.700 7.600v8.800l7-4.400z" fill="#14251f"></path>'}</svg>
                             </button>
                             <span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>
                             <svg class="watch" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e3b75f" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"></circle><path d="M12 14V9.800M9.500 2.800h5M12 2.800v3.600M18.300 7.200l1.300-1.300"></path></svg>
-                        </div>
+                        </div>`}
                         <h1 class="circle-name ${cls.name.length > 18 ? 'longest' : (cls.name.length > 11 ? 'long' : '')}">${esc(cls.name)}</h1>
                         <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
                         <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
