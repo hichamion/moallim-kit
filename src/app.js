@@ -852,6 +852,7 @@
                 behaviorTypes: behaviorTypes.length ? behaviorTypes : BEHAVIOR_BADGES.map(t => ({ ...t })),
                 gradeLevels,
                 studentFields,
+                centerName: cleanText(raw?.centerName, 40).trim(),
                 passcodeHash: /^[a-z0-9]{8,80}$/.test(raw?.passcodeHash || '') ? raw.passcodeHash : ''
             };
         }
@@ -1983,7 +1984,7 @@
                 return `
                     <div class="school">
                         <div class="school-roof">
-                            <span>مركز التحفيظ</span>
+                            <span>${esc(this.centerName())}</span>
                             <button onclick="app.toggleBuildingEdit()" class="roof-btn">${this.editBuilding ? 'تم' : 'تعديل'}</button>
                             <div class="roof-end">
                                 ${archivedCount ? `<button onclick="app.openArchiveModal()" class="roof-btn" title="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i> ${archivedCount}</button>` : ''}
@@ -2035,7 +2036,7 @@
                 return this.bandHtml(BUILDING.office, 'bld-office', 'الإدارة', `
                     <div class="bld-title">
                         <button onclick="app.toggleBuildingEdit()" class="bld-btn">${this.editBuilding ? 'تم' : 'تعديل'}</button>
-                        <span>مركز التحفيظ</span>
+                        <span role="button" tabindex="0" class="${this.centerName().length > 14 ? 'long' : ''}" onclick="app.openCenterNameModal()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); app.openCenterNameModal(); }" aria-label="اسم المركز: ${esc(this.centerName())}، اضغط لتغييره">${esc(this.centerName())}${this.editBuilding ? ' <i class="fa-solid fa-pen bld-title-pen" aria-hidden="true"></i>' : ''}</span>
                         <div class="bld-title-end">
                             <button onclick="app.openTrashModal()" class="bld-btn" title="الحذف وسلة المهملات" aria-label="الحذف وسلة المهملات"><span class="mac-trash" aria-hidden="true"></span> ${trashCount || ''}</button>
                         </div>
@@ -2118,6 +2119,30 @@
                         ${this.editBuilding ? '<span class="door-edit" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>' : ''}
                     </div>
                 `;
+            },
+
+            centerName() {
+                return this.data.settings?.centerName || 'مركز التحفيظ';
+            },
+
+            openCenterNameModal() {
+                this.openModal('اسم المركز', `
+                    <form onsubmit="event.preventDefault(); app.saveCenterName();" class="space-y-3">
+                        <label for="centerNameInput" class="block text-xs font-bold text-slate-700">الاسم الذي يظهر أعلى المبنى</label>
+                        <input id="centerNameInput" type="text" maxlength="40" value="${esc(this.data.settings?.centerName || '')}" placeholder="مركز التحفيظ" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base">
+                        <p class="text-xs text-slate-500">اتركه فارغًا ليعود إلى «مركز التحفيظ».</p>
+                        <button type="submit" class="w-full p-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ الاسم</button>
+                    </form>
+                `);
+                setTimeout(() => document.getElementById('centerNameInput')?.select(), 50);
+            },
+
+            saveCenterName() {
+                this.data.settings.centerName = document.getElementById('centerNameInput').value.trim().slice(0, 40);
+                this.saveData();
+                this.closeModal();
+                this.renderDashboard();
+                this.showToast('تم حفظ اسم المركز');
             },
 
             renderHomeHero() {

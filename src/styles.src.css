@@ -3720,3 +3720,13 @@ html.dark .opt-link i { color: #7cc8ba; }
 .bld-plate:not(.new) { bottom: auto; top: 33%; }
 .bld-plate:not(.new) { width: 28cqw; max-width: 168px; }
 .bld-plate:not(.new) strong { font-size: clamp(17px, 4.6cqw, 21px); line-height: 1.35; }
+
+/* The centre's name can be changed by tapping it */
+.bld-title > span[role="button"] { cursor: pointer; }
+.bld-title > span.long { font-size: 4.2cqw; }
+.bld-title-pen { font-size: 0.5em; vertical-align: middle; opacity: 0.85; }
+/* The office name: a little smaller, a little to the left of the desk */
+.bld-desk span { font-size: 8cqw; translate: -5cqw 0; }
+/* The empty doorway's "new circle" sits as high and reads as large as the circle names */
+.bld-plate.new { bottom: auto; top: 33%; width: 28cqw; max-width: 168px; }
+.bld-plate.new strong { font-size: clamp(17px, 4.6cqw, 21px); line-height: 1.35; }
