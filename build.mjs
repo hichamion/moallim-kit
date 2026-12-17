@@ -108,6 +108,11 @@ function buildArabswell() {
   return `@font-face{font-family:'Arabswell';font-style:normal;font-display:swap;font-weight:400;src:url(data:font/ttf;base64,${read('src/fonts/arabswell.ttf', null).toString('base64')}) format('truetype')}`;
 }
 
+/** Reem Kufi (SIL Open Font Licence), the Kufi face of the app's name in the top bar. */
+function buildReemKufi() {
+  return `@font-face{font-family:'Reem Kufi';font-style:normal;font-display:swap;font-weight:400 700;src:url(data:font/ttf;base64,${read('src/fonts/reemkufi.ttf', null).toString('base64')}) format('truetype')}`;
+}
+
 function buildAmiriQuran() {
   const dir = `${nm}/@fontsource/amiri-quran/files`;
   const face = (file, range) => `@font-face{font-family:'Amiri Quran';font-style:normal;font-display:swap;font-weight:400;src:url(${dataUri(`${dir}/${file}`)}) format('woff2');unicode-range:${range}}`;
@@ -258,7 +263,7 @@ self.addEventListener('fetch', (event) => {
 mkdirSync(join(root, 'dist'), { recursive: true });
 const image = (file) => `data:image/${file.endsWith('.webp') ? 'webp' : 'jpeg'};base64,${read(file, null).toString('base64')}`;
 const QURAN_GZ = quranGz();
-const css = (buildCairo() + buildAmiriQuran() + buildArabswell() + buildFontAwesome() + buildTailwind() + buildIcons())
+const css = (buildCairo() + buildAmiriQuran() + buildArabswell() + buildReemKufi() + buildFontAwesome() + buildTailwind() + buildIcons())
   .replace(/__BG_APP__/g, () => image('src/assets/bg-app.jpg'))
   .replace(/__BG_CIRCLE__/g, () => image('src/assets/bg-circle.jpg'))
   .replace(/__BG_REVISION__/g, () => image('src/assets/bg-revision.jpg'))
