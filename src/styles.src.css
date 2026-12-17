@@ -3715,3 +3715,8 @@ html.dark .opt-link i { color: #7cc8ba; }
 @media (max-width: 767px) {
     .session-head > .min-w-0 { order: -1; flex-basis: 100%; }
 }
+
+/* The circle's name sits on the upper part of its door, under the lantern */
+.bld-plate:not(.new) { bottom: auto; top: 33%; }
+.bld-plate:not(.new) { width: 28cqw; max-width: 168px; }
+.bld-plate:not(.new) strong { font-size: clamp(17px, 4.6cqw, 21px); line-height: 1.35; }
