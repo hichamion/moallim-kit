@@ -4306,6 +4306,11 @@
                 return `<div class="cempty"><p>الحلقة فارغة. أضف طلابك ليظهروا هنا.</p><button onclick="app.openAddStudentMenu()" class="cbtn">إضافة الطلاب</button></div>`;
             },
 
+            /** A surah with its verses never breaks across two lines. */
+            keepTogether(text) {
+                return `<span class="nw">${esc(text)}</span>`;
+            },
+
             planLine(plan, type) {
                 return type === 'new' ? `${plan.newSurah} ${plan.newFrom}-${plan.newTo}` : `${plan.revSurah} ${plan.revFrom}-${plan.revTo}`;
             },
@@ -4380,8 +4385,8 @@
                         const last = rec.logs[0];
                         const start = `app.startRecite('${st.id}', '${type}')`;
                         return this.studentRow(st, {
-                            sub: `المقترح: ${esc(this.planLine(rec.nextPlan, type))}`,
-                            sub2: last ? `آخر تسميع: ${esc(quranTypeLabel(last))} ▪ ${esc(last.surahName)} ${last.fromAyah}-${last.toAyah}` : '',
+                            sub: `المقترح: ${this.keepTogether(this.planLine(rec.nextPlan, type))}`,
+                            sub2: last ? `آخر تسميع: ${esc(quranTypeLabel(last))} ▪ ${this.keepTogether(`${last.surahName} ${last.fromAyah}-${last.toAyah}`)}` : '',
                             action: start,
                             end: `<button class="sgo" onclick="${start}" aria-label="بدء تسميع ${esc(st.name)}"><i class="fa-solid fa-book-open"></i><span>بدء</span></button>`
                         });
@@ -4455,8 +4460,8 @@
                         const plan = this.ensureStudentQuranRecord(cls, st.id).nextPlan;
                         const edit = `app.openHomeworkModal('${st.id}')`;
                         return this.studentRow(st, {
-                            sub: `الحفظ: ${esc(this.planLine(plan, 'new'))}`,
-                            sub2: `المراجعة: ${esc(this.planLine(plan, 'near'))}`,
+                            sub: `الحفظ: ${this.keepTogether(this.planLine(plan, 'new'))}`,
+                            sub2: `المراجعة: ${this.keepTogether(this.planLine(plan, 'near'))}`,
                             action: edit,
                             end: `<button class="sgo" onclick="${edit}" aria-label="تعديل واجب ${esc(st.name)}"><i class="fa-solid fa-pen"></i><span>تعديل</span></button>`
                         });

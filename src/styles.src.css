@@ -3774,3 +3774,25 @@ header .brand-name, body.in-class header .brand-name {
 @media (max-width: 359px) {
     header .brand-name, body.in-class header .brand-name { font-size: 16px; }
 }
+
+/* Review fixes: the panel's top line runs unbroken under every closed arch, and only the open arch cuts through it */
+.ctab:not(.on) { transform: translateY(-1.5px); }
+.ctab:not(.on), html.dark .ctab:not(.on) { filter: saturate(0.82) brightness(0.8); }
+.ctab:not(.on) .ctab-icon, .ctab:not(.on) .ctab-label, .ctab:not(.on) .ctab-num { color: rgba(255, 255, 255, 0.88); }
+/* Names and plans are shown whole, on two lines when needed, never cut with dots */
+.srow-text strong, .srow-text small { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.srow-text strong { display: block; -webkit-line-clamp: unset; }
+/* A larger start button */
+.sgo { min-height: 48px; min-width: 76px; padding: 0 16px; border-radius: 14px; font-size: 15px; gap: 8px; }
+.sgo i { font-size: 16px; }
+/* The gold button sits after the list, in its own space, so it never hides a student */
+.cfab, .cfab[class] { position: static; margin: 16px 0 4px; padding: 0; background: none; }
+.srow-text .nw { white-space: nowrap; }
+.srow-text strong, .srow-text small { overflow-wrap: break-word; }
+/* Very small phones: the action keeps its icon so the student's text has room */
+@media (max-width: 359px) {
+    .sgo { min-width: 48px; padding: 0 12px; }
+    .sgo span { display: none; }
+    .srow { padding: 10px; gap: 6px; }
+    .srow-main { gap: 8px; }
+}
