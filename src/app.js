@@ -524,6 +524,7 @@
                 schedulePlan: cleanPlan(raw.schedulePlan),
                 lessonOverrides: cleanOverrides(raw.lessonOverrides),
                 lessonNotes: cleanLessonText(raw.lessonNotes),
+                lessonTimes: cleanLessonTimes(raw.lessonTimes),
                 lessonStudentNotes: cleanLessonText(raw.lessonStudentNotes, true),
                 photo: cleanPhoto(raw.photo),
                 categories: (Array.isArray(raw.categories) ? raw.categories : []).filter(c => isSafeId(c?.id)).map(c => ({
@@ -668,6 +669,16 @@
 
         function weekdayName(iso) {
             return ISO_DATE.test(iso) ? WEEK_DAYS[isoToDate(iso).getDay()] : '';
+        }
+
+        /** When each session really started and ended, and how long its timer ran. */
+        function cleanLessonTimes(raw) {
+            const time = t => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t || '') ? t : '');
+            const out = {};
+            Object.entries(raw && typeof raw === 'object' ? raw : {}).forEach(([key, t]) => {
+                if (LESSON_KEY.test(key) && time(t?.start)) out[key] = { start: t.start, end: time(t.end), ms: cleanInt(t.ms, 0) };
+            });
+            return out;
         }
 
         function lessonKeyOf(iso, index) {
@@ -1125,6 +1136,9 @@
             circleView: 'list',
             sessionsFilter: 'upcoming',
             activeSessionKey: '',
+            scheduleView: 'week',
+            scheduleClass: '',
+            scheduleLimit: 30,
             sessionEdit: false,
             planDraft: null,
             importState: null,
@@ -1519,6 +1533,9 @@
 
             openClass(classId, tab = null) {
                 this.activeClassId = classId;
+                // Work goes to today's session, or to the one whose timer is running.
+                this.selectedDate = getTodayStr(0);
+                this.selectedLesson = Number(this.classTimer(classId).key?.split('~')[1] || 1);
                 if (tab) this.activeTab = tab;
                 this.selectedSwapStudentId = null;
                 this.selectedBehaviorStudentIds = [];
@@ -1680,6 +1697,15 @@
                 const today = new Date().getDay();
                 if (this.scheduleDay === null) this.scheduleDay = today;
                 const unscheduled = this.activeClasses().filter(c => this.planOf(c).type === 'weekly' && !(c.sessions || []).length);
+                const view = this.scheduleView;
+                const viewTabs = `
+                    <div class="sess-tabs" role="tablist">
+                        ${[['week', 'الأسبوع'], ['upcoming', 'القادمة'], ['held', 'السابقة']].map(([key, label]) => `<button role="tab" aria-selected="${view === key}" onclick="app.scheduleView = '${key}'; app.scheduleLimit = 30; app.renderSchedule();" class="${view === key ? 'active' : ''}">${label}</button>`).join('')}
+                    </div>`;
+                if (view !== 'week') {
+                    this.renderScheduleList(box, view, viewTabs);
+                    return;
+                }
 
                 box.innerHTML = `
                     <div class="animate-pop space-y-4">
@@ -1687,6 +1713,7 @@
                             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">الجدول الأسبوعي</h1>
                             <p class="text-xs sm:text-sm text-slate-500">مواعيد الحصص والحلقات. اضغط على موعد لفتحه، ولتعديل المواعيد افتح إعدادات الحلقة.</p>
                         </div>
+                        ${viewTabs}
 
                         <div id="scheduleDayChips" class="flex gap-1.5 overflow-x-auto pb-1">
                             ${WEEK_DAYS.map((name, day) => `
@@ -1728,6 +1755,66 @@
                         ` : ''}
                     </div>
                 `;
+            },
+
+            /** Every circle's held sessions, newest first, or its planned ones, nearest first. */
+            renderScheduleList(box, view, viewTabs) {
+                const classes = this.activeClasses();
+                if (!classes.some(c => c.id === this.scheduleClass)) this.scheduleClass = '';
+                const held = view === 'held';
+                const order = o => o.date + (o.start || '');
+                const list = classes.filter(c => !this.scheduleClass || c.id === this.scheduleClass)
+                    .flatMap(cls => this.sessionBuckets(cls)[view].filter(o => !o.cancelled).map(o => {
+                        const real = held ? (cls.lessonTimes || {})[o.key] : null;
+                        return { ...o, ...(real ? { start: real.start, end: real.end } : {}), real, cls };
+                    }))
+                    .sort((a, b) => (held ? order(b).localeCompare(order(a)) : order(a).localeCompare(order(b))));
+                const today = getTodayStr(0);
+                const row = o => {
+                    const s = held ? this.sessionSummary(o.cls, o.key) : null;
+                    const live = held && this.isRunning(o.cls, o.key);
+                    const status = held
+                        ? `<span class="sess-chip ${live ? 'live' : 'held'}">${live ? 'جارية الآن' : (o.extra ? 'حصة إضافية' : 'منعقدة')}</span><span class="sess-meta">حضر ${s.present}/${s.total} • حفظ ${s.fresh} • مراجعة ${s.review}${this.lessonDuration(o.real)}</span>`
+                        : `<span class="sess-chip ${o.moved ? 'moved' : 'planned'}">${o.date === today ? 'اليوم' : (o.moved ? 'موعد معدّل' : 'مقررة')}</span>`;
+                    const action = held
+                        ? `<button onclick="app.openHeldSession('${o.cls.id}', '${o.key}')" class="sess-btn primary">فتح السجل</button>`
+                        : (o.date === today
+                            ? `<button onclick="app.openClass('${o.cls.id}', 'seating')" class="sess-btn primary">دخول الحلقة</button>`
+                            : `<button onclick="app.sessionsFilter = 'upcoming'; app.openClass('${o.cls.id}', 'sessions')" class="sess-btn">تعديل</button>`);
+                    return `
+                        <div class="sess-row">
+                            <div class="min-w-0">
+                                <div class="sess-when">${esc(o.cls.name)}</div>
+                                <div class="sess-meta">${weekdayName(o.date)} ${fmtDate(o.date)}${o.start ? ` • <bdi dir="ltr">${esc(o.start)}${o.end ? ` - ${esc(o.end)}` : ''}</bdi>` : ''}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">${status}</div>
+                            </div>
+                            <div class="sess-actions">${action}</div>
+                        </div>`;
+                };
+                box.innerHTML = `
+                    <div class="space-y-4">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${held ? 'الحلقات السابقة' : 'الحلقات القادمة'}</h1>
+                            <p class="text-xs sm:text-sm text-slate-500">${held ? 'كل حلقة بدأتها أو سجلت فيها، من الأحدث إلى الأقدم.' : 'الحلقات المبرمجة، من الأقرب إلى الأبعد.'}</p>
+                        </div>
+                        ${viewTabs}
+                        ${classes.length > 1 ? `
+                            <select aria-label="الحلقة" onchange="app.scheduleClass = this.value; app.scheduleLimit = 30; app.renderSchedule();" class="sched-filter">
+                                <option value="">كل الحلقات</option>
+                                ${classes.map(c => `<option value="${c.id}" ${c.id === this.scheduleClass ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                            </select>` : ''}
+                        <div class="sess-list">
+                            ${list.slice(0, this.scheduleLimit).map(row).join('') || `<p class="text-center text-sm text-slate-500 py-8">${held ? 'لا حلقات سابقة بعد. ادخل الحلقة واضغط «بدء الحلقة» لتُسجَّل هنا.' : 'لا حلقات مبرمجة. أضف المواعيد من إعدادات الحلقة.'}</p>`}
+                        </div>
+                        ${list.length > this.scheduleLimit ? `<button onclick="app.scheduleLimit += 30; app.renderSchedule();" class="sess-btn w-full" style="min-height:44px">عرض المزيد (${list.length - this.scheduleLimit})</button>` : ''}
+                    </div>
+                `;
+            },
+
+            openHeldSession(classId, key) {
+                this.sessionsFilter = 'held';
+                this.openClass(classId, 'sessions');
+                this.openSession(key);
             },
 
             sessionRowsHtml() {
@@ -3401,7 +3488,7 @@
             isRecorded(cls, key) {
                 const date = key.split('~')[0];
                 if (Object.keys((cls.attendance || {})[key] || {}).length) return true;
-                if ((cls.lessonNotes || {})[key]) return true;
+                if ((cls.lessonTimes || {})[key] || (cls.lessonNotes || {})[key]) return true;
                 return Object.values(cls.quranRecords || {}).some(rec => (rec.logs || []).some(l =>
                     l.lessonKey ? l.lessonKey === key : (key === date && l.date === date)
                 ));
@@ -3409,7 +3496,7 @@
 
             recordedKeys(cls) {
                 const keys = new Set(Object.keys(cls.attendance || {}).filter(k => Object.keys(cls.attendance[k] || {}).length));
-                Object.keys(cls.lessonNotes || {}).forEach(k => keys.add(k));
+                Object.keys({ ...cls.lessonNotes, ...cls.lessonTimes }).forEach(k => keys.add(k));
                 Object.values(cls.quranRecords || {}).forEach(rec => (rec.logs || []).forEach(l => keys.add(l.lessonKey || l.date)));
                 return [...keys].filter(k => /^\d{4}-\d{2}-\d{2}(~\d{1,2})?$/.test(k));
             },
@@ -3430,7 +3517,8 @@
                 ahead.setDate(ahead.getDate() + 90);
 
                 const all = this.occurrences(cls, from < dateToIso(back) ? dateToIso(back) : from, dateToIso(ahead));
-                const isPast = o => o.date < today || (o.date === today && o.end <= nowTime);
+                const times = cls.lessonTimes || {};
+                const isPast = o => o.date < today || (o.date === today && (o.end <= nowTime || (!o.cancelled && Boolean(times[o.key]))));
                 const upcoming = all.filter(o => !isPast(o)).slice(0, 40);
                 const pastScheduled = all.filter(isPast);
                 const held = [];
@@ -3439,7 +3527,7 @@
                 pastScheduled.filter(o => !o.cancelled).forEach(o => (this.isRecorded(cls, o.key) ? held : missed).push(o));
                 // Records on days without a scheduled session are extra sessions.
                 recorded.filter(k => !all.some(o => o.key === k && !o.cancelled)).forEach(k => {
-                    if (k.split('~')[0] <= today) held.push({ key: k, date: k.split('~')[0], start: '', end: '', extra: true });
+                    if (k.split('~')[0] <= today) held.push({ key: k, date: k.split('~')[0], start: times[k]?.start || '', end: times[k]?.end || '', extra: true });
                 });
                 const byDateDesc = (a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''));
                 return { upcoming, held: held.sort(byDateDesc), missed: missed.sort(byDateDesc), cancelled: cancelled.sort(byDateDesc) };
@@ -3467,6 +3555,8 @@
                 const planText = plan.type === 'monthly' ? `جدول شهري: ${this.monthlyText(plan.monthly)}` : `جدول أسبوعي: ${this.scheduleText(cls)}`;
                 const chip = (label, cls2) => `<span class="sess-chip ${cls2}">${label}</span>`;
                 const row = (o, kind) => {
+                    const real = kind === 'held' && (cls.lessonTimes || {})[o.key];
+                    if (real) o = { ...o, start: real.start, end: real.end };
                     const when = `${weekdayName(o.date)} ${fmtDate(o.date)}${o.start ? ` • <span dir="ltr">${esc(o.start)}${o.end ? ` - ${esc(o.end)}` : ''}</span>` : ''}`;
                     let status = '';
                     let actions = '';
@@ -3479,8 +3569,8 @@
                                <button onclick="app.confirmCancelOccurrence('${o.origKey}')" class="sess-btn danger">إلغاء</button>`;
                     } else if (kind === 'held') {
                         const s = this.sessionSummary(cls, o.key);
-                        status = `${chip(o.extra ? 'حصة إضافية' : 'منعقدة', 'held')}<span class="sess-meta">حضر ${s.present}/${s.total} • حفظ ${s.fresh} • مراجعة ${s.review}</span>`;
-                        actions = `<button onclick="app.openSession('${o.key}')" class="sess-btn primary">فتح السجل</button>`;
+                        status = `${this.isRunning(cls, o.key) ? chip('جارية الآن', 'live') : chip(o.extra ? 'حصة إضافية' : 'منعقدة', 'held')}<span class="sess-meta">حضر ${s.present}/${s.total} • حفظ ${s.fresh} • مراجعة ${s.review}${this.lessonDuration(real)}</span>`;
+                        actions = `<button onclick="app.openSession('${o.key}')" class="sess-btn primary">فتح السجل</button>${real && !this.isRunning(cls, o.key) ? `<button onclick="app.confirmRemoveLessonTime('${o.key}')" class="sess-btn">حذف التوقيت</button>` : ''}`;
                     } else if (kind === 'missed') {
                         status = chip('لم تُسجَّل', 'missed');
                         actions = `<button onclick="app.openSession('${o.key}', true)" class="sess-btn primary">تسجيلها</button>
@@ -3635,7 +3725,9 @@
                 const studentNotes = (cls.lessonStudentNotes || {})[key] || {};
                 const behaviorOf = stId => (cls.behaviorLogs || []).filter(l => l.studentId === stId && (l.lessonKey ? l.lessonKey === key : l.date === date));
                 const recorded = this.isRecorded(cls, key);
-                const title = `${weekdayName(date)} ${fmtDate(date)}${occ ? ` • ${occ.start} - ${occ.end}` : ''}${lesson > 1 ? ` • الحصة ${lesson}` : ''}`;
+                const real = (cls.lessonTimes || {})[key];
+                const when = real ? `${real.start}${real.end ? ` - ${real.end}` : ''}` : (occ ? `${occ.start} - ${occ.end}` : '');
+                const title = `${weekdayName(date)} ${fmtDate(date)}${when ? ` • ${when}` : ''}${lesson > 1 ? ` • الحصة ${lesson}` : ''}`;
                 const entryText = e => (e ? `${esc(e.surahName)} (${e.fromAyah}-${e.toAyah})${e.reviewKind ? ` <span class="text-[10px] text-slate-500">${quranTypeLabel(e)}</span>` : ''}` : '<span class="text-slate-400">—</span>');
                 const ratingChip = e => (e ? `<span class="rate-chip">${esc(e.rating)}${e.errors ? ` • ${e.errors} أخطاء` : ''}</span>` : '');
 
@@ -3897,7 +3989,7 @@
             /* ==========================================
                CIRCLE PAGE: HEADER, TIMER, FIVE ARCHES
                ========================================== */
-            TIMER_KEY: 'moallemkit_class_timers_v2',
+            TIMER_KEY: 'moallemkit_class_timers_v3',
 
             classTimers() {
                 try {
@@ -3912,7 +4004,7 @@
                 const all = this.classTimers();
                 const today = getTodayStr(0);
                 const saved = all[classId];
-                return saved?.day === today ? saved : { day: today, ms: 0, since: 0 };
+                return saved?.day === today && saved.key ? saved : { day: today, key: '', ms: 0, since: 0 };
             },
 
             saveClassTimer(classId, timer) {
@@ -3926,22 +4018,137 @@
 
             classTimerText(classId) {
                 const t = this.classTimer(classId);
-                const total = Math.max(0, Math.floor((t.ms + (t.since ? Date.now() - t.since : 0)) / 1000));
+                const total = Math.floor(this.timerMs(t) / 1000);
                 return [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60].map(n => String(n).padStart(2, '0')).join(':');
             },
 
-            toggleClassTimer() {
-                const id = this.activeClassId;
-                const t = this.classTimer(id);
-                this.saveClassTimer(id, t.since ? { ...t, ms: t.ms + Date.now() - t.since, since: 0 } : { ...t, since: Date.now() });
-                this.renderClassHead(this.getActiveClass());
+            timerMs(t) {
+                return Math.max(0, t.ms + (t.since ? Date.now() - t.since : 0));
             },
 
-            resetClassTimer() {
-                this.saveClassTimer(this.activeClassId, { day: getTodayStr(0), ms: 0, since: 0 });
+            isRunning(cls, key) {
+                return this.classTimer(cls.id).key === key;
+            },
+
+            lessonDuration(time) {
+                const mins = Math.round((time?.ms || 0) / 60000);
+                return mins ? ` • المدة ${this.durationText(mins)}` : '';
+            },
+
+            clockNow() {
+                const now = new Date();
+                return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            },
+
+            /** Starting a circle records today's session with its real time. */
+            startCircle(fresh = false) {
+                const cls = this.getActiveClass();
+                const today = getTodayStr(0);
+                const times = cls.lessonTimes = cls.lessonTimes || {};
+                const done = Object.keys(times).filter(k => k.split('~')[0] === today)
+                    .sort((a, b) => Number(a.split('~')[1] || 1) - Number(b.split('~')[1] || 1));
+                if (done.length && !fresh) {
+                    const last = done[done.length - 1];
+                    this.openModal('بدء الحلقة', `
+                        <div class="space-y-3">
+                            <p class="text-sm text-slate-600 leading-7">سُجلت حلقة اليوم وبدأت <bdi dir="ltr">${esc(times[last].start)}</bdi>. هل تتابعها أم تبدأ حلقة أخرى؟</p>
+                            <button onclick="app.closeModal(); app.runCircle('${last}')" class="w-full p-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">متابعة الحلقة نفسها</button>
+                            <button onclick="app.closeModal(); app.startCircle(true)" class="w-full p-3 rounded-xl bg-white border border-indigo-300 text-indigo-700 text-sm font-bold">بدء حلقة جديدة</button>
+                        </div>
+                    `);
+                    return;
+                }
+                // The session planned for this hour, else the next free one of the day.
+                const planned = this.occurrences(cls, today, today).filter(o => !o.cancelled && !times[o.key]);
+                const now = this.clockNow();
+                let key = (planned.find(o => o.end > now) || planned[0])?.key;
+                for (let n = 1; !key; n++) if (!times[lessonKeyOf(today, n)]) key = lessonKeyOf(today, n);
+                times[key] = { start: now, end: '', ms: 0 };
+                this.runCircle(key);
+                this.undoCandidate = null;
+                this.showToast(`بدأت الحلقة ${now} وسُجلت في الجدول`);
+            },
+
+            runCircle(key) {
+                const cls = this.getActiveClass();
+                const time = cls.lessonTimes[key];
+                time.end = '';
+                this.saveClassTimer(cls.id, { day: getTodayStr(0), key, ms: time.ms || 0, since: Date.now() });
+                this.selectedDate = getTodayStr(0);
+                this.selectedLesson = Number(key.split('~')[1] || 1);
+                this.saveData();
+                this.refreshAfterTimer();
+            },
+
+            /** An open mushaf keeps its place and its marks: only the header changes. */
+            refreshAfterTimer() {
+                const cls = this.getActiveClass();
+                if (this.activeTab === 'recite' || (this.activeTab === 'session' && this.sessionEdit)) this.renderClassHead(cls);
+                else this.renderClassWorkspace();
+            },
+
+            /** The clock stops at once; the teacher then goes on, or ends the circle. */
+            pauseCircle() {
+                const cls = this.getActiveClass();
+                const t = this.classTimer(cls.id);
+                if (!t.key) return;
+                if (t.since) {
+                    const ms = this.timerMs(t);
+                    this.saveClassTimer(cls.id, { ...t, ms, since: 0 });
+                    cls.lessonTimes = cls.lessonTimes || {};
+                    cls.lessonTimes[t.key] = { start: cls.lessonTimes[t.key]?.start || this.clockNow(), end: this.clockNow(), ms };
+                    this.saveData();
+                    this.renderClassHead(cls);
+                }
+                this.openModal('الحلقة متوقفة', `
+                    <div class="space-y-3 text-center">
+                        <p class="text-3xl font-extrabold text-slate-900" dir="ltr">${this.classTimerText(cls.id)}</p>
+                        <button onclick="app.closeModal(); app.runCircle('${t.key}')" class="w-full p-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">متابعة الحلقة</button>
+                        <button onclick="app.endCircle()" class="w-full p-3 rounded-xl bg-white border border-indigo-300 text-indigo-700 text-sm font-bold">إنهاء الحلقة</button>
+                        <button onclick="app.cancelCircleStart()" class="w-full p-2 text-xs font-bold text-rose-600">بدأتها بالخطأ، احذف توقيتها</button>
+                    </div>
+                `);
+            },
+
+            endCircle() {
+                const cls = this.getActiveClass();
+                this.saveClassTimer(cls.id, { day: getTodayStr(0), key: '', ms: 0, since: 0 });
                 this.closeModal();
-                this.renderClassHead(this.getActiveClass());
-                this.showToast('عاد المؤقت إلى الصفر');
+                this.refreshAfterTimer();
+                this.undoCandidate = null;
+                this.showToast('انتهت الحلقة، وتجدها في الجدول ضمن السابقة');
+            },
+
+            cancelCircleStart() {
+                const cls = this.getActiveClass();
+                delete (cls.lessonTimes || {})[this.classTimer(cls.id).key];
+                this.saveClassTimer(cls.id, { day: getTodayStr(0), key: '', ms: 0, since: 0 });
+                this.saveData();
+                this.closeModal();
+                this.refreshAfterTimer();
+                this.undoCandidate = null;
+                this.showToast('حُذف توقيت الحلقة، وبقي الحضور والتسميع كما هما', 'info');
+            },
+
+            confirmRemoveLessonTime(key) {
+                const date = key.split('~')[0];
+                this.openModal('حذف التوقيت', `
+                    <div class="space-y-4">
+                        <p class="text-sm text-slate-600 leading-7">سيُحذف وقت بدء حلقة ${weekdayName(date)} ${fmtDate(date)} ومدتها. الحضور والتسميع المسجلان فيها لا يُحذفان.</p>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">تراجع</button>
+                            <button onclick="app.removeLessonTime('${key}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">حذف التوقيت</button>
+                        </div>
+                    </div>
+                `);
+            },
+
+            removeLessonTime(key) {
+                delete (this.getActiveClass().lessonTimes || {})[key];
+                this.saveData();
+                this.closeModal();
+                this.renderClassWorkspace();
+                this.showToast('حُذف التوقيت', 'info');
             },
 
             tickClassTimer() {
@@ -3975,8 +4182,8 @@
                 const parts = [teacher, cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
                 document.getElementById('classHead').innerHTML = `
                     <div class="chead">
-                        ${!running && !timer.ms ? `<button class="chead-start" onclick="app.toggleClassTimer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timer">
-                            <button onclick="app.toggleClassTimer()" aria-label="${running ? 'إيقاف المؤقت' : 'تشغيل المؤقت'}">
+                        ${!timer.key ? `<button class="chead-start" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timer">
+                            <button onclick="app.pauseCircle()" aria-label="${running ? 'إيقاف الحلقة أو إنهاؤها' : 'الحلقة متوقفة: متابعة أو إنهاء'}">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3b75f"></circle>${running ? '<path d="M9.3 8v8M14.700 8v8" stroke="#14251f" stroke-width="2.400" stroke-linecap="round"></path>' : '<path d="M9.700 7.600v8.800l7-4.400z" fill="#14251f"></path>'}</svg>
                             </button>
                             <span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>
@@ -4051,7 +4258,7 @@
                             ${link('fa-envelope', 'مراسلة', 'app.openMessageMenu()')}
                             ${link('fa-gear', 'إعدادات الحلقة', `app.openClassModal('${cls.id}')`)}
                             ${link('fa-rotate-left', 'مسح حضور اليوم', 'app.clearDayAttendance()')}
-                            ${link('fa-clock', 'تصفير المؤقت', 'app.resetClassTimer()')}
+                            ${this.classTimer(cls.id).key ? link('fa-clock', 'إنهاء الحلقة', 'app.pauseCircle()') : link('fa-clock', 'بدء الحلقة', 'app.startCircle()')}
                         </div>
                     </div>
                 `);
@@ -4143,7 +4350,7 @@
                             ${types.map(([k, l, icon]) => `<button data-type="${k}" onclick="app.recite = { ...(app.recite || {}), type: '${k}' }; app.renderClassWorkspace();" aria-pressed="${type === k}"><i class="fa-solid ${icon}"></i><span>${l}</span></button>`).join('')}
                         </div>
                     </div>
-                    ${cls.students.length ? `<div class="srows">${cls.students.map(st => {
+                    ${cls.students.length ? `<div class="srows" data-type="${type}">${cls.students.map(st => {
                         const rec = this.ensureStudentQuranRecord(cls, st.id);
                         const last = rec.logs[0];
                         const start = `app.startRecite('${st.id}', '${type}')`;
@@ -5227,6 +5434,8 @@
 
             /** The record a recitation saved today belongs to: today's session, or the day itself. */
             lessonKeyNow(cls) {
+                const running = this.classTimer(cls.id).key;
+                if (running) return running;
                 const today = getTodayStr(0);
                 const occurrence = this.occurrences(cls, today, today).find(o => !o.cancelled);
                 return occurrence ? occurrence.key : today;
