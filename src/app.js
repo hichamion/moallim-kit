@@ -4300,7 +4300,7 @@
                             <path fill="url(#arch_${a.id})" d="${ARCH_PATH}V181H1Z"></path>
                             <path class="edge" fill="none" d="${ARCH_PATH}V181"></path>
                         </svg>
-                        <span class="ctab-num">${'١٢٣٤٥'[i]}</span>
+                        <span class="ctab-num">${'12345'[i]}</span>
                         <svg class="ctab-icon" viewBox="0 0 48 48" aria-hidden="true">${a.icon}</svg>
                         <span class="ctab-label">${a.label}</span>
                     </button>
@@ -5792,7 +5792,7 @@
             mushafAyatHtml() {
                 const r = this.recite;
                 const ayahs = this.quranText.get(r.surah) || [];
-                const toArabic = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+                const toArabic = n => String(n);
                 const heard = this.heardAyahs(r.surah, r.studentId);
                 return ayahs.map((text, i) => {
                     const n = i + 1;
