@@ -1737,7 +1737,7 @@
                 };
 
                 box.innerHTML = `
-                    <div class="sch animate-pop">
+                    <div class="sch mode-week animate-pop">
                         <div class="sch-head">
                             <h1>الجدول الأسبوعي</h1>
                             <p>عرض وتنظيم مواعيد الحلقات الأسبوعية</p>
@@ -1804,7 +1804,7 @@
                         </article>`;
                 };
                 box.innerHTML = `
-                    <div class="sch space-y-4">
+                    <div class="sch mode-${view} space-y-4">
                         <div class="sch-head">
                             <h1>${held ? 'الحلقات السابقة' : 'الحلقات القادمة'}</h1>
                             <p>${held ? 'كل حلقة بدأتها أو سجلت فيها، من الأحدث إلى الأقدم.' : 'الحلقات المبرمجة، من الأقرب إلى الأبعد.'}</p>
