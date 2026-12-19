@@ -3936,3 +3936,30 @@ html.dark body:not(.in-class) > header {
 /* The top bar keeps its day and night sky; its name follows the sky */
 body:not(.in-class) > header .brand-name { color: #0f4a44; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); }
 html.dark body:not(.in-class) > header .brand-name { color: #f3dc9e; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+
+/* Circle pages: the framed background, one picture for phones (portrait) and one for tablets and computers (landscape) */
+body.in-class, html.dark body.in-class {
+    background-color: #1c4d3f !important;
+    background-image: url("__BG_PHONE__") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+@media (orientation: landscape) {
+    body.in-class, html.dark body.in-class {
+        background-image: url("__BG_WIDE__") !important;
+    }
+}
+
+/* Circle header text on the light gold background: dark green for legibility (light theme only) */
+html:not(.dark) body.in-class .chead,
+html:not(.dark) body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
+html:not(.dark) body.in-class .chead p { color: #1d4a40; }
+html:not(.dark) body.in-class .chead p button { color: #7a4a0c; }
+html:not(.dark) body.in-class .chead-timer,
+html:not(.dark) body.in-class .chead-date { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border: 1px solid rgba(13, 59, 49, 0.2); }
+html:not(.dark) body.in-class .chead-timer svg { color: #0d3b31; }
+html:not(.dark) body.in-class .chead-started { color: #1d4a40; }
+html:not(.dark) body.in-class .chead-chip.wait { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border-color: rgba(13, 59, 49, 0.25); }
+html:not(.dark) body.in-class .chead-hint { color: #1d4a40; }
