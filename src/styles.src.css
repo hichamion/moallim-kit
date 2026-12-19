@@ -3970,3 +3970,6 @@ html body.in-class .chead-hint { color: #1d4a40; }
     html body.in-class .chead-started, html body.in-class .chead-chip { font-size: 14.500px; }
     html body.in-class .chead-timer, html body.in-class .chead-date, html body.in-class .chead-start { font-size: 15px; }
 }
+
+/* The circle's start button: green with white text, in both themes */
+html body.in-class .chead-start { color: #fff; background: linear-gradient(180deg, #1f8a68, #136b4f); border: 1px solid #3fbf8c; }
