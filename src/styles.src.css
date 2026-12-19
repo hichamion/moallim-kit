@@ -3776,6 +3776,7 @@ header .brand-name, body.in-class header .brand-name {
 }
 
 /* Review fixes: the panel's top line runs unbroken under every closed arch, and only the open arch cuts through it */
+.ctab:not(.on) { transform: translateY(-1.5px); }
 .ctab:not(.on), html.dark .ctab:not(.on) { filter: saturate(0.82) brightness(0.8); }
 .ctab:not(.on) .ctab-icon, .ctab:not(.on) .ctab-label, .ctab:not(.on) .ctab-num { color: rgba(255, 255, 255, 0.88); }
 /* Names and plans are shown whole, on two lines when needed, never cut with dots */
@@ -3935,11 +3936,3 @@ html.dark body:not(.in-class) > header {
 /* The top bar keeps its day and night sky; its name follows the sky */
 body:not(.in-class) > header .brand-name { color: #0f4a44; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); }
 html.dark body:not(.in-class) > header .brand-name { color: #f3dc9e; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
-
-/* Arch tabs meet the panel's top edge exactly: every tab reaches a little into the panel,
-   so no notch or dark gap shows under a closed tab, and the open tab's curves sit on the same line */
-.ctab { margin-bottom: -3px; }
-.ctab.on { z-index: 3; }
-.ctab:not(.on) { z-index: 1; }
-#classTabs { margin-bottom: 0; }
-.cpanel { margin-top: -1px; }
