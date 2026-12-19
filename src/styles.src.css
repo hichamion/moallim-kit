@@ -3796,3 +3796,17 @@ header .brand-name, body.in-class header .brand-name {
     .srow { padding: 10px; gap: 6px; }
     .srow-main { gap: 8px; }
 }
+
+/* Boys' rows are blue, girls' rows are pink, in every list */
+.srow.g-male { background: rgba(59, 130, 246, 0.2); border-color: #60a5fa; }
+.srow.g-female { background: rgba(236, 72, 153, 0.2); border-color: #f472b6; }
+.srow.g-male .srow-photo { box-shadow: 0 0 0 2px #60a5fa; }
+.srow.g-female .srow-photo { box-shadow: 0 0 0 2px #f472b6; }
+
+/* Gender choice in the student form */
+.gpick { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; border: 2px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 14px; font-weight: 700; }
+.gpick-dot { width: 12px; height: 12px; border-radius: 50%; }
+.gpick-m .gpick-dot { background: #3b82f6; }
+.gpick-f .gpick-dot { background: #ec4899; }
+.gpick.gpick-m.on { border-color: #3b82f6; background: #dbeafe; color: #1e3a8a; }
+.gpick.gpick-f.on { border-color: #ec4899; background: #fce7f3; color: #831843; }

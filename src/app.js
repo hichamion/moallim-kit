@@ -2908,12 +2908,6 @@
                         <summary class="text-xs font-extrabold text-slate-700 cursor-pointer">بيانات إضافية وأولياء الأمور</summary>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                             ${input('stuNumberInput', 'رقم الطالب', st?.studentNumber)}
-                            <div>
-                                <label for="stuGenderInput" class="block text-xs font-bold text-slate-700 mb-1">الجنس</label>
-                                <select id="stuGenderInput" class="${field}">
-                                    ${['', 'ذكر', 'أنثى'].map(g => `<option value="${g}" ${st?.gender === g ? 'selected' : ''}>${g || '—'}</option>`).join('')}
-                                </select>
-                            </div>
                             <div><label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الميلاد</label>${this.dateInputHtml('stuBirthInput', st?.birthDate)}</div>
                             ${input('stuEmailInput', 'بريد الطالب', st?.email, 'email', 'dir="ltr"')}
                             ${input('stuOwnPhoneInput', 'جوال الطالب', st?.phone, 'tel', 'dir="ltr"')}
@@ -4292,7 +4286,7 @@
             /** One student in any of the five lists: picture, two lines of text, and the action on the left. */
             studentRow(st, { sub = '', sub2 = '', action, end = '', cls = '' }) {
                 return `
-                    <div class="srow ${cls}">
+                    <div class="srow ${cls} ${this.genderClass(st)}">
                         <button class="srow-main" onclick="${action}">
                             <span class="srow-photo">${this.photoHtml(st)}</span>
                             <span class="srow-text"><strong>${esc(st.name)}</strong>${sub ? `<small>${sub}</small>` : ''}${sub2 ? `<small>${sub2}</small>` : ''}</span>
@@ -7680,6 +7674,36 @@
                 this.showToast('تم حذف الحلقة نهائيًا', 'info');
             },
 
+            /** Boy or girl: the choice tints the student's box blue or pink everywhere. */
+            genderPickerHtml(current) {
+                const option = (value, label, cls) => `
+                    <button type="button" role="radio" aria-checked="${current === value}" data-value="${value}"
+                        onclick="app.pickStudentGender('${value}')"
+                        class="gpick ${cls} ${current === value ? 'on' : ''}">
+                        <span class="gpick-dot"></span>${label}
+                    </button>`;
+                return `
+                    <div>
+                        <span class="block text-xs font-bold text-slate-700 mb-1">الجنس</span>
+                        <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="الجنس">
+                            ${option('ذكر', 'ولد', 'gpick-m')}
+                            ${option('أنثى', 'بنت', 'gpick-f')}
+                        </div>
+                        <input type="hidden" id="stuGenderInput" value="${esc(current || '')}">
+                    </div>`;
+            },
+
+            pickStudentGender(value) {
+                const input = document.getElementById('stuGenderInput');
+                if (!input) return;
+                input.value = input.value === value ? '' : value;
+                document.querySelectorAll('.gpick').forEach(btn => {
+                    const on = btn.dataset.value === input.value;
+                    btn.classList.toggle('on', on);
+                    btn.setAttribute('aria-checked', String(on));
+                });
+            },
+
             openStudentModal(studentId = null) {
                 const cls = this.getActiveClass();
                 const existing = studentId ? cls.students.find(s => s.id === studentId) : null;
@@ -7701,6 +7725,7 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب الثلاثي *</label>
                             <input type="text" id="stuNameInput" required value="${esc(existing ? existing.name : '')}" placeholder="مثال: عبدالرحمن محمد الشهري" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
+                        ${this.genderPickerHtml(existing ? existing.gender : '')}
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">رقم جوال ولي الأمر</label>
                             <input type="text" id="stuPhoneInput" value="${esc(existing ? existing.guardianPhone || '' : '')}" placeholder="05XXXXXXXX" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
