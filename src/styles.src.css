@@ -3922,3 +3922,8 @@ html.dark body:not(.in-class) > header {
 }
 body:not(.in-class) > header .brand-name, html.dark body:not(.in-class) > header .brand-name { color: #ecc980; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 body:not(.in-class) > header { border-bottom-color: rgba(255, 255, 255, 0.14) !important; }
+
+/* The home page background: one solid colour, the same as the circle's sections (no pattern picture) */
+body:not(.in-class), html.dark body:not(.in-class) { background-image: none !important; background-attachment: scroll !important; }
+body:not(.in-class) { background-color: #1a4d3e !important; }
+html.dark body:not(.in-class) { background-color: #123229 !important; }
