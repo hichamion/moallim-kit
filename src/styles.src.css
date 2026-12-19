@@ -3838,3 +3838,67 @@ body.in-class.circle-idle .cpanel .sgo,
 body.in-class.circle-idle .cpanel .spick,
 body.in-class.circle-idle .cpanel [data-rec] { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
 .chead-hint { font-size: 12.5px; color: rgba(255, 255, 255, 0.66); }
+
+/* ==========================================
+   THE SCHEDULE: an emerald panel with gold frames
+   (tabs, day chips, one card per circle)
+   ========================================== */
+.sch {
+    position: relative; color: #fff; padding: 18px 14px 22px; border-radius: 24px;
+    background: radial-gradient(120% 80% at 100% 0%, #1b5e4c 0%, transparent 60%), linear-gradient(180deg, #0f4236, #0b3329);
+    border: 1px solid rgba(227, 183, 95, 0.35);
+    box-shadow: inset 0 0 0 4px rgba(10, 45, 36, 0.55), inset 0 0 0 5px rgba(227, 183, 95, 0.18);
+}
+.sch-head { text-align: center; margin-bottom: 14px; }
+.sch-head h1 { font-size: 26px; font-weight: 800; color: #e9c46f; line-height: 1.3; background: none; border: 0; padding: 0; box-shadow: none; }
+.sch-head p { font-size: 13.5px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
+
+.sch-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 16px; border: 1.5px solid rgba(227, 183, 95, 0.5); background: rgba(0, 0, 0, 0.15); }
+.sch-tabs button { min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.sch-tabs button.active { background: linear-gradient(180deg, #1f7a61, #186450); color: #fff; border: 1.5px solid #e3b75f; box-shadow: 0 0 14px rgba(227, 183, 95, 0.35); }
+
+.sch-days { display: flex; gap: 8px; overflow-x: auto; margin: 14px -4px 6px; padding: 4px 4px 6px; scrollbar-width: none; }
+.sch-days::-webkit-scrollbar { display: none; }
+.sch-daychip { flex: none; min-width: 66px; min-height: 58px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; border: 1.5px solid rgba(227, 183, 95, 0.35); background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.9); font-size: 14.5px; font-weight: 700; }
+.sch-daychip small { font-size: 11px; font-weight: 700; opacity: 0.85; }
+.sch-daychip.on { background: linear-gradient(180deg, #f2cf74, #e3b75f); color: #14251f; border-color: #f2cf74; box-shadow: 0 6px 16px rgba(227, 183, 95, 0.3); }
+
+.sch-sub { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: 17px; font-weight: 800; color: #fff; margin: 14px 2px 6px; }
+.sch-sub i { color: #e3b75f; }
+.sch-summary { font-size: 12.5px; color: rgba(255, 255, 255, 0.7); text-align: end; margin: 0 2px 10px; }
+
+.sch-list { display: grid; gap: 12px; }
+.sch-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; border: 1.5px solid #c9a24a; background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03)); box-shadow: 0 0 0 3px rgba(10, 45, 36, 0.5), 0 0 0 4px rgba(227, 183, 95, 0.18); }
+.sch-card.is-live { border-color: #f2cf74; box-shadow: 0 0 0 3px rgba(10, 45, 36, 0.5), 0 0 18px rgba(227, 183, 95, 0.25); }
+.sch-card-main { min-width: 0; display: grid; gap: 6px; }
+.sch-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sch-card h3 { font-size: 19px; font-weight: 800; color: #f0cd84; line-height: 1.3; overflow-wrap: anywhere; }
+.sch-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: rgba(255, 255, 255, 0.82); }
+.sch-time { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.sch-time i { color: #e3b75f; }
+.sch-room { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9px; background: #7a4a1f; color: #ffe2a8; font-size: 12.5px; font-weight: 700; }
+.sch-desc { font-size: 13px; color: rgba(255, 255, 255, 0.72); }
+.sch-warn { font-size: 12.5px; color: #ffd27a; font-weight: 700; }
+.sch-live { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(227, 183, 95, 0.18); border: 1px solid #e3b75f; color: #f7dea0; font-size: 12.5px; font-weight: 800; }
+.sch-live i { width: 9px; height: 9px; border-radius: 50%; background: #f0cd84; animation: circleBreathe 4.2s ease-in-out infinite; }
+
+.sch-enter { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #e3b75f; background: linear-gradient(180deg, #1f7a61, #186450); color: #fff; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.sch-enter i { font-size: 13px; color: #f0cd84; }
+.sch-enter.ghost { background: transparent; }
+.sch-enter.wide { width: 100%; justify-content: center; margin-top: 6px; }
+
+.sch-empty { text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.7); padding: 22px 10px; border: 1.5px dashed rgba(227, 183, 95, 0.4); border-radius: 16px; }
+
+.sch-unsched { margin-top: 18px; padding: 14px; border-radius: 18px; border: 1.5px dashed rgba(227, 183, 95, 0.6); text-align: center; }
+.sch-unsched h2 { font-size: 16px; font-weight: 800; color: #f0cd84; }
+.sch-unsched p { font-size: 13px; color: rgba(255, 255, 255, 0.75); margin: 2px 0 10px; }
+.sch-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sch-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #e3b75f; background: rgba(255, 255, 255, 0.06); color: #f7dea0; font-size: 13.5px; font-weight: 700; }
+
+.sch .sched-filter { width: 100%; min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(227, 183, 95, 0.5); background: rgba(0, 0, 0, 0.18); color: #fff; padding: 0 12px; margin-bottom: 4px; }
+.sch .sess-chip { font-size: 12px; }
+@media (max-width: 480px) {
+    .sch-card { grid-template-columns: 1fr; }
+    .sch-enter { justify-self: stretch; justify-content: center; }
+    .sch-head h1 { font-size: 22px; }
+}

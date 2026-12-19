@@ -1697,63 +1697,71 @@
                 const box = document.getElementById('scheduleView');
                 const today = new Date().getDay();
                 if (this.scheduleDay === null) this.scheduleDay = today;
-                const unscheduled = this.activeClasses().filter(c => this.planOf(c).type === 'weekly' && !(c.sessions || []).length);
                 const view = this.scheduleView;
                 const viewTabs = `
-                    <div class="sess-tabs" role="tablist">
-                        ${[['week', 'الأسبوع'], ['upcoming', 'القادمة'], ['held', 'السابقة']].map(([key, label]) => `<button role="tab" aria-selected="${view === key}" onclick="app.scheduleView = '${key}'; app.scheduleLimit = 30; app.renderSchedule();" class="${view === key ? 'active' : ''}">${label}</button>`).join('')}
+                    <div class="sch-tabs" role="tablist" aria-label="عرض الجدول">
+                        ${[['held', 'السابقة'], ['week', 'الأسبوع'], ['upcoming', 'القادمة']].map(([key, label]) => `<button role="tab" aria-selected="${view === key}" onclick="app.scheduleView = '${key}'; app.scheduleLimit = 30; app.renderSchedule();" class="${view === key ? 'active' : ''}">${label}</button>`).join('')}
                     </div>`;
                 if (view !== 'week') {
                     this.renderScheduleList(box, view, viewTabs);
                     return;
                 }
 
+                const day = this.scheduleDay;
+                const isToday = day === today;
+                const sessions = this.sessionsOfDay(day);
+                const students = sessions.reduce((n, s) => n + s.cls.students.length, 0);
+                const unscheduled = this.activeClasses().filter(c => this.planOf(c).type === 'weekly' && !(c.sessions || []).length);
+                const card = s => {
+                    const cls = s.cls;
+                    const live = isToday && this.isRunning(cls, s.key);
+                    const conflict = this.hasConflict(s);
+                    return `
+                        <article class="sch-card ${live ? 'is-live' : ''}">
+                            <div class="sch-card-main">
+                                <div class="sch-card-top">
+                                    <h3>${esc(cls.name)}</h3>
+                                    ${live ? '<span class="sch-live"><i aria-hidden="true"></i>جارية الآن</span>' : ''}
+                                </div>
+                                <div class="sch-meta">
+                                    <span class="sch-time" dir="ltr"><i class="fa-regular fa-clock" aria-hidden="true"></i>${esc(s.start)} - ${esc(s.end)}</span>
+                                    ${cls.teacher ? `<span>الشيخ: ${esc(cls.teacher)}</span>` : ''}
+                                    <span>${this.studentCountText(cls.students.length)}</span>
+                                </div>
+                                ${cls.room ? `<span class="sch-room"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${esc(cls.room)}</span>` : ''}
+                                ${cls.subject ? `<p class="sch-desc">${esc(cls.subject)}</p>` : ''}
+                                ${conflict ? '<p class="sch-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> تعارض في الوقت مع حلقة أخرى</p>' : ''}
+                            </div>
+                            <button class="sch-enter" onclick="${isToday ? `app.openClass('${cls.id}', 'seating')` : `app.openSessionClass('${cls.id}')`}">دخول الحلقة<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                        </article>`;
+                };
+
                 box.innerHTML = `
-                    <div class="animate-pop space-y-4">
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">الجدول الأسبوعي</h1>
-                            <p class="text-xs sm:text-sm text-slate-500">مواعيد الحصص والحلقات. اضغط على موعد لفتحه، ولتعديل المواعيد افتح إعدادات الحلقة.</p>
+                    <div class="sch animate-pop">
+                        <div class="sch-head">
+                            <h1>الجدول الأسبوعي</h1>
+                            <p>عرض وتنظيم مواعيد الحلقات الأسبوعية</p>
                         </div>
                         ${viewTabs}
-
-                        <div id="scheduleDayChips" class="flex gap-1.5 overflow-x-auto pb-1">
-                            ${WEEK_DAYS.map((name, day) => `
-                                <button onclick="app.scheduleDay = ${day}; app.renderSchedule();" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold ${day === this.scheduleDay ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">${name}</button>
-                            `).join('')}
+                        <div class="sch-days" role="tablist" aria-label="أيام الأسبوع">
+                            ${WEEK_DAYS.map((name, d) => `
+                                <button role="tab" aria-selected="${d === day}" class="sch-daychip ${d === day ? 'on' : ''}" onclick="app.scheduleDay = ${d}; app.renderSchedule();">
+                                    <span>${name}</span>${d === today ? '<small>اليوم</small>' : ''}
+                                </button>`).join('')}
                         </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-7 gap-3">
-                            ${WEEK_DAYS.map((name, day) => {
-                                const sessions = this.sessionsOfDay(day);
-                                return `
-                                    <div class="sched-day ${day === this.scheduleDay ? 'active' : ''} bg-white/80 rounded-2xl border ${day === today ? 'border-indigo-300' : 'border-slate-200'} p-2.5 min-h-[120px]">
-                                        <div class="text-xs font-extrabold ${day === today ? 'text-indigo-700' : 'text-slate-700'} mb-2 px-1">${name}${day === today ? ' • اليوم' : ''}</div>
-                                        <div class="space-y-2">
-                                            ${sessions.length ? sessions.map(s => {
-                                                const theme = CLASS_THEMES[s.cls.theme] || CLASS_THEMES.indigo;
-                                                return `
-                                                    <button onclick="app.openSessionClass('${s.cls.id}')" class="w-full text-right rounded-xl p-2.5 text-white bg-gradient-to-l ${theme.bgGrad}">
-                                                        <div class="text-[11px] font-bold" dir="ltr">${esc(s.start)} - ${esc(s.end)}</div>
-                                                        <div class="text-xs font-extrabold truncate">${esc(s.cls.name)}</div>
-                                                        <div class="text-[10px] text-white/85 truncate">${this.sessionLabel(s.cls)}${s.cls.room ? ` • ${esc(s.cls.room)}` : ''}</div>
-                                                        ${this.hasConflict(s) ? '<div class="text-[10px] font-extrabold mt-0.5"><i class="fa-solid fa-triangle-exclamation"></i> تعارض في الوقت</div>' : ''}
-                                                    </button>
-                                                `;
-                                            }).join('') : '<p class="text-[11px] text-slate-400 px-1 py-2">لا مواعيد</p>'}
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
+                        <h2 class="sch-sub"><i class="fa-regular fa-calendar" aria-hidden="true"></i>مواعيد يوم ${WEEK_DAYS[day]}${isToday ? ' (اليوم)' : ''}</h2>
+                        ${sessions.length ? `<p class="sch-summary">${sessions.length} ${sessions.length === 1 ? 'حلقة' : 'حلقات'} • ${students} طالباً في هذا اليوم</p>` : ''}
+                        <div class="sch-list">
+                            ${sessions.length ? sessions.map(card).join('') : '<p class="sch-empty">لا حلقات مبرمجة في هذا اليوم.</p>'}
                         </div>
-
                         ${unscheduled.length ? `
-                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-                                <h2 class="text-sm font-extrabold text-amber-900 mb-2">حلقات بلا مواعيد</h2>
-                                <div class="flex flex-wrap gap-2">
-                                    ${unscheduled.map(c => `<button onclick="app.openClassModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-bold">إضافة مواعيد: ${esc(c.name)}</button>`).join('')}
+                            <section class="sch-unsched">
+                                <h2>حلقات بلا مواعيد</h2>
+                                <p>توجد ${unscheduled.length} ${unscheduled.length === 1 ? 'حلقة غير مجدولة' : 'حلقات غير مجدولة'}</p>
+                                <div class="sch-chips">
+                                    ${unscheduled.map(c => `<button onclick="app.openClassModal('${c.id}')"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>إضافة موعد لحلقة ${esc(c.name)}</button>`).join('')}
                                 </div>
-                            </div>
-                        ` : ''}
+                            </section>` : ''}
                     </div>
                 `;
             },
@@ -1775,28 +1783,31 @@
                     const s = held ? this.sessionSummary(o.cls, o.key) : null;
                     const live = held && this.isRunning(o.cls, o.key);
                     const status = held
-                        ? `<span class="sess-chip ${live ? 'live' : 'held'}">${live ? 'جارية الآن' : (o.extra ? 'حصة إضافية' : 'منعقدة')}</span><span class="sess-meta">حضر ${s.present}/${s.total} • حفظ ${s.fresh} • مراجعة ${s.review}${this.lessonDuration(o.real)}</span>`
+                        ? `<span class="sess-chip ${live ? 'live' : 'held'}">${live ? 'جارية الآن' : (o.extra ? 'حصة إضافية' : 'منعقدة')}</span>`
                         : `<span class="sess-chip ${o.moved ? 'moved' : 'planned'}">${o.date === today ? 'اليوم' : (o.moved ? 'موعد معدّل' : 'مقررة')}</span>`;
                     const action = held
-                        ? `<button onclick="app.openHeldSession('${o.cls.id}', '${o.key}')" class="sess-btn primary">فتح السجل</button>`
+                        ? `<button onclick="app.openHeldSession('${o.cls.id}', '${o.key}')" class="sch-enter">فتح السجل<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>`
                         : (o.date === today
-                            ? `<button onclick="app.openClass('${o.cls.id}', 'seating')" class="sess-btn primary">دخول الحلقة</button>`
-                            : `<button onclick="app.sessionsFilter = 'upcoming'; app.openClass('${o.cls.id}', 'sessions')" class="sess-btn">تعديل</button>`);
+                            ? `<button onclick="app.openClass('${o.cls.id}', 'seating')" class="sch-enter">دخول الحلقة<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>`
+                            : `<button onclick="app.sessionsFilter = 'upcoming'; app.openClass('${o.cls.id}', 'sessions')" class="sch-enter ghost">تعديل</button>`);
                     return `
-                        <div class="sess-row">
-                            <div class="min-w-0">
-                                <div class="sess-when">${esc(o.cls.name)}</div>
-                                <div class="sess-meta">${weekdayName(o.date)} ${fmtDate(o.date)}${o.start ? ` • <bdi dir="ltr">${esc(o.start)}${o.end ? ` - ${esc(o.end)}` : ''}</bdi>` : ''}</div>
-                                <div class="flex flex-wrap items-center gap-1.5 mt-1">${status}</div>
+                        <article class="sch-card">
+                            <div class="sch-card-main">
+                                <div class="sch-card-top"><h3>${esc(o.cls.name)}</h3>${status}</div>
+                                <div class="sch-meta">
+                                    <span>${weekdayName(o.date)} ${fmtDate(o.date)}</span>
+                                    ${o.start ? `<span class="sch-time" dir="ltr"><i class="fa-regular fa-clock" aria-hidden="true"></i>${esc(o.start)}${o.end ? ` - ${esc(o.end)}` : ''}</span>` : ''}
+                                    ${held ? `<span>حضر ${s.present}/${s.total} • حفظ ${s.fresh} • مراجعة ${s.review}${this.lessonDuration(o.real)}</span>` : ''}
+                                </div>
                             </div>
-                            <div class="sess-actions">${action}</div>
-                        </div>`;
+                            ${action}
+                        </article>`;
                 };
                 box.innerHTML = `
-                    <div class="space-y-4">
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${held ? 'الحلقات السابقة' : 'الحلقات القادمة'}</h1>
-                            <p class="text-xs sm:text-sm text-slate-500">${held ? 'كل حلقة بدأتها أو سجلت فيها، من الأحدث إلى الأقدم.' : 'الحلقات المبرمجة، من الأقرب إلى الأبعد.'}</p>
+                    <div class="sch space-y-4">
+                        <div class="sch-head">
+                            <h1>${held ? 'الحلقات السابقة' : 'الحلقات القادمة'}</h1>
+                            <p>${held ? 'كل حلقة بدأتها أو سجلت فيها، من الأحدث إلى الأقدم.' : 'الحلقات المبرمجة، من الأقرب إلى الأبعد.'}</p>
                         </div>
                         ${viewTabs}
                         ${classes.length > 1 ? `
@@ -1804,10 +1815,10 @@
                                 <option value="">كل الحلقات</option>
                                 ${classes.map(c => `<option value="${c.id}" ${c.id === this.scheduleClass ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
                             </select>` : ''}
-                        <div class="sess-list">
-                            ${list.slice(0, this.scheduleLimit).map(row).join('') || `<p class="text-center text-sm text-slate-500 py-8">${held ? 'لا حلقات سابقة بعد. ادخل الحلقة واضغط «بدء الحلقة» لتُسجَّل هنا.' : 'لا حلقات مبرمجة. أضف المواعيد من إعدادات الحلقة.'}</p>`}
+                        <div class="sch-list">
+                            ${list.slice(0, this.scheduleLimit).map(row).join('') || `<p class="sch-empty">${held ? 'لا حلقات سابقة بعد. ادخل الحلقة واضغط «بدء الحلقة» لتُسجَّل هنا.' : 'لا حلقات مبرمجة. أضف المواعيد من إعدادات الحلقة.'}</p>`}
                         </div>
-                        ${list.length > this.scheduleLimit ? `<button onclick="app.scheduleLimit += 30; app.renderSchedule();" class="sess-btn w-full" style="min-height:44px">عرض المزيد (${list.length - this.scheduleLimit})</button>` : ''}
+                        ${list.length > this.scheduleLimit ? `<button onclick="app.scheduleLimit += 30; app.renderSchedule();" class="sch-enter ghost wide">عرض المزيد (${list.length - this.scheduleLimit})</button>` : ''}
                     </div>
                 `;
             },
