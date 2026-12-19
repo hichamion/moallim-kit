@@ -4170,9 +4170,61 @@
                 this.showToast('حُذف التوقيت', 'info');
             },
 
+            /** A circle lasts two hours at most: a forgotten one ends by itself, at its two hours. */
+            CIRCLE_LIMIT_MS: 2 * 60 * 60 * 1000,
+
+            /** "08:15" plus minutes, as "10:15". */
+            addMinutesClock(hhmm, mins) {
+                const [h, m] = String(hhmm || '').split(':').map(Number);
+                if (Number.isNaN(h) || Number.isNaN(m)) return '';
+                const total = (h * 60 + m + mins) % 1440;
+                return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+            },
+
+            /** Ends every running circle that reached its limit, also one left open while the page was closed. */
+            endExpiredCircles() {
+                let ended = false;
+                Object.entries(this.classTimers()).forEach(([classId, t]) => {
+                    if (!t?.key) return;
+                    const ms = Math.max(0, (t.ms || 0) + (t.since ? Date.now() - t.since : 0));
+                    if (ms < this.CIRCLE_LIMIT_MS) return;
+                    const cls = this.data.classes.find(c => c.id === classId);
+                    if (cls) {
+                        cls.lessonTimes = cls.lessonTimes || {};
+                        const start = cls.lessonTimes[t.key]?.start || '';
+                        cls.lessonTimes[t.key] = { start, end: this.addMinutesClock(start, this.CIRCLE_LIMIT_MS / 60000), ms: this.CIRCLE_LIMIT_MS };
+                        this.saveData();
+                    }
+                    this.saveClassTimer(classId, { day: t.day, key: '', ms: 0, since: 0 });
+                    if (classId === this.activeClassId) ended = true;
+                });
+                if (ended) {
+                    this.refreshAfterTimer();
+                    this.showToast('انتهت الحلقة تلقائياً بعد ساعتين');
+                }
+                return ended;
+            },
+
+            /** While a circle runs, a tapped student, arch or counter gives a short gold pulse. */
+            bindCirclePulse() {
+                if (this.circlePulseBound) return;
+                this.circlePulseBound = true;
+                document.addEventListener('click', e => {
+                    if (!document.body.classList.contains('circle-live')) return;
+                    const el = e.target.closest?.('.srow, .crep, .ctab');
+                    if (!el) return;
+                    el.classList.remove('pulse');
+                    void el.offsetWidth;
+                    el.classList.add('pulse');
+                });
+                document.addEventListener('animationend', e => e.target.classList?.remove('pulse'));
+            },
+
             tickClassTimer() {
                 if (this.timerTick) return;
+                this.endExpiredCircles();
                 this.timerTick = setInterval(() => {
+                    if (this.endExpiredCircles()) return;
                     const el = document.getElementById('classTimerText');
                     if (el && this.activeClassId) el.textContent = this.classTimerText(this.activeClassId);
                 }, 1000);
@@ -4199,6 +4251,12 @@
                     ? `<span>الشيخ: ${esc(cls.teacher)}</span>`
                     : `<button onclick="app.openClassModal('${cls.id}')">الشيخ: أضف الاسم</button>`;
                 const parts = [teacher, cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
+                const startedAt = timer.key ? (cls.lessonTimes?.[timer.key]?.start || '') : '';
+                const state = !timer.key
+                    ? `<span class="chead-chip wait">بانتظار البدء</span><span class="chead-idle-time" aria-hidden="true">00:00:00</span>`
+                    : (running ? `<span class="chead-chip live"><i aria-hidden="true"></i>جارية الآن</span>` : `<span class="chead-chip paused">متوقفة مؤقتاً</span>`);
+                document.body.classList.toggle('circle-live', running);
+                this.bindCirclePulse();
                 document.getElementById('classHead').innerHTML = `
                     <div class="chead">
                         ${!timer.key ? `<button class="chead-start" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timer">
@@ -4209,7 +4267,11 @@
                             <svg class="watch" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e3b75f" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"></circle><path d="M12 14V9.800M9.500 2.800h5M12 2.800v3.600M18.300 7.200l1.300-1.300"></path></svg>
                         </div>`}
                         <h1 class="circle-name ${cls.name.length > 18 ? 'longest' : (cls.name.length > 11 ? 'long' : '')}">${esc(cls.name)}</h1>
-                        <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
+                        <div class="chead-datecol">
+                            <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
+                            ${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}
+                        </div>
+                        <div class="chead-state" role="status">${state}</div>
                         <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
                     </div>
                 `;
