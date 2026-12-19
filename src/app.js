@@ -4205,19 +4205,19 @@
                 return ended;
             },
 
-            /** While a circle runs, a tapped student, arch or counter gives a short gold pulse. */
+            /** Recording controls in a circle that has not started do nothing; they are shown dimmed. */
             bindCirclePulse() {
                 if (this.circlePulseBound) return;
                 this.circlePulseBound = true;
+                // Recording controls stay visible but do nothing until the circle is started.
                 document.addEventListener('click', e => {
-                    if (!document.body.classList.contains('circle-live')) return;
-                    const el = e.target.closest?.('.srow, .crep, .ctab');
-                    if (!el) return;
-                    el.classList.remove('pulse');
-                    void el.offsetWidth;
-                    el.classList.add('pulse');
-                });
-                document.addEventListener('animationend', e => e.target.classList?.remove('pulse'));
+                    if (!document.body.classList.contains('circle-idle')) return;
+                    const rec = e.target.closest?.('.cpanel .spill, .cpanel .sgo, .cpanel .spick, .cpanel [data-rec]');
+                    if (!rec) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.showToast('ابدأ الحلقة أولاً لتسجيل الحضور والتسميع والتقييم', 'info');
+                }, true);
             },
 
             tickClassTimer() {
@@ -4255,23 +4255,24 @@
                 const state = !timer.key
                     ? `<span class="chead-chip wait">بانتظار البدء</span><span class="chead-idle-time" aria-hidden="true">00:00:00</span>`
                     : (running ? `<span class="chead-chip live"><i aria-hidden="true"></i>جارية الآن</span>` : `<span class="chead-chip paused">متوقفة مؤقتاً</span>`);
+                const idleHint = timer.key ? '' : `<span class="chead-hint">ابدأ الحلقة لتفعيل تسجيل الحضور والتسميع والتقييم</span>`;
                 document.body.classList.toggle('circle-live', running);
+                document.body.classList.toggle('circle-idle', !timer.key);
                 this.bindCirclePulse();
                 document.getElementById('classHead').innerHTML = `
                     <div class="chead">
-                        ${!timer.key ? `<button class="chead-start" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timer">
+                        ${!timer.key ? `<button class="chead-start" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timercol"><div class="chead-timer">
                             <button onclick="app.pauseCircle()" aria-label="${running ? 'إيقاف الحلقة أو إنهاؤها' : 'الحلقة متوقفة: متابعة أو إنهاء'}">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3b75f"></circle>${running ? '<path d="M9.3 8v8M14.700 8v8" stroke="#14251f" stroke-width="2.400" stroke-linecap="round"></path>' : '<path d="M9.700 7.600v8.800l7-4.400z" fill="#14251f"></path>'}</svg>
                             </button>
                             <span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>
                             <svg class="watch" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e3b75f" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"></circle><path d="M12 14V9.800M9.500 2.800h5M12 2.800v3.600M18.300 7.200l1.300-1.300"></path></svg>
-                        </div>`}
+                        </div>${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}</div>`}
                         <h1 class="circle-name ${cls.name.length > 18 ? 'longest' : (cls.name.length > 11 ? 'long' : '')}">${esc(cls.name)}</h1>
                         <div class="chead-datecol">
                             <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
-                            ${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}
                         </div>
-                        <div class="chead-state" role="status">${state}</div>
+                        <div class="chead-state" role="status">${state}${idleHint}</div>
                         <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
                     </div>
                 `;
@@ -4412,7 +4413,7 @@
                 container.innerHTML = `
                     <div class="chead-row">
                         <h2>قائمة الطلاب والحضور <small>(${this.studentCountText(cls.students.length)})</small></h2>
-                        <button onclick="app.markAllAttendance('${types[0].id}')" class="cbtn">حضور جماعي</button>
+                        <button data-rec onclick="app.markAllAttendance('${types[0].id}')" class="cbtn">حضور جماعي</button>
                     </div>
                     <div class="csearch">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -4462,7 +4463,7 @@
                         <h2>تقييم السلوك <small>(${this.studentCountText(cls.students.length)})</small></h2>
                         ${cls.students.length ? `<div class="cbtns">
                             ${selecting ? '<button onclick="app.toggleSelectAllBehaviorStudents()" class="cbtn">تحديد الكل</button>' : ''}
-                            <button onclick="app.toggleBehaviorSelect()" class="cbtn">${selecting ? 'إلغاء' : 'تقييم جماعي'}</button>
+                            <button data-rec onclick="app.toggleBehaviorSelect()" class="cbtn">${selecting ? 'إلغاء' : 'تقييم جماعي'}</button>
                         </div>` : ''}
                     </div>
                     <p class="chint">${selecting ? 'اختر الطلاب، ثم اضغط زر التقييم في الأسفل' : 'اضغط على الطالب لإضافة تقييم إيجابي أو سلبي مع ملاحظة'}</p>

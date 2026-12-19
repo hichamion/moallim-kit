@@ -3821,19 +3821,20 @@ header .brand-name, body.in-class header .brand-name {
 .chead-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; padding: 0 11px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .chead-chip.wait { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255, 255, 255, 0.2); }
 .chead-chip.paused { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.14); }
-.chead-chip.live { background: rgba(227, 183, 95, 0.16); color: #f0cd84; border: 1px solid rgba(227, 183, 95, 0.5); }
-.chead-chip.live i { width: 8px; height: 8px; border-radius: 50%; background: #e3b75f; box-shadow: 0 0 0 3px rgba(227, 183, 95, 0.22); animation: circleBreathe 4.2s ease-in-out infinite; }
+.chead-chip.live { min-height: 36px; padding: 0 16px; gap: 9px; font-size: 15px; background: rgba(227, 183, 95, 0.18); color: #f7dea0; border: 1.5px solid #e3b75f; }
+.chead-chip.live i { width: 12px; height: 12px; border-radius: 50%; background: #f0cd84; box-shadow: 0 0 0 4px rgba(240, 205, 132, 0.28); animation: circleBreathe 4.2s ease-in-out infinite; }
+.chead-timercol { justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.chead-timercol .chead-started { padding-inline-start: 2px; }
 .chead-idle-time { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.5); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 @keyframes circleBreathe { 0%, 100% { opacity: 0.4; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.12); } }
 
-/* While the circle runs: the open arch carries a soft gold edge */
-body.circle-live .ctab.on { box-shadow: 0 0 0 2px rgba(227, 183, 95, 0.6), 0 6px 18px rgba(227, 183, 95, 0.2); }
-
-/* A short, quiet pulse when the teacher taps a student, an arch or a counter during a circle */
-@keyframes circleTap { 0% { box-shadow: 0 0 0 0 rgba(227, 183, 95, 0.55); } 100% { box-shadow: 0 0 0 10px rgba(227, 183, 95, 0); } }
-.srow.pulse, .crep.pulse, .ctab.pulse { animation: circleTap 0.6s ease-out 1; }
-
 @media (prefers-reduced-motion: reduce) {
     .chead-chip.live i { animation: none; }
-    .srow.pulse, .crep.pulse, .ctab.pulse { animation: none; }
 }
+
+/* Before the circle starts: the five arches and their lists are readable, recording is not */
+body.in-class.circle-idle .cpanel .spill,
+body.in-class.circle-idle .cpanel .sgo,
+body.in-class.circle-idle .cpanel .spick,
+body.in-class.circle-idle .cpanel [data-rec] { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
+.chead-hint { font-size: 12.5px; color: rgba(255, 255, 255, 0.66); }
