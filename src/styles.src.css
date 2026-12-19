@@ -3952,14 +3952,21 @@ body.in-class, html.dark body.in-class {
     }
 }
 
-/* Circle header text on the light gold background: dark green for legibility (light theme only) */
-html:not(.dark) body.in-class .chead,
-html:not(.dark) body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
-html:not(.dark) body.in-class .chead p { color: #1d4a40; }
-html:not(.dark) body.in-class .chead p button { color: #7a4a0c; }
-html:not(.dark) body.in-class .chead-timer,
-html:not(.dark) body.in-class .chead-date { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border: 1px solid rgba(13, 59, 49, 0.2); }
-html:not(.dark) body.in-class .chead-timer svg { color: #0d3b31; }
-html:not(.dark) body.in-class .chead-started { color: #1d4a40; }
-html:not(.dark) body.in-class .chead-chip.wait { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border-color: rgba(13, 59, 49, 0.25); }
-html:not(.dark) body.in-class .chead-hint { color: #1d4a40; }
+/* Circle header text on the gold picture: dark green for legibility (both themes, since the circle background is the same picture in day and night) */
+html body.in-class .chead,
+html body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
+html body.in-class .chead p { color: #1d4a40; }
+html body.in-class .chead p button { color: #7a4a0c; }
+html body.in-class .chead-timer,
+html body.in-class .chead-date { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border: 1px solid rgba(13, 59, 49, 0.2); }
+html body.in-class .chead-timer svg { color: #0d3b31; }
+html body.in-class .chead-started { color: #1d4a40; }
+html body.in-class .chead-chip.wait { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border-color: rgba(13, 59, 49, 0.25); }
+html body.in-class .chead-hint { color: #1d4a40; }
+
+/* Tablet and computer: the circle info line and its chips are a little larger */
+@media (min-width: 768px) {
+    html body.in-class .chead p { font-size: 18px; }
+    html body.in-class .chead-started, html body.in-class .chead-chip { font-size: 14.500px; }
+    html body.in-class .chead-timer, html body.in-class .chead-date, html body.in-class .chead-start { font-size: 15px; }
+}
