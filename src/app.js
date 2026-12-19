@@ -1113,7 +1113,7 @@
             SNAPSHOT_KEY: 'moallemkit_snapshots',
             THEME_KEY: 'moallemkit_theme',
             HOME_STYLE_KEY: 'moallemkit_home_style',
-            homeStyle: 'antique',
+            homeStyle: 'drawn',
             ACCOUNT_REV_KEY: 'moallemkit_account_revision',
             ACCOUNT_UID_KEY: 'moallemkit_account_uid',
             ACCOUNT_LAST_KEY: 'moallemkit_account_last_sync',
@@ -1188,7 +1188,7 @@
                 this.cloudRevision = revision === null ? null : Number(revision);
                 this.cloudLastSync = localStorage.getItem(this.CLOUD_LAST_KEY) || '';
                 this.themeMode = localStorage.getItem(this.THEME_KEY) || 'auto';
-                this.homeStyle = localStorage.getItem(this.HOME_STYLE_KEY) === 'drawn' ? 'drawn' : 'antique';
+                this.homeStyle = localStorage.getItem(this.HOME_STYLE_KEY) === 'antique' ? 'antique' : 'drawn';
                 this.applyTheme();
                 this.updateThemeChoices();
                 this.loadData();
@@ -1885,6 +1885,7 @@
                     { icon: 'fa-calendar-days', label: 'الجدول', action: 'app.showSchedule()' },
                     { icon: 'fa-cloud', label: 'السحابة', action: 'app.openSettingsModal()' }
                 ];
+                const archivedCount = this.data.classes.filter(c => c.archived && !c.deletedAt).length;
 
                 return `
                     <div class="floor floor-office">
@@ -1897,9 +1898,7 @@
                                     <i class="fa-solid ${f.icon}"></i>
                                 </button>
                             `).join('')}
-                        </div>
-                        <div class="office-frames office-archive">
-                            <button onclick="app.openArchiveModal()" class="wall-frame" title="أرشيف الحلقات" aria-label="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i></button>
+                            <button onclick="app.openArchiveModal()" class="wall-frame archive-frame" title="أرشيف الحلقات" aria-label="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i>${archivedCount ? `<b>${archivedCount}</b>` : ''}</button>
                         </div>
                         <button onclick="app.openOfficeModal()" class="office-desk" title="مكتب الإدارة" aria-label="مكتب الإدارة">
                             ${this.officeDeskSvg()}
@@ -1974,7 +1973,6 @@
 
             drawnBuildingHtml() {
                 const classes = this.activeClasses();
-                const archivedCount = this.data.classes.filter(c => c.archived && !c.deletedAt).length;
                 const trashCount = this.data.classes.filter(c => c.deletedAt).length;
                 const timeline = this.todayTimeline();
                 const perFloor = this.doorsPerFloor();
@@ -1995,10 +1993,9 @@
                 return `
                     <div class="school">
                         <div class="school-roof">
-                            <span>${esc(this.centerName())}</span>
+                            <span role="button" tabindex="0" class="roof-name" onclick="app.openCenterNameModal()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); app.openCenterNameModal(); }" aria-label="اسم المركز: ${esc(this.centerName())}">${esc(this.centerName())}</span>
                             <button onclick="app.toggleBuildingEdit()" class="roof-btn">${this.editBuilding ? 'تم' : 'تعديل'}</button>
                             <div class="roof-end">
-                                ${archivedCount ? `<button onclick="app.openArchiveModal()" class="roof-btn" title="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i> ${archivedCount}</button>` : ''}
                                 <button onclick="app.openTrashModal()" class="roof-btn" title="الحذف وسلة المهملات" aria-label="الحذف وسلة المهملات"><span class="mac-trash" aria-hidden="true"></span> ${trashCount || ''}</button>
                             </div>
                         </div>
@@ -2166,7 +2163,7 @@
 
             /** The home page design is a choice of this device, like the day and night mode. */
             setHomeStyle(style) {
-                this.homeStyle = style === 'drawn' ? 'drawn' : 'antique';
+                this.homeStyle = style === 'antique' ? 'antique' : 'drawn';
                 localStorage.setItem(this.HOME_STYLE_KEY, this.homeStyle);
                 sfx.play('click');
                 this.renderHomeHero();
@@ -8009,7 +8006,7 @@
                             <p class="text-[11px] text-slate-500">التلقائي: ليلي من السابعة مساءً حتى السادسة صباحًا.</p>
                             <div class="text-xs font-bold text-slate-700 pt-1">واجهة الدخول</div>
                             <div class="grid grid-cols-2 gap-2">
-                                ${[['antique', 'العتيق'], ['drawn', 'المرسوم']].map(([style, label]) => `
+                                ${[['drawn', 'المرسوم'], ['antique', 'الأندلسي']].map(([style, label]) => `
                                     <button data-home-style="${style}" onclick="app.setHomeStyle('${style}')" aria-pressed="${this.homeStyle === style}" class="home-style-btn">${label}</button>
                                 `).join('')}
                             </div>

@@ -3290,7 +3290,6 @@ html.dark .home-style-btn { color: #dfe6e3; background: rgba(255, 255, 255, 0.08
 .home-style-btn[aria-pressed="true"] { color: #fff !important; background: #1f6f66 !important; }
 
 /* The drawn office: the archive hangs on the wall behind the desk */
-.office-frames.office-archive { left: auto; right: 34px; }
 
 /* The office: a small carved name in the frieze between its stars, the archive under the calendar, the real desk with its label above it */
 .bld-title > span {
@@ -3973,3 +3972,10 @@ html body.in-class .chead-hint { color: #1d4a40; }
 
 /* The circle's start button: green with white text, in both themes */
 html body.in-class .chead-start { color: #fff; background: linear-gradient(180deg, #1f8a68, #136b4f); border: 1px solid #3fbf8c; }
+
+/* Drawn building: the centre name is tappable like the antique one; the archive sits under the calendar */
+.roof-name { cursor: pointer; }
+.wall-frame b { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #c2410c; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+/* The archive frame sits directly under the calendar frame (the middle one) */
+.office-frames { display: grid; grid-template-columns: repeat(3, auto); }
+.office-frames .archive-frame { grid-column: 2; grid-row: 2; }
