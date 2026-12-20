@@ -423,7 +423,7 @@ html.dark {
     border-radius: 18px 18px 8px 8px;
     overflow: hidden;
     box-shadow: 0 14px 34px rgba(60, 45, 20, 0.22);
-    background: #1f4f45;
+    background: linear-gradient(180deg, #1b8c8c 0%, #5b3a8f 100%);
 }
 
 .school-roof {
