@@ -7591,7 +7591,7 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">لون الحلقة</label>
                             <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                                 ${Object.entries(CLASS_THEMES).map(([key, th]) => `
-                                    <label class="cursor-pointer">
+                                    <label class="cursor-pointer relative">
                                         <input type="radio" name="clsThemeRadio" value="${key}" ${key === currentTheme ? 'checked' : ''} class="peer sr-only">
                                         <div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-slate-900 flex flex-col items-center gap-1">
                                             <span class="w-6 h-6 rounded-full" style="background:${th.hex}"></span>
