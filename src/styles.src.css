@@ -3976,6 +3976,10 @@ html body.in-class .chead-hint { color: #1d4a40; }
 /* The circle's start button: green with white text, in both themes */
 html body.in-class .chead-start { color: #fff; background: linear-gradient(180deg, #1f8a68, #136b4f); border: 1px solid #3fbf8c; }
 
+/* The live status chip («جارية الآن») uses the same green with white text, so it shows on the gold picture in both themes */
+html body.in-class .chead-chip.live { color: #fff; background: linear-gradient(180deg, #1f8a68, #136b4f); border: 1px solid #3fbf8c; }
+html body.in-class .chead-chip.live i { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3); }
+
 /* Drawn building: the centre name is tappable like the antique one; the archive sits under the calendar */
 .roof-name { cursor: pointer; }
 .wall-frame b { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #c2410c; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
