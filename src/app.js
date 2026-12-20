@@ -1528,7 +1528,6 @@
                 document.getElementById('dashboardView').classList.remove('hidden');
                 document.getElementById('classWorkspaceView').classList.add('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('hidden');
-                document.getElementById('headerAddClassBtn').classList.remove('hidden');
                 this.renderDashboard();
             },
 
@@ -1552,7 +1551,6 @@
                 document.getElementById('classWorkspaceView').classList.remove('hidden');
                 document.getElementById('headerBreadcrumb').classList.remove('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('flex');
-                document.getElementById('headerAddClassBtn').classList.add('hidden');
 
                 // The circle opens with a short entrance.
                 const ws = document.getElementById('classWorkspaceView');
@@ -1676,7 +1674,6 @@
                 document.getElementById('dashboardView').classList.add('hidden');
                 document.getElementById('classWorkspaceView').classList.add('hidden');
                 document.getElementById('headerBreadcrumb').classList.add('hidden');
-                document.getElementById('headerAddClassBtn').classList.add('hidden');
                 document.getElementById('scheduleView').classList.remove('hidden');
                 this.setNavActive('schedule');
                 this.renderSchedule();
@@ -1950,18 +1947,15 @@
                     <div class="door-slot">
                         <div class="door-unit">
                             <span class="door-lamp ${live ? 'on' : ''}" aria-hidden="true"></span>
-                            <div class="door-frame">
-                                <div class="door-room" aria-hidden="true"></div>
-                                <div role="button" tabindex="0" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}">
-                                    <div class="door-plate bg-gradient-to-l ${theme.bgGrad}">
-                                        ${this.classVisualHtml(cls, 'plate-photo')}
-                                        <strong class="circle-name">${esc(cls.name)}</strong>
-                                        <span>${esc(cls.subject)}</span>
-                                    </div>
-                                    <span class="door-panel"></span>
-                                    <span class="door-panel"></span>
-                                    <span class="door-knob"></span>
+                            <div class="door-room" aria-hidden="true"></div>
+                            <div role="button" tabindex="0" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}">
+                                <div class="door-plate bg-gradient-to-l ${theme.bgGrad}">
+                                    ${this.classVisualHtml(cls, 'plate-photo')}
+                                    <strong class="circle-name">${esc(cls.name)}</strong>
                                 </div>
+                                <span class="door-panel"></span>
+                                <span class="door-panel"></span>
+                                <span class="door-knob"></span>
                             </div>
                             ${this.plantSvg(idx)}
                             ${live ? '<span class="door-badge now">الآن</span>' : (today ? `<span class="door-badge" dir="ltr">${esc(today.start)}</span>` : '')}
