@@ -3959,8 +3959,16 @@ html body.in-class .chead,
 html body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
 html body.in-class .chead p { color: #1d4a40; }
 html body.in-class .chead p button { color: #7a4a0c; }
+/* The timer box and the date box sit on the same line at the top of the header */
+html body.in-class .chead-timercol, html body.in-class .chead-datecol { align-self: start; }
+/* The timer box and the date box are the same size, height, font and line on every screen */
 html body.in-class .chead-timer,
-html body.in-class .chead-date { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border: 1px solid rgba(13, 59, 49, 0.2); }
+html body.in-class .chead-date { color: #0d3b31; background: rgba(255, 248, 225, 0.92); border: 3px solid rgba(13, 59, 49, 0.55); box-sizing: border-box; height: 40px !important; min-height: 40px !important; min-width: 132px !important; justify-content: center; padding-block: 0; font-size: 15px !important; font-weight: 700; line-height: 1; border-radius: 12px; }
+/* The circle's info lines (teacher, subject, students) and the hint under the buttons: 8% larger and bolder */
+html body.in-class .chead p { font-size: 17.3px; font-weight: 700; }
+html body.in-class .chead-hint { font-size: 13.5px; font-weight: 700; }
+/* The circle's name is about 10% larger (scaled, so every size variant grows the same) */
+html body.in-class .chead h1 { transform: scale(1.1); transform-origin: center; }
 html body.in-class .chead-timer svg { color: #0d3b31; }
 html body.in-class .chead-started { color: #1d4a40; }
 html body.in-class .chead-chip.wait { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border-color: rgba(13, 59, 49, 0.25); }
@@ -3968,9 +3976,9 @@ html body.in-class .chead-hint { color: #1d4a40; }
 
 /* Tablet and computer: the circle info line and its chips are a little larger */
 @media (min-width: 768px) {
-    html body.in-class .chead p { font-size: 18px; }
+    html body.in-class .chead p { font-size: 19.4px; }
     html body.in-class .chead-started, html body.in-class .chead-chip { font-size: 14.500px; }
-    html body.in-class .chead-timer, html body.in-class .chead-date, html body.in-class .chead-start { font-size: 15px; }
+    html body.in-class .chead-start { font-size: 15px; }
 }
 
 /* The circle's start button: green with white text, in both themes */
