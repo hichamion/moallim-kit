@@ -8111,6 +8111,14 @@
                         </div>
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                             <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+                                <span>الحفظ</span>
+                            </h4>
+                            <p class="text-xs text-slate-600">كل تغيير يُحفظ تلقائياً على هذا الجهاز.</p>
+                            <button type="button" onclick="app.manualSaveWithFeedback()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">حفظ الآن</button>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-2">
                                 <i class="fa-solid fa-circle-half-stroke text-indigo-600"></i>
                                 <span>المظهر</span>
                             </h4>

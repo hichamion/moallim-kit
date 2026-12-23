@@ -26,22 +26,16 @@
 
             <!-- Right Actions -->
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-                <!-- Live Auto-Save & Manual Save Button -->
                 <button id="classBackBtn" type="button" onclick="app.classBack()" aria-label="رجوع"><i class="fa-solid fa-chevron-left"></i></button>
                 <button id="accountBtn" type="button" onclick="app.openAccountModal()" class="account-btn" title="تسجيل الدخول (اختياري)" aria-label="تسجيل الدخول (اختياري)"><i class="fa-solid fa-user"></i></button>
-
-                <div class="theme-switch" role="group" aria-label="المظهر">
-                    <button type="button" data-mode="light" onclick="app.chooseTheme('light', event)" aria-label="الوضع النهاري" title="الوضع النهاري"><i class="fa-solid fa-sun"></i><span>نهاري</span></button>
-                    <button type="button" data-mode="dark" onclick="app.chooseTheme('dark', event)" aria-label="الوضع الليلي" title="الوضع الليلي"><i class="fa-solid fa-moon"></i><span>ليلي</span></button>
-                </div>
 
                 <button onclick="app.showSchedule()" data-nav="schedule" aria-label="الجدول" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs sm:text-sm font-bold">
                     <i class="fa-regular fa-calendar-days"></i><span>الجدول</span>
                 </button>
 
-                <button onclick="app.manualSaveWithFeedback()" title="الحفظ التلقائي مفعل - اضغط للتأكيد الفوري" class="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold transition-all">
-                    <i id="saveStatusIcon" class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
-                    <span id="saveStatusText" class="hidden md:inline">محفوظ تلقائياً</span>
+                <!-- Settings: the cloud, the saving, the day and night mode and the rest live inside it -->
+                <button type="button" onclick="app.openSettingsModal()" aria-label="الإعدادات" title="الإعدادات" class="flex w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 items-center justify-center">
+                    <i class="fa-solid fa-gear"></i>
                 </button>
 
                 <!-- Sound Toggle -->
@@ -49,11 +43,6 @@
                     <i class="fa-solid fa-volume-high text-sm"></i>
                 </button>
 
-                <!-- Cloud Sync / Device Export Modal Trigger -->
-                <button onclick="app.openSettingsModal()" aria-label="السحابة ونقل البيانات" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors border border-slate-200/60">
-                    <i class="fa-brands fa-google-drive text-indigo-600"></i>
-                    <span class="hidden sm:inline">السحابة ونقل البيانات</span>
-                </button>
 
             </div>
         </div>
