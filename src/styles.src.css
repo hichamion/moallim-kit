@@ -3525,9 +3525,8 @@ html.dark .ctab:not(.on) { filter: brightness(0.66) saturate(0.85); }
 .ctab.on:last-child::before, .ctab.on:first-child::after { display: none; }
 .ctab:focus-visible { outline-offset: -4px; }
 
-.cpanel { position: relative; min-height: 60vh; padding: 16px 12px; border: 1.500px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; color: #fff; background: linear-gradient(180deg, var(--ptop), var(--pbot) 620px); }
-body[data-arch="seating"] .cpanel { border-top-right-radius: 0; }
-body[data-arch="reports"] .cpanel { border-top-left-radius: 0; }
+/* Square top corners: the end arches stand flush on them, so a rounded corner would let the background show through */
+.cpanel { position: relative; min-height: 60vh; padding: 16px 12px; border: 1.500px solid var(--line); border-bottom: 0; border-radius: 0; color: #fff; background: linear-gradient(180deg, var(--ptop), var(--pbot) 620px); }
 .cpanel.arrive > * { animation: cpanelIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes cpanelIn { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .cpanel.arrive > * { animation: none; } }
@@ -3779,6 +3778,8 @@ header .brand-name, body.in-class header .brand-name {
 
 /* Review fixes: the panel's top line runs unbroken under every closed arch, and only the open arch cuts through it */
 .ctab:not(.on) { transform: translateY(-1.5px); }
+/* Wide tabs land between two pixels, which left a hairline of background above the panel */
+@media (min-width: 768px) { .ctab:not(.on) { transform: translateY(-1px); } }
 .ctab:not(.on), html.dark .ctab:not(.on) { filter: saturate(0.82) brightness(0.8); }
 .ctab:not(.on) .ctab-icon, .ctab:not(.on) .ctab-label, .ctab:not(.on) .ctab-num { color: rgba(255, 255, 255, 0.88); }
 /* Names and plans are shown whole, on two lines when needed, never cut with dots */
