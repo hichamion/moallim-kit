@@ -3444,7 +3444,7 @@ body.in-class, html.dark body.in-class {
     transition: background-color 0.25s ease;
 }
 body.in-class.has-cover, html.dark body.in-class.has-cover {
-    background-image: linear-gradient(180deg, rgb(var(--pg) / 0.45), rgb(var(--pg) / 0.75)), var(--class-cover);
+    background-image: linear-gradient(180deg, rgb(var(--pg) / 0.2), rgb(var(--pg) / 0.5)), var(--class-cover);
     background-size: cover;
     background-position: center top;
 }
@@ -3940,7 +3940,7 @@ body:not(.in-class) > header .brand-name { color: #0f4a44; text-shadow: 0 0 6px 
 html.dark body:not(.in-class) > header .brand-name { color: #f3dc9e; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
 
 /* Circle pages: the framed background, one picture for phones (portrait) and one for tablets and computers (landscape) */
-body.in-class, html.dark body.in-class {
+body.in-class:not(.has-cover), html.dark body.in-class:not(.has-cover) {
     background-color: #1c4d3f !important;
     background-image: url("__BG_PHONE__") !important;
     background-size: cover !important;
@@ -3949,7 +3949,7 @@ body.in-class, html.dark body.in-class {
     background-attachment: fixed !important;
 }
 @media (orientation: landscape) {
-    body.in-class, html.dark body.in-class {
+    body.in-class:not(.has-cover), html.dark body.in-class:not(.has-cover) {
         background-image: url("__BG_WIDE__") !important;
     }
 }
@@ -3959,6 +3959,14 @@ html body.in-class .chead,
 html body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
 html body.in-class .chead p { color: #1d4a40; }
 html body.in-class .chead p button { color: #7a4a0c; }
+/* With a circle cover the header sits on a picture, so its text is white (the cover is darkened under it) */
+html body.in-class.has-cover .chead,
+html body.in-class.has-cover .chead h1 { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+html body.in-class.has-cover .chead p { color: rgba(255, 255, 255, 0.94); }
+html body.in-class.has-cover .chead p button { color: #fde68a; }
+html body.in-class.has-cover .chead-hint,
+html body.in-class.has-cover .chead-idle-time,
+html body.in-class.has-cover .chead-started { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
 /* The timer box and the date box sit on the same line at the top of the header */
 html body.in-class .chead-timercol, html body.in-class .chead-datecol { align-self: start; }
 /* The timer box and the date box are the same size, height, font and line on every screen */
