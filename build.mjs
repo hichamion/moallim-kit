@@ -191,7 +191,7 @@ function page({ test, css, account }) {
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>مُعلّم كِت | متابعة حلقات تحفيظ القرآن الكريم</title>
+<title>متابِع الحِفظ | متابعة حلقات تحفيظ القرآن الكريم</title>
 <script>
 (function () {
   var mode = null;

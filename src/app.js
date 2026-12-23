@@ -7277,7 +7277,7 @@
                             <!-- Report Official Header -->
                             <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
-                                    <div class="text-xs font-bold text-indigo-600">تقرير أداء الحلقة الشامل — مُعلّم كِت</div>
+                                    <div class="text-xs font-bold text-indigo-600">تقرير أداء الحلقة الشامل — متابِع الحِفظ</div>
                                     <h2 class="circle-name text-xl font-extrabold text-slate-900 mt-0.5">${esc(cls.name)} — ${esc(cls.subject)}</h2>
                                     <p class="text-xs text-slate-500">${esc(cls.room)} | تاريخ التقرير: ${getTodayStr(0)}</p>
                                 </div>
