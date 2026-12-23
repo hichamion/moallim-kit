@@ -1893,6 +1893,10 @@
                         <button type="button" onclick="app.toggleTheme(event)" class="office-window" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
                             <span class="sky-disc"></span><span class="sky-star s1"></span><span class="sky-star s2"></span><span class="sky-star s3"></span>
                         </button>
+                        <div class="mushaf-tile">
+                            <button type="button" onclick="app.openMushafBook('hafs')" class="wall-frame mushaf-frame" title="المصحف" aria-label="المصحف"><span class="mushaf-icon" aria-hidden="true"></span></button>
+                            <span class="mushaf-caption">المصحف</span>
+                        </div>
                         <div class="office-frames">
                             ${frames.map(f => `
                                 <button onclick="${f.action}" class="wall-frame" title="${f.label}" aria-label="${f.label}">
@@ -1907,6 +1911,66 @@
                         </button>
                     </div>
                 `;
+            },
+
+            /** Opens the mushaf from the admin office: the whole Quran, read one surah at a time; the reader can switch between Hafs and Warsh. */
+            openMushafBook(riwaya = 'hafs') {
+                const key = riwaya === 'warsh' ? 'warsh' : 'hafs';
+                this.mushafBook = { riwaya: key, surah: this.mushafBook?.surah || 1 };
+                sfx.play('click');
+                this.openModal(key === 'warsh' ? 'مصحف ورش عن نافع' : 'مصحف حفص عن عاصم', '<div id="mushafBookBody" class="mushaf-loading">جاري فتح المصحف...</div>');
+                this.loadQuran(key).then(() => this.renderMushafBook()).catch(() => {
+                    const el = document.getElementById('mushafBookBody');
+                    if (el) el.textContent = 'تعذر فتح المصحف في هذا المتصفح.';
+                });
+            },
+
+            setMushafBookRiwaya(riwaya) {
+                if (!this.mushafBook) return;
+                const key = riwaya === 'warsh' ? 'warsh' : 'hafs';
+                this.mushafBook.riwaya = key;
+                document.getElementById('modalTitle').textContent = key === 'warsh' ? 'مصحف ورش عن نافع' : 'مصحف حفص عن عاصم';
+                sfx.play('click');
+                const body = document.getElementById('mushafBookBody');
+                if (body) body.innerHTML = '<div class="mushaf-loading">جاري فتح المصحف...</div>';
+                this.loadQuran(key).then(() => this.renderMushafBook()).catch(() => {});
+            },
+
+            renderMushafBook() {
+                const b = this.mushafBook;
+                const el = document.getElementById('mushafBookBody');
+                const texts = this.quranTexts?.[b?.riwaya];
+                if (!b || !el || !texts) return;
+                const ayahs = texts.get(b.surah) || [];
+                const toArabic = n => this.numeralStyle === 'indian' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+                el.innerHTML = `
+                    <div class="mushaf-book-riwaya" role="group" aria-label="الرواية">
+                        <button type="button" onclick="app.setMushafBookRiwaya('hafs')" aria-pressed="${b.riwaya === 'hafs'}" class="home-style-btn">حفص عن عاصم</button>
+                        <button type="button" onclick="app.setMushafBookRiwaya('warsh')" aria-pressed="${b.riwaya === 'warsh'}" class="home-style-btn">ورش عن نافع</button>
+                    </div>
+                    <div class="mushaf-book-bar">
+                        <button type="button" onclick="app.mushafBookStep(-1)" class="icon-btn" ${b.surah <= 1 ? 'disabled' : ''}>السورة السابقة</button>
+                        <select aria-label="اختر السورة" onchange="app.mushafBookGo(this.value)" class="surah-select">
+                            ${ALL_SURAHS.map((s, i) => `<option value="${i + 1}" ${i + 1 === b.surah ? 'selected' : ''}>${i + 1}. ${esc(s.name)}</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="app.mushafBookStep(1)" class="icon-btn" ${b.surah >= 114 ? 'disabled' : ''}>السورة التالية</button>
+                    </div>
+                    <article class="mushaf-page mushaf-book-page" style="--mushaf-size: 26px">
+                        <p class="ayat" dir="rtl">${ayahs.map((t, i) => `<span class="ayah">${esc(t)}<span class="ayah-no">۝${toArabic(i + 1)}</span></span> `).join('')}</p>
+                    </article>
+                `;
+            },
+
+            mushafBookGo(value) {
+                if (!this.mushafBook) return;
+                this.mushafBook.surah = Math.min(114, Math.max(1, Number(value) || 1));
+                this.renderMushafBook();
+                document.getElementById('mushafBookBody')?.scrollIntoView({ block: 'start' });
+            },
+
+            mushafBookStep(delta) {
+                if (!this.mushafBook) return;
+                this.mushafBookGo(this.mushafBook.surah + delta);
             },
 
             officeDeskSvg() {

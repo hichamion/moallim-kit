@@ -4017,3 +4017,42 @@ html body.in-class .chead-chip.live i { background: #fff; box-shadow: 0 0 0 4px 
     .office-desk { position: absolute; right: 10px; bottom: 0; width: 150px; margin: 0; order: 0; }
     .office-sign { font-size: 14px; top: -4px; left: 4px; padding: 2px 10px; border-radius: 6px; }
 }
+
+/* ==========================================
+   ADMIN OFFICE: the mushaf icon, the same size as the frames, with its name under it
+   ========================================== */
+.mushaf-tile {
+    position: absolute;
+    top: 22px;
+    left: 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.mushaf-frame { cursor: pointer; }
+.mushaf-frame:focus-visible { outline: 3px solid #f0b93f; outline-offset: 2px; }
+.mushaf-icon {
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: auto;
+    background: currentColor;
+    -webkit-mask: var(--mushaf-icon) center / contain no-repeat;
+    mask: var(--mushaf-icon) center / contain no-repeat;
+}
+.mushaf-caption { font-size: 12px; font-weight: 800; color: #3b2508; white-space: nowrap; text-shadow: 0 1px 0 rgba(255, 245, 220, 0.7); }
+:root { --mushaf-icon: url("__MUSHAF_ICON__"); }
+
+.mushaf-book-riwaya { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
+.mushaf-book-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-bottom: 12px; }
+.mushaf-book-bar .surah-select { flex: 1 1 180px; max-width: 260px; }
+.mushaf-book-bar .icon-btn { width: auto; padding: 0 10px; font-size: 13px; }
+.mushaf-book-page { padding: 14px 10px; }
+
+@media (max-width: 760px) {
+    .mushaf-tile { left: 104px; top: 10px; }
+    .mushaf-tile .wall-frame { width: 40px; height: 40px; }
+    .mushaf-icon { width: 22px; height: 22px; }
+    .mushaf-caption { font-size: 10px; }
+}

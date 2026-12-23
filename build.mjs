@@ -279,6 +279,7 @@ const css = (buildCairo() + buildAmiriQuran() + buildArabswell() + buildReemKufi
   .replace(/__BG_NEW__/g, () => image('src/assets/bg-new.jpg'))
   .replace(/__BUILDING_DAY__/g, () => image('src/assets/building-day.webp'))
   .replace(/__BUILDING_NIGHT_OFF__/g, () => image('src/assets/building-night-off.webp'))
+  .replace(/__MUSHAF_ICON__/g, () => image('src/assets/mushaf-icon.webp'))
   .replace(/__BUILDING_NIGHT__/g, () => image('src/assets/building-night.webp'));
 const logo = `data:image/jpeg;base64,${read('src/assets/logo-96.jpg', null).toString('base64')}`;
 const account = buildAccount();
