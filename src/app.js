@@ -1192,7 +1192,7 @@
                 this.themeMode = localStorage.getItem(this.THEME_KEY) || 'auto';
                 this.homeStyle = localStorage.getItem(this.HOME_STYLE_KEY) === 'antique' ? 'antique' : 'drawn';
                 this.numeralStyle = localStorage.getItem('moallemkit_numerals') === 'indian' ? 'indian' : 'arabic';
-                this.riwaya = localStorage.getItem('moallemkit_riwaya') === 'hafs' ? 'hafs' : 'warsh';
+                this.riwaya = localStorage.getItem('moallemkit_riwaya') === 'warsh' ? 'warsh' : 'hafs';
                 this.applyTheme();
                 this.updateThemeChoices();
                 this.loadData();
@@ -2163,13 +2163,11 @@
             setRiwaya(riwaya) {
                 this.riwaya = riwaya === 'hafs' ? 'hafs' : 'warsh';
                 localStorage.setItem('moallemkit_riwaya', this.riwaya);
-                this.quranText = null;
-                this.quranLoading = null;
                 sfx.play('click');
                 document.querySelectorAll('[data-riwaya]').forEach(btn => {
                     btn.setAttribute('aria-pressed', String(btn.dataset.riwaya === this.riwaya));
                 });
-                this.loadQuran().then(() => this.renderClassWorkspace?.()).catch(() => {});
+                this.loadQuran(this.riwaya).then(() => this.renderClassWorkspace?.()).catch(() => {});
             },
 
             setNumeralStyle(style) {
@@ -5500,12 +5498,15 @@
                INTERACTIVE MUSHAF AND RECITATION SESSION
                Text: Tanzil Quran Text (Uthmani, Version 1.1), tanzil.net, CC BY 3.0, used verbatim.
                ========================================== */
-            async loadQuran() {
-                if (this.quranText) return this.quranText;
-                if (!this.quranLoading) {
-                    this.quranLoading = (async () => {
+            async loadQuran(riwaya = this.riwaya) {
+                const key = riwaya === 'warsh' ? 'warsh' : 'hafs';
+                this.quranTexts = this.quranTexts || {};
+                this.quranLoadings = this.quranLoadings || {};
+                if (this.quranTexts[key]) return (this.quranText = this.quranTexts[key]);
+                if (!this.quranLoadings[key]) {
+                    this.quranLoadings[key] = (async () => {
                         if (typeof DecompressionStream === 'undefined') throw new Error('no-decompress');
-                        const bytes = Uint8Array.from(atob(this.riwaya === 'hafs' ? QURAN_GZ_B64 : QURAN_WARSH_GZ_B64), ch => ch.charCodeAt(0));
+                        const bytes = Uint8Array.from(atob(key === 'hafs' ? QURAN_GZ_B64 : QURAN_WARSH_GZ_B64), ch => ch.charCodeAt(0));
                         const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
                         const map = new Map();
                         text.split('\n').forEach(line => {
@@ -5515,11 +5516,17 @@
                             if (!map.has(sura)) map.set(sura, []);
                             map.get(sura)[Number(match[2]) - 1] = match[3];
                         });
+                        this.quranTexts[key] = map;
                         this.quranText = map;
                         return map;
                     })();
                 }
-                return this.quranLoading;
+                return this.quranLoadings[key];
+            },
+
+            /** The Quran text used by the open recitation: the student's riwaya if set, else the device's. */
+            reciteRiwayaKey(recite = this.recite) {
+                return (recite?.riwaya || this.riwaya) === 'warsh' ? 'warsh' : 'hafs';
             },
 
             /** Words of an ayah, in the same order everywhere, so a word's index always means the same word. */
@@ -5564,6 +5571,7 @@
                 this.recite = {
                     studentId,
                     type: type || keep.type || 'new',
+                    riwaya: rec?.riwaya || this.riwaya,
                     surah: 78,
                     hint: 1,
                     start: null,
@@ -5643,6 +5651,18 @@
                     Object.assign(this.recite, { type, start: null, end: null, mode: 'start', viewLog: null }, this.reciteDefaults(cls, this.recite.studentId, type));
                     this.renderClassWorkspace();
                 });
+            },
+
+            /** Changes the riwaya of the open recitation; for a student it is remembered on that student's record. */
+            reciteSetRiwaya(value) {
+                const key = value === 'warsh' ? 'warsh' : 'hafs';
+                const cls = this.getActiveClass();
+                this.recite = { ...this.recite, riwaya: key };
+                if (cls && this.recite.studentId) {
+                    this.ensureStudentQuranRecord(cls, this.recite.studentId).riwaya = key;
+                    this.saveData();
+                }
+                this.renderClassWorkspace();
             },
 
             reciteSetSurah(num) {
@@ -5898,13 +5918,15 @@
                     this.renderRecitePicker(cls, container);
                     return;
                 }
-                if (!this.quranText) {
+                const riwayaKey = this.reciteRiwayaKey(r);
+                if (!this.quranTexts?.[riwayaKey]) {
                     container.innerHTML = '<div class="mushaf-loading"><i class="fa-solid fa-book-open"></i> جاري فتح المصحف...</div>';
-                    this.loadQuran().then(() => this.renderClassWorkspace()).catch(() => {
+                    this.loadQuran(riwayaKey).then(() => this.renderClassWorkspace()).catch(() => {
                         container.innerHTML = '<div class="mushaf-loading">تعذر فتح المصحف في هذا المتصفح. حدّث المتصفح أو افتح التطبيق من رابطه على الإنترنت.</div>';
                     });
                     return;
                 }
+                this.quranText = this.quranTexts[riwayaKey];
                 const st = cls.students.find(s => s.id === r.studentId);
                 const surah = ALL_SURAHS[r.surah - 1];
                 const ayahs = this.quranText.get(r.surah) || [];
@@ -5941,6 +5963,10 @@
                                 <button onclick="app.setMushafSize(-2)" class="icon-btn" aria-label="تصغير الخط">ـأ</button>
                                 <button onclick="app.setMushafSize(2)" class="icon-btn big" aria-label="تكبير الخط">أ+</button>
                             </div>
+                            <select aria-label="رواية هذا الطالب" onchange="app.reciteSetRiwaya(this.value)" class="surah-select">
+                                <option value="hafs" ${this.reciteRiwayaKey(r) === 'hafs' ? 'selected' : ''}>حفص</option>
+                                <option value="warsh" ${this.reciteRiwayaKey(r) === 'warsh' ? 'selected' : ''}>ورش</option>
+                            </select>
                             <div class="swatches flex items-center gap-1" role="group" aria-label="لون التحديد">
                                 ${colors.map(c => `<button onclick="app.setMushafColor('${c}')" data-color="${c}" class="swatch ${r.color === c ? 'active' : ''}" style="background:${c}" aria-label="لون التحديد"></button>`).join('')}
                             </div>
@@ -8031,7 +8057,7 @@
                             </div>
                             <div class="text-xs font-bold text-slate-700 pt-1">الرواية</div>
                             <div class="grid grid-cols-2 gap-2">
-                                ${[['warsh', 'ورش عن نافع'], ['hafs', 'حفص عن عاصم']].map(([riwaya, label]) => `
+                                ${[['hafs', 'حفص عن عاصم'], ['warsh', 'ورش عن نافع']].map(([riwaya, label]) => `
                                     <button data-riwaya="${riwaya}" onclick="app.setRiwaya('${riwaya}')" aria-pressed="${this.riwaya === riwaya}" class="home-style-btn">${label}</button>
                                 `).join('')}
                             </div>
