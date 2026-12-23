@@ -2314,12 +2314,19 @@
                 }
                 this.doorOpening = true;
                 if (!building) {
-                    // The drawn building: one leaf swings on its hinge.
+                    // The drawn building: one leaf swings on its hinge, then the building zooms in on the door, as in the antique one.
+                    const school = door.closest('.school');
+                    if (school) {
+                        const d = door.getBoundingClientRect();
+                        const s = school.getBoundingClientRect();
+                        school.style.transformOrigin = `${d.left - s.left + d.width / 2}px ${d.top - s.top + d.height * 0.6}px`;
+                        school.classList.add('entering-door');
+                    }
                     door.classList.add('open');
                     setTimeout(() => {
                         this.doorOpening = false;
                         this.openClass(classId, 'seating');
-                    }, 420);
+                    }, 850);
                     return;
                 }
                 const d = door.getBoundingClientRect();

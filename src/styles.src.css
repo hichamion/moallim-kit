@@ -3077,7 +3077,7 @@ html.dark .bld { background: #2b2c33; }
 /* One pixel of overlap hides hairlines between the bands */
 .bld-back { margin-top: -0.5px; padding-bottom: 1px; }
 
-.bld.entering-door {
+.bld.entering-door, .school.entering-door {
     pointer-events: none;
     transform: scale(2.1);
     opacity: 0;
