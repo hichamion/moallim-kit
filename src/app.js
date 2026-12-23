@@ -565,6 +565,8 @@
          */
         // Tanzil Quran Text (Uthmani, Version 1.1), tanzil.net, CC BY 3.0: gzip of the verbatim file, inserted at build time.
         const QURAN_GZ_B64 = "__QURAN_GZ__";
+        // Warsh text (Nafi' narration), from athman-quran.pages.dev, used with the owner's permission; same format as the Hafs text.
+        const QURAN_WARSH_GZ_B64 = "__QURAN_WARSH_GZ__";
 
         function quranTypeLabel(log) {
             if (log?.sessionType === 'new') return 'حفظ جديد';
@@ -1189,6 +1191,8 @@
                 this.cloudLastSync = localStorage.getItem(this.CLOUD_LAST_KEY) || '';
                 this.themeMode = localStorage.getItem(this.THEME_KEY) || 'auto';
                 this.homeStyle = localStorage.getItem(this.HOME_STYLE_KEY) === 'antique' ? 'antique' : 'drawn';
+                this.numeralStyle = localStorage.getItem('moallemkit_numerals') === 'indian' ? 'indian' : 'arabic';
+                this.riwaya = localStorage.getItem('moallemkit_riwaya') === 'hafs' ? 'hafs' : 'warsh';
                 this.applyTheme();
                 this.updateThemeChoices();
                 this.loadData();
@@ -2156,6 +2160,27 @@
             },
 
             /** The home page design is a choice of this device, like the day and night mode. */
+            setRiwaya(riwaya) {
+                this.riwaya = riwaya === 'hafs' ? 'hafs' : 'warsh';
+                localStorage.setItem('moallemkit_riwaya', this.riwaya);
+                this.quranText = null;
+                this.quranLoading = null;
+                sfx.play('click');
+                document.querySelectorAll('[data-riwaya]').forEach(btn => {
+                    btn.setAttribute('aria-pressed', String(btn.dataset.riwaya === this.riwaya));
+                });
+                this.loadQuran().then(() => this.renderClassWorkspace?.()).catch(() => {});
+            },
+
+            setNumeralStyle(style) {
+                this.numeralStyle = style === 'indian' ? 'indian' : 'arabic';
+                localStorage.setItem('moallemkit_numerals', this.numeralStyle);
+                sfx.play('click');
+                document.querySelectorAll('[data-numeral-style]').forEach(btn => {
+                    btn.setAttribute('aria-pressed', String(btn.dataset.numeralStyle === this.numeralStyle));
+                });
+            },
+
             setHomeStyle(style) {
                 this.homeStyle = style === 'antique' ? 'antique' : 'drawn';
                 localStorage.setItem(this.HOME_STYLE_KEY, this.homeStyle);
@@ -5480,7 +5505,7 @@
                 if (!this.quranLoading) {
                     this.quranLoading = (async () => {
                         if (typeof DecompressionStream === 'undefined') throw new Error('no-decompress');
-                        const bytes = Uint8Array.from(atob(QURAN_GZ_B64), ch => ch.charCodeAt(0));
+                        const bytes = Uint8Array.from(atob(this.riwaya === 'hafs' ? QURAN_GZ_B64 : QURAN_WARSH_GZ_B64), ch => ch.charCodeAt(0));
                         const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
                         const map = new Map();
                         text.split('\n').forEach(line => {
@@ -5783,7 +5808,7 @@
             mushafAyatHtml() {
                 const r = this.recite;
                 const ayahs = this.quranText.get(r.surah) || [];
-                const toArabic = n => String(n);
+                const toArabic = n => this.numeralStyle === 'indian' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
                 const heard = this.heardAyahs(r.surah, r.studentId);
                 return ayahs.map((text, i) => {
                     const n = i + 1;
@@ -8002,6 +8027,18 @@
                             <div class="grid grid-cols-2 gap-2">
                                 ${[['drawn', 'المرسوم'], ['antique', 'الأندلسي']].map(([style, label]) => `
                                     <button data-home-style="${style}" onclick="app.setHomeStyle('${style}')" aria-pressed="${this.homeStyle === style}" class="home-style-btn">${label}</button>
+                                `).join('')}
+                            </div>
+                            <div class="text-xs font-bold text-slate-700 pt-1">الرواية</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${[['warsh', 'ورش عن نافع'], ['hafs', 'حفص عن عاصم']].map(([riwaya, label]) => `
+                                    <button data-riwaya="${riwaya}" onclick="app.setRiwaya('${riwaya}')" aria-pressed="${this.riwaya === riwaya}" class="home-style-btn">${label}</button>
+                                `).join('')}
+                            </div>
+                            <div class="text-xs font-bold text-slate-700 pt-1">الأرقام</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${[['arabic', '1 2 3 (عربية)'], ['indian', '١ ٢ ٣ (هندية)']].map(([style, label]) => `
+                                    <button data-numeral-style="${style}" onclick="app.setNumeralStyle('${style}')" aria-pressed="${this.numeralStyle === style}" class="home-style-btn">${label}</button>
                                 `).join('')}
                             </div>
                         </div>

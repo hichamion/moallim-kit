@@ -125,6 +125,11 @@ function quranGz() {
   return gzipSync(read('src/assets/quran-uthmani.txt', null), { level: 9 }).toString('base64');
 }
 
+/** The Warsh text (from athman-quran.pages.dev, used with the owner's permission), same format as the Hafs text. */
+function quranWarshGz() {
+  return gzipSync(read('src/assets/quran-warsh.txt', null), { level: 9 }).toString('base64');
+}
+
 /** The Google sign-in and Firestore code, bundled into one script that sets window.MoallemAccount. */
 function buildAccount() {
   const out = buildSync({
@@ -169,7 +174,8 @@ function page({ test, css, account }) {
   const js = read('src/app.js')
     .replace('"__GAS_CODE__"', () => JSON.stringify(read('apps-script/Code.gs')))
     .replace('"__TEST_BUILD__"', test ? 'true' : 'false')
-    .replace('"__QURAN_GZ__"', () => JSON.stringify(QURAN_GZ));
+    .replace('"__QURAN_GZ__"', () => JSON.stringify(QURAN_GZ))
+    .replace('"__QURAN_WARSH_GZ__"', () => JSON.stringify(QURAN_WARSH_GZ));
   if (/<\/script/i.test(js)) throw new Error('app.js must not contain a closing script tag');
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -263,6 +269,7 @@ self.addEventListener('fetch', (event) => {
 mkdirSync(join(root, 'dist'), { recursive: true });
 const image = (file) => `data:image/${file.endsWith('.webp') ? 'webp' : 'jpeg'};base64,${read(file, null).toString('base64')}`;
 const QURAN_GZ = quranGz();
+const QURAN_WARSH_GZ = quranWarshGz();
 const css = (buildCairo() + buildAmiriQuran() + buildArabswell() + buildReemKufi() + buildFontAwesome() + buildTailwind() + buildIcons())
   .replace(/__BG_APP__/g, () => image('src/assets/bg-app.jpg'))
   .replace(/__BG_CIRCLE__/g, () => image('src/assets/bg-circle.jpg'))
