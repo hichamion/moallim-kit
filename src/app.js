@@ -610,6 +610,20 @@
             star: { label: 'النجمة', svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0"/><circle cx="50" cy="50" r="41" fill="#b23a4b"/><polygon points="50.0,26.0 56.5,43.1 74.7,44.0 60.5,55.4 65.3,73.0 50.0,63.0 34.7,73.0 39.5,55.4 25.3,44.0 43.5,43.1" fill="#f5d27f" stroke="#b8862f" stroke-width="2"/></svg>` },
         };
 
+        /** Letter cards for the letters tool: a letter with a few common words that begin with it. */
+        const LETTER_CARDS = [
+            { letter: 'ب', words: ['بيت', 'بحر', 'بطة'] },
+            { letter: 'ت', words: ['تفاحة', 'تمر', 'توت'] },
+            { letter: 'ج', words: ['جبل', 'جمل', 'جزر'] },
+            { letter: 'ح', words: ['حصان', 'حليب', 'حديقة'] },
+            { letter: 'خ', words: ['خيمة', 'خبز', 'خروف'] },
+            { letter: 'د', words: ['دجاجة', 'دفتر', 'دب'] },
+            { letter: 'ر', words: ['رمان', 'ريح', 'روبوت'] },
+            { letter: 'س', words: ['سمكة', 'سيارة', 'سحاب'] },
+            { letter: 'ش', words: ['شمس', 'شجرة', 'شاي'] },
+            { letter: 'ص', words: ['صقر', 'صابون', 'صندوق'] }
+        ];
+
         const CIRCLE_COVERS = {
             nebula: { label: 'سديم', svg: `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0b3d"/><stop offset="0.55" stop-color="#2a0f4f"/><stop offset="1" stop-color="#0a1d3a"/></linearGradient><filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="4" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.45  0 0 0 0 0.85  0 0 0 2.4 -0.9"/></filter><filter id="t" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="21"/><feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.75  0 0 0 0 0.95  0 0 0 2.2 -0.8"/></filter></defs><rect width="200" height="120" fill="url(#g)"/><rect width="200" height="120" filter="url(#t)" opacity=".8"/><rect width="200" height="120" filter="url(#n)" opacity=".75"/><circle cx="90.5" cy="67.2" r="1.04" fill="#fff" opacity="0.73"/><circle cx="101.6" cy="70.5" r="0.45" fill="#fff" opacity="0.76"/><circle cx="126.0" cy="95.2" r="0.38" fill="#fff" opacity="0.65"/><circle cx="18.1" cy="97.2" r="0.85" fill="#fff" opacity="0.52"/><circle cx="196.4" cy="115.8" r="0.82" fill="#fff" opacity="0.81"/><circle cx="31.5" cy="1.8" r="0.72" fill="#fff" opacity="0.53"/><circle cx="38.0" cy="29.0" r="0.32" fill="#fff" opacity="0.73"/><circle cx="88.1" cy="101.1" r="0.72" fill="#fff" opacity="0.82"/><circle cx="100.0" cy="79.5" r="0.67" fill="#fff" opacity="0.64"/><circle cx="199.5" cy="119.5" r="0.97" fill="#fff" opacity="0.85"/><circle cx="63.1" cy="27.6" r="0.53" fill="#fff" opacity="0.54"/><circle cx="153.3" cy="48.0" r="0.98" fill="#fff" opacity="0.69"/><circle cx="191.6" cy="101.7" r="0.30" fill="#fff" opacity="0.60"/><circle cx="182.1" cy="56.4" r="1.08" fill="#fff" opacity="0.70"/><circle cx="14.6" cy="75.5" r="0.92" fill="#fff" opacity="0.63"/><circle cx="17.4" cy="39.9" r="1.07" fill="#fff" opacity="0.88"/><circle cx="23.6" cy="29.6" r="0.38" fill="#fff" opacity="0.53"/><circle cx="159.4" cy="21.3" r="0.75" fill="#fff" opacity="0.72"/><circle cx="38.1" cy="87.8" r="0.40" fill="#fff" opacity="0.82"/><circle cx="23.3" cy="50.5" r="0.47" fill="#fff" opacity="0.63"/><circle cx="194.2" cy="96.4" r="0.54" fill="#fff" opacity="0.94"/><circle cx="42.1" cy="47.3" r="0.98" fill="#fff" opacity="0.82"/><circle cx="20.1" cy="118.7" r="0.47" fill="#fff" opacity="0.63"/><circle cx="154.5" cy="39.5" r="0.54" fill="#fff" opacity="0.54"/><circle cx="18.0" cy="69.9" r="0.49" fill="#fff" opacity="0.80"/><circle cx="74.3" cy="54.4" r="1.07" fill="#fff" opacity="0.74"/><circle cx="114.9" cy="104.0" r="0.45" fill="#fff" opacity="0.58"/><circle cx="181.7" cy="98.1" r="0.50" fill="#fff" opacity="0.59"/><circle cx="147.9" cy="112.8" r="0.46" fill="#fff" opacity="0.98"/><circle cx="176.4" cy="72.4" r="0.64" fill="#fff" opacity="0.55"/><circle cx="7.7" cy="115.5" r="0.49" fill="#fff" opacity="0.85"/><circle cx="51.4" cy="98.8" r="0.78" fill="#fff" opacity="0.65"/><circle cx="35.1" cy="86.4" r="0.36" fill="#fff" opacity="0.61"/><circle cx="111.9" cy="102.3" r="0.79" fill="#fff" opacity="0.64"/><circle cx="183.5" cy="24.5" r="0.31" fill="#fff" opacity="0.63"/><circle cx="89.1" cy="7.3" r="0.44" fill="#fff" opacity="0.68"/><circle cx="114.4" cy="15.8" r="0.59" fill="#fff" opacity="0.95"/><circle cx="196.1" cy="78.8" r="0.85" fill="#fff" opacity="0.79"/><circle cx="28.1" cy="4.2" r="0.31" fill="#fff" opacity="0.96"/><circle cx="140.2" cy="115.5" r="0.32" fill="#fff" opacity="0.82"/><circle cx="96.4" cy="87.7" r="0.56" fill="#fff" opacity="1.00"/><circle cx="15.1" cy="65.5" r="0.89" fill="#fff" opacity="0.95"/><circle cx="147.4" cy="84.4" r="0.93" fill="#fff" opacity="0.96"/><circle cx="70.4" cy="82.2" r="1.02" fill="#fff" opacity="0.94"/><circle cx="83.4" cy="94.9" r="0.99" fill="#fff" opacity="0.79"/><circle cx="125.0" cy="45.9" r="0.77" fill="#fff" opacity="0.80"/><circle cx="16.0" cy="76.7" r="1.09" fill="#fff" opacity="0.94"/><circle cx="145.6" cy="46.6" r="0.89" fill="#fff" opacity="0.79"/><circle cx="88.1" cy="100.6" r="0.37" fill="#fff" opacity="0.88"/><circle cx="6.0" cy="72.2" r="0.68" fill="#fff" opacity="0.62"/><circle cx="139.7" cy="59.7" r="0.79" fill="#fff" opacity="0.96"/><circle cx="51.2" cy="1.4" r="0.54" fill="#fff" opacity="0.84"/><circle cx="40.5" cy="20.4" r="1.02" fill="#fff" opacity="0.83"/><circle cx="88.4" cy="107.0" r="0.56" fill="#fff" opacity="0.83"/><circle cx="39.7" cy="51.7" r="0.94" fill="#fff" opacity="0.96"/><circle cx="176.1" cy="46.1" r="0.77" fill="#fff" opacity="0.66"/><circle cx="27.2" cy="59.6" r="0.97" fill="#fff" opacity="0.92"/><circle cx="142.2" cy="114.0" r="0.52" fill="#fff" opacity="0.58"/><circle cx="90.1" cy="33.0" r="0.47" fill="#fff" opacity="0.71"/><circle cx="125.1" cy="59.3" r="0.55" fill="#fff" opacity="0.92"/><circle cx="196.4" cy="54.3" r="0.36" fill="#fff" opacity="0.52"/><circle cx="174.6" cy="5.0" r="0.87" fill="#fff" opacity="0.79"/><circle cx="61.8" cy="95.0" r="0.32" fill="#fff" opacity="0.57"/><circle cx="91.0" cy="3.0" r="0.96" fill="#fff" opacity="0.62"/><circle cx="28.2" cy="5.6" r="0.80" fill="#fff" opacity="0.72"/><circle cx="126.0" cy="78.6" r="0.95" fill="#fff" opacity="0.98"/><circle cx="136.9" cy="23.9" r="0.68" fill="#fff" opacity="0.59"/><circle cx="2.2" cy="56.7" r="0.87" fill="#fff" opacity="0.59"/><circle cx="54.5" cy="41.5" r="0.86" fill="#fff" opacity="0.76"/><circle cx="122.9" cy="90.7" r="0.61" fill="#fff" opacity="0.90"/>` },
             sunset: { label: 'أحمر وبرتقالي', svg: `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e1426"/><stop offset="0.5" stop-color="#d8402f"/><stop offset="0.8" stop-color="#f08a3a"/><stop offset="1" stop-color="#f8c066"/></linearGradient><radialGradient id="s" cx=".5" cy=".78" r=".45"><stop offset="0" stop-color="#fff0b0" stop-opacity=".85"/><stop offset="1" stop-color="#fff0b0" stop-opacity="0"/></radialGradient></defs><rect width="200" height="120" fill="url(#g)"/><rect width="200" height="120" fill="url(#s)"/>` },
@@ -2966,6 +2980,160 @@
                 this.showToast('تم نسخ الحلقة بطلابه وإعداداته، دون السجلات');
             },
 
+            /* ===== Classroom tools: a random picker, groups, a timer and a letters card. Nothing here is saved. ===== */
+            openClassTools(classId) {
+                this.toolsClassId = classId;
+                this.classTool = null;
+                this.toolTimer = this.toolTimer || { total: 300, left: 300, running: false, handle: null };
+                this.openModal('أدوات الحصة', '<div id="classToolsBody"></div>');
+                this.renderClassTools();
+            },
+
+            toolsClass() {
+                return this.data.classes.find(c => c.id === this.toolsClassId) || null;
+            },
+
+            renderClassTools() {
+                const body = document.getElementById('classToolsBody');
+                const cls = this.toolsClass();
+                if (!body || !cls) return;
+                const back = '<button type="button" onclick="app.classTool = null; app.renderClassTools()" class="cbtn">رجوع إلى الأدوات</button>';
+                const tools = [
+                    ['pick', 'fa-dice', 'اختيار عشوائي', 'يختار طالبًا لم يُختر بعد'],
+                    ['groups', 'fa-people-group', 'تقسيم المجموعات', 'يوزّع الطلاب على فرق'],
+                    ['timer', 'fa-stopwatch', 'المؤقت', 'للأنشطة والتسميع'],
+                    ['letters', 'fa-font', 'بطاقة الحروف', 'حرف عشوائي مع كلمات']
+                ];
+                let inner;
+                if (!this.classTool) {
+                    inner = `<div class="grid grid-cols-2 gap-2">${tools.map(([key, icon, label, hint]) => `
+                        <button type="button" onclick="app.classTool = '${key}'; app.renderClassTools()" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-right">
+                            <i class="fa-solid ${icon} text-4xl text-indigo-600 w-12 text-center shrink-0"></i>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-extrabold text-slate-800">${label}</span>
+                                <span class="block text-[11px] text-slate-500">${hint}</span>
+                            </span>
+                        </button>`).join('')}</div>`;
+                } else if (this.classTool === 'pick') {
+                    const names = cls.students.map(st => ({ id: st.id, name: st.name }));
+                    const pool = (this.pickPool || []).filter(id => names.some(n => n.id === id));
+                    if (!this.pickPool || !pool.length) this.pickPool = names.map(n => n.id);
+                    const last = this.pickLast ? names.find(n => n.id === this.pickLast) : null;
+                    inner = `${back}
+                        <div class="text-center py-4 space-y-3">
+                            <div class="text-2xl font-extrabold text-slate-900 min-h-[2.5rem]">${last ? esc(last.name) : 'اضغط للاختيار'}</div>
+                            <button type="button" onclick="app.pickStudentTool()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold" ${names.length ? '' : 'disabled'}>اختر طالبًا</button>
+                            <p class="text-xs text-slate-500">بقي ${this.pickPool.length} من ${names.length} لم يُختاروا بعد</p>
+                        </div>`;
+                } else if (this.classTool === 'groups') {
+                    const count = Math.min(10, Math.max(2, Number(this.groupsCount) || 3));
+                    const ids = this.shuffle(cls.students.map(st => st.id));
+                    const groups = Array.from({ length: count }, () => []);
+                    ids.forEach((id, i) => groups[i % count].push(cls.students.find(st => st.id === id)));
+                    inner = `${back}
+                        <div class="flex items-center gap-2 mb-3">
+                            <label class="text-xs font-bold text-slate-700">عدد المجموعات</label>
+                            <input type="number" min="2" max="10" value="${count}" onchange="app.groupsCount = Number(this.value); app.renderClassTools()" class="w-20 p-2 border border-slate-300 rounded-lg text-sm">
+                            <button type="button" onclick="app.renderClassTools()" class="cbtn">خلط من جديد</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">${groups.map((g, i) => `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-extrabold text-indigo-700 mb-1">المجموعة ${i + 1}</div>
+                                ${g.map(st => `<div class="text-sm text-slate-800">${esc(st.name)}</div>`).join('') || '<div class="text-xs text-slate-400">لا أحد</div>'}
+                            </div>`).join('')}</div>`;
+                } else if (this.classTool === 'timer') {
+                    const t = this.toolTimer;
+                    const mm = String(Math.floor(t.left / 60)).padStart(2, '0');
+                    const ss = String(t.left % 60).padStart(2, '0');
+                    inner = `${back}
+                        <div class="text-center py-3 space-y-3">
+                            <div class="text-5xl font-extrabold tabular-nums text-slate-900" dir="ltr">${mm}:${ss}</div>
+                            <div class="flex justify-center items-center gap-2">
+                                <label class="text-sm font-bold text-slate-700">عدد الدقائق</label>
+                                <input type="number" min="1" max="600" value="${Math.round(t.total / 60)}" ${t.running ? 'disabled' : ''} onchange="app.toolTimerMinutes(this.value)" class="w-24 p-2 border border-slate-300 rounded-lg text-center text-lg font-bold">
+                            </div>
+                            <div class="flex justify-center gap-2">
+                                <button type="button" onclick="app.toolTimerToggle()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold">${t.running ? 'إيقاف' : 'ابدأ العد التنازلي'}</button>
+                                <button type="button" onclick="app.toolTimerReset()" class="px-5 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold">إعادة</button>
+                            </div>
+                        </div>`;
+                } else if (this.classTool === 'letters') {
+                    const card = this.letterCard || LETTER_CARDS[0];
+                    inner = `${back}
+                        <div class="text-center space-y-3 py-2">
+                            <div class="text-7xl font-extrabold text-indigo-700">${card.letter}</div>
+                            <div class="text-sm text-slate-700">${card.words.map(esc).join(' • ')}</div>
+                            <button type="button" onclick="app.nextLetterCard()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold">حرف آخر</button>
+                        </div>`;
+                }
+                body.innerHTML = inner;
+            },
+
+            shuffle(list) {
+                const a = [...list];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            },
+
+            pickStudentTool() {
+                const cls = this.toolsClass();
+                if (!cls || !cls.students.length) return;
+                if (!this.pickPool || !this.pickPool.length) this.pickPool = cls.students.map(st => st.id);
+                const i = Math.floor(Math.random() * this.pickPool.length);
+                this.pickLast = this.pickPool.splice(i, 1)[0];
+                sfx.play('click');
+                this.renderClassTools();
+            },
+
+            toolTimerSet(seconds) {
+                const t = this.toolTimer;
+                clearInterval(t.handle);
+                Object.assign(t, { total: seconds, left: seconds, running: false, handle: null });
+                this.renderClassTools();
+            },
+
+            toolTimerToggle() {
+                const t = this.toolTimer;
+                if (t.running) {
+                    clearInterval(t.handle);
+                    Object.assign(t, { running: false, handle: null });
+                } else {
+                    if (t.left <= 0) t.left = t.total;
+                    Object.assign(t, {
+                        running: true,
+                        handle: setInterval(() => {
+                            t.left -= 1;
+                            if (t.left <= 0) {
+                                clearInterval(t.handle);
+                                Object.assign(t, { running: false, handle: null, left: 0 });
+                                sfx.play('positive');
+                                this.showToast('انتهى الوقت');
+                            }
+                            if (this.classTool === 'timer') this.renderClassTools();
+                        }, 1000)
+                    });
+                }
+                this.renderClassTools();
+            },
+
+            toolTimerMinutes(value) {
+                const minutes = Math.min(600, Math.max(1, Math.round(Number(value) || 1)));
+                this.toolTimerSet(minutes * 60);
+            },
+
+            toolTimerReset() {
+                this.toolTimerSet(this.toolTimer.total);
+            },
+
+            nextLetterCard() {
+                const others = LETTER_CARDS.filter(c => c !== this.letterCard);
+                this.letterCard = others[Math.floor(Math.random() * others.length)];
+                this.renderClassTools();
+            },
+
             openArchiveModal() {
                 const archived = this.data.classes.filter(c => c.archived && !c.deletedAt);
                 this.openModal('أرشيف الحلقات', archived.length ? `
@@ -4519,7 +4687,10 @@
                 container.innerHTML = `
                     <div class="chead-row">
                         <h2>قائمة الطلاب والحضور <small>(${this.studentCountText(cls.students.length)})</small></h2>
-                        <button data-rec onclick="app.markAllAttendance('${types[0].id}')" class="cbtn">حضور جماعي</button>
+                        <div class="cbtns">
+                            <button onclick="app.openClassTools('${cls.id}')" class="cbtn">أدوات الحصة</button>
+                            <button data-rec onclick="app.markAllAttendance('${types[0].id}')" class="cbtn">حضور جماعي</button>
+                        </div>
                     </div>
                     <div class="csearch">
                         <i class="fa-solid fa-magnifying-glass"></i>
