@@ -207,6 +207,16 @@
             pavement: [1532, 1600]
         };
 
+        /** The wooden door's stain for each circle colour: [top, bottom]. The door keeps its shape; only the wood's colour changes. */
+        const DOOR_WOOD = {
+            indigo: ['#4f5fa3', '#323f7a'],
+            emerald: ['#3c7d5e', '#27563f'],
+            amber: ['#c48a32', '#8a5c1b'],
+            rose: ['#b0505f', '#7a3040'],
+            sky: ['#3d7fa8', '#285a7a'],
+            purple: ['#7d4fa3', '#55346f']
+        };
+
         const CLASS_FILE_KIND = 'moallemkit-class';
 
         const CLASS_THEMES = {
@@ -2016,8 +2026,8 @@
                         <div class="door-unit">
                             <span class="door-lamp ${live ? 'on' : ''}" aria-hidden="true"></span>
                             <div class="door-room" aria-hidden="true"></div>
-                            <div role="button" tabindex="0" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}">
-                                <div class="door-plate bg-gradient-to-l ${theme.bgGrad}">
+                            <div role="button" tabindex="0" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" style="--door-a: ${DOOR_WOOD[cls.theme]?.[0] || DOOR_WOOD.indigo[0]}; --door-b: ${DOOR_WOOD[cls.theme]?.[1] || DOOR_WOOD.indigo[1]}" aria-label="فتح ${esc(cls.name)}">
+                                <div class="door-plate">
                                     ${this.classVisualHtml(cls, 'plate-photo')}
                                     <strong class="circle-name">${esc(cls.name)}</strong>
                                 </div>
