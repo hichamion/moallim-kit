@@ -5905,6 +5905,101 @@
                 });
             },
 
+            /* ===== Recitation insights for the open student: memorization progress, a review plan from the past logs, and words missed again and again ===== */
+            reciteInsightsHtml(cls, st) {
+                const rec = this.ensureStudentQuranRecord(cls, st.id);
+                const logs = rec.logs || [];
+                const numOf = name => ALL_SURAHS.find(x => x.name === name)?.num;
+                const DAY = 86400000;
+                const memo = new Map();      // surah -> Set of memorized ayahs (from new-memorization sessions)
+                const heard = new Map();     // "surah:ayah" -> last date recited (any session)
+                const missed = new Map();    // "surah:ayah:word" -> times missed
+                logs.forEach(l => {
+                    const s = numOf(l.surahName);
+                    if (!s || !l.fromAyah || !l.toAyah) return;
+                    for (let a = l.fromAyah; a <= l.toAyah; a++) {
+                        if (l.sessionType === 'new') {
+                            if (!memo.has(s)) memo.set(s, new Set());
+                            memo.get(s).add(a);
+                        }
+                        const k = `${s}:${a}`;
+                        if (!heard.get(k) || l.date > heard.get(k)) heard.set(k, l.date);
+                    }
+                    [...new Set(l.wordErrors || [])].forEach(w => {
+                        const k = `${s}:${w}`;
+                        missed.set(k, (missed.get(k) || 0) + 1);
+                    });
+                });
+                if (!logs.length) return '<p class="text-xs text-slate-500">تظهر هنا نسبة الحفظ وخطة المراجعة وأكثر الكلمات أخطاء، بعد أول تسميع محفوظ.</p>';
+
+                const total = ALL_SURAHS.reduce((sum, x) => sum + x.ayahs, 0);
+                const done = [...memo.values()].reduce((sum, set) => sum + set.size, 0);
+                const pct = n => Math.round((n / total) * 1000) / 10;
+                const bar = (count, all) => `<div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${Math.min(100, (count / all) * 100).toFixed(1)}%"></div></div>`;
+                const progressRows = ALL_SURAHS.filter(x => memo.has(x.num)).map(x => {
+                    const n = memo.get(x.num).size;
+                    return `<div class="space-y-0.5"><div class="flex justify-between text-xs"><span class="font-bold">سورة ${esc(x.name)}</span><span>${n} / ${x.ayahs} آية</span></div>${bar(n, x.ayahs)}</div>`;
+                }).join('');
+
+                // Review plan: memorized ayahs grouped into runs of the same surah, oldest last recitation first.
+                const memorized = [];
+                memo.forEach((set, s) => set.forEach(a => memorized.push({ s, a, date: heard.get(`${s}:${a}`) || '' })));
+                const oldest = memorized.sort((x, y) => (x.date || '').localeCompare(y.date || '')).slice(0, 60)
+                    .sort((x, y) => x.s - y.s || x.a - y.a);
+                const runs = [];
+                oldest.forEach(item => {
+                    const last = runs[runs.length - 1];
+                    if (last && last.s === item.s && item.a === last.to + 1) {
+                        last.to = item.a;
+                        if (item.date < last.date) last.date = item.date;
+                    } else runs.push({ s: item.s, from: item.a, to: item.a, date: item.date });
+                });
+                const plan = runs.sort((x, y) => (x.date || '').localeCompare(y.date || '')).slice(0, 3);
+                const daysSince = d => d ? Math.floor((Date.now() - new Date(`${d}T00:00:00`).getTime()) / DAY) : null;
+                const planRows = plan.map(r => {
+                    const name = ALL_SURAHS[r.s - 1].name;
+                    const days = daysSince(r.date);
+                    return `<button type="button" onclick="app.reciteStartReview(${r.s}, ${r.from}, ${r.to})" class="w-full flex justify-between items-center gap-2 p-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-right text-xs">
+                        <span class="font-bold">سورة ${esc(name)}: من ${r.from} إلى ${r.to}</span>
+                        <span class="text-slate-500 shrink-0">${days === null ? 'لم تُراجع' : `آخر مراجعة منذ ${days} يومًا`}</span>
+                    </button>`;
+                }).join('');
+
+                // Words missed in two or more sessions.
+                const quran = this.quranText;
+                const worst = [...missed.entries()].filter(([, n]) => n >= 2).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([key, n]) => {
+                    const [s, a, i] = key.split(':').map(Number);
+                    const word = quran ? (this.wordsOf(quran.get(s)?.[a - 1])[i] || '—') : '…';
+                    return `<button type="button" onclick="app.reciteStartReview(${s}, ${a}, ${a})" class="w-full flex justify-between items-center gap-2 p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-right text-xs">
+                        <span class="font-extrabold text-rose-800">${esc(word)}</span>
+                        <span class="text-slate-600">سورة ${esc(ALL_SURAHS[s - 1].name)}، آية ${a}، أخطأ فيها ${n} مرات</span>
+                    </button>`;
+                }).join('');
+
+                return `
+                    <section class="space-y-2">
+                        <h3 class="text-sm font-extrabold">نسبة الحفظ: ${pct(done)}% <span class="text-xs font-normal text-slate-500">(${done} من ${total} آية)</span></h3>
+                        ${bar(done, total)}
+                        ${progressRows ? `<div class="space-y-2 pt-1">${progressRows}</div>` : ''}
+                    </section>
+                    <section class="space-y-2 mt-3">
+                        <h3 class="text-sm font-extrabold">خطة المراجعة</h3>
+                        ${planRows || '<p class="text-xs text-slate-500">لا يوجد ما يُراجع بعد.</p>'}
+                    </section>
+                    <section class="space-y-2 mt-3">
+                        <h3 class="text-sm font-extrabold">كلمات تكرر فيها الخطأ</h3>
+                        ${worst || '<p class="text-xs text-slate-500">لا توجد كلمة أُخطئ فيها أكثر من مرة.</p>'}
+                    </section>`;
+            },
+
+            /** Opens a review range from the insights: the surah with its start and end ayahs selected. */
+            reciteStartReview(surahNum, from, to) {
+                if (this.recite.surah !== surahNum) this.reciteSetSurah(surahNum);
+                Object.assign(this.recite, { start: from, end: to, mode: 'end', mark: 'range' });
+                this.renderClassWorkspace();
+                this.jumpToAyah(from);
+            },
+
             /** Changes the riwaya of the open recitation; for a student it is remembered on that student's record. */
             reciteSetRiwaya(value) {
                 const key = value === 'warsh' ? 'warsh' : 'hafs';
@@ -6236,6 +6331,7 @@
                         </article>
 
                         <div id="recitePanel" class="recite-panel card">${this.recitePanelHtml()}</div>
+                        <div class="recite-insights card">${this.reciteInsightsHtml(cls, st)}</div>
                     </div>
                 `;
                 document.body.classList.toggle('reciting', !r.viewLog);
