@@ -1989,8 +1989,8 @@
                 this.mushafBookGo(this.mushafBook.surah + delta);
             },
 
-            lanternHtml(live = false) {
-                return `<svg class="hanging-light ${live ? 'on' : ''}" viewBox="0 0 40 86" aria-hidden="true" stroke="#432913" fill="#b57f40">
+            lanternHtml(live = false, shortChain = false) {
+                return `<svg class="hanging-light ${live ? 'on' : ''}" viewBox="${shortChain ? '0 17 40 69' : '0 0 40 86'}" aria-hidden="true" stroke="#432913" fill="#b57f40">
                     <path d="M20 0V25" stroke="#c79857" stroke-width="2" stroke-dasharray="3 1"/>
                     <circle cx="20" cy="27" r="3"/>
                     <path d="M5 42Q8 32 20 29Q32 32 35 42L33 69Q31 76 20 81Q9 76 7 69Z"/>
@@ -2027,13 +2027,14 @@
                 return `
                     <div class="door-slot">
                         <div class="door-unit" data-wood="${esc(cls.theme || 'indigo')}" style="--hue:${DOOR_HUE[cls.theme] || 0}deg">
-                            ${this.lanternHtml(live)}
-                            <button class="entry-name" onclick="app.openDoor('${cls.id}', event)">
-                                ${this.classVisualHtml(cls, 'plate-photo')}
-                                <strong class="circle-name">${esc(cls.name)}</strong>
-                            </button>
+                            ${this.lanternHtml(live, true)}
                             <div class="door-room" aria-hidden="true"></div>
-                            <button type="button" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}"></button>
+                            <button type="button" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}" title="${esc(cls.name)}">
+                                <span class="entry-name">
+                                    ${this.classVisualHtml(cls, 'plate-photo')}
+                                    <strong>${esc(cls.name)}</strong>
+                                </span>
+                            </button>
                             ${this.plantSvg(idx)}
                             ${live ? '<span class="door-badge now">الآن</span>' : (today ? `<span class="door-badge" dir="ltr">${esc(today.start)}</span>` : '')}
                             ${this.editBuilding ? '<span class="door-edit" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>' : ''}
@@ -2051,7 +2052,7 @@
                 doors.push(`
                     <div class="door-slot">
                         <button onclick="app.openClassModal()" class="door-new">
-                            ${this.lanternHtml()}
+                            ${this.lanternHtml(false, true)}
                             <i class="fa-solid fa-plus"></i><span>حلقة جديدة</span>
                         </button>
                     </div>
