@@ -525,75 +525,6 @@ html.dark {
     transform: rotateY(-68deg);
 }
 
-.door-plate {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    width: 81%;
-    translate: -50% 0;
-    z-index: 1;
-    padding: 0 4px;
-    color: #fff;
-    text-align: center;
-    line-height: 1.2;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-}
-.door-plate .plate-photo { width: 28px; height: 28px; border-width: 2px; }
-
-.door-plate strong {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.door-plate strong.circle-name {
-    background: linear-gradient(var(--door-a),var(--door-b));
-    border: 1px solid #e6bd77;
-    border-radius: 6px;
-    box-shadow: 0 2px 3px #24120999, inset 0 0 0 2px #25150850;
-    padding: 3px;
-    font-size: 14px;
-    line-height: 1.25;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow-wrap: anywhere;
-}
-.door-plate .plate-photo { margin: 0 auto 4px; }
-.door-carving {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-.door-lamp {
-    position: absolute;
-    top: -6px;
-    left: 50%;
-    translate: -50% 0;
-    z-index: 2;
-    width: 26px;
-    height: 7px;
-    border-radius: 0 0 8px 8px;
-    background: #8a8f8c;
-}
-
-.door-lamp.on {
-    background: #f0b93f;
-    box-shadow: 0 8px 22px 7px rgba(240, 185, 63, 0.55);
-}
-
-html.dark .door-lamp {
-    background: #d9b45c;
-    box-shadow: 0 8px 20px 6px rgba(240, 185, 63, 0.3);
-}
-
 .door-plant {
     position: absolute;
     bottom: -4px;
@@ -4075,3 +4006,87 @@ html body.in-class .chead-chip.live i { background: #fff; box-shadow: 0 0 0 4px 
 }
 html body.in-class:not(.has-cover) .chead-idle-time { color: #35534b; }
 html body.in-class .chead-start { background: #31584b; border-color: #96b8a3; }
+
+/* Illustrated centre. Dimensions follow the building, including in narrow embeds. */
+body:has(#dashboardView:not(.hidden) .school) { background: #0c302b !important; }
+body:has(#dashboardView:not(.hidden) .school) header { background: #0b312b !important; border-color: #37645a !important; }
+body:has(#dashboardView:not(.hidden) .school) header button { color: #f3deb0 !important; }
+.school {
+    container-type: inline-size;
+    max-width: 1280px;
+    background: #123631;
+    --door-art: url("__CIRCLE_DOOR__") 47% 50% / 124% 102% no-repeat;
+    --wood: repeating-linear-gradient(2deg, #fff1cd09 0 1px, transparent 2px 4px), linear-gradient(#b2835b,#d2a475 65%,#85583b 67%,#603b25);
+}
+.school .school-roof { height: clamp(52px,6.6cqw,82px); background: linear-gradient(#26786e,#1e635a); border: 1px solid #469788; border-radius: 14px; z-index: 3; box-shadow: 0 10px 0 #744b31,0 13px 10px #0005; }
+.school .roof-name,.school .office-sign { color: #ffe4ae; background: repeating-linear-gradient(1deg,#ffffff06 0 1px,transparent 1px 4px),linear-gradient(#ac7846,#744525); border: 3px double #dbab65; border-radius: 10px; text-shadow: 0 2px 2px #40240e; box-shadow: 0 3px 6px #0006; }
+.school .roof-name { align-self: center; padding: 5px 1.8cqw; font-size: clamp(14px,2.4cqw,30px); max-width: 54%; line-height: 1.3; }
+.school .floor {
+    background: linear-gradient(90deg,#ffffff0a 4%,#001e1b40 4.2%,transparent 15% 85%,#001e1b40 95.8%,#ffffff0a 96%),radial-gradient(ellipse at 50% 45%,#376b5e,#163e38 68%,#102d29);
+    border: 0;
+    box-shadow: inset 0 18px 26px -12px #0008;
+    padding: 0 4% clamp(24px,4cqw,50px);
+}
+.school .floor::before { content:""; position:absolute; inset:auto 0 0; height:clamp(35px,6cqw,75px); background: linear-gradient(90deg,#38200d55,transparent 27% 73%,#38200d55),repeating-linear-gradient(#45261344 0 1px,transparent 1px 23%),var(--wood); border-top: 9px ridge #966743; box-shadow: 0 8px 10px #0004; }
+.school .floor-office { height: clamp(205px,40cqw,510px); display:block; }
+.school .office-desk { position:absolute; bottom: 2.5cqw; right: 4%; width: 35%; margin:0; }
+.desk-art { display:block; aspect-ratio:2; background:url("__OFFICE_DESK__") center / contain no-repeat; filter: drop-shadow(0 4px 3px #24110588); }
+.school .office-sign { top:auto; bottom:102%; left:50%; translate:-50% 0; padding: 1px 1.3cqw; font-size:clamp(11px,1.65cqw,21px); }
+.school .office-window { left:50%; top:17%; translate:-50% 0; width:15%; height:auto; aspect-ratio: 2/3; border-radius:50% 50% 0 0 / 34% 34% 0 0; border:clamp(4px,.9cqw,12px) ridge #bd8c5a; box-shadow:0 0 0 2px #633e28,0 6px 0 3px #ac7648,0 12px 35px #ffe3a54d; }
+.school .office-window::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 47%,#815534 48%,#ddae75 52%,transparent 53%),linear-gradient(transparent 38%,#865833 39%,#d1a26d 41%,transparent 42% 68%,#865833 69%,#d1a26d 71%,transparent 72%); }
+.school .sky-disc { left:61%; top:14%; width:22%; height:auto; aspect-ratio:1; }
+.school .office-frames { top:16%; left:7%; display:grid; grid-template:repeat(2,auto)/repeat(2,auto); gap:clamp(18px,4cqw,52px) 2.5cqw; }
+.school .wall-frame,.school .roof-btn { border-radius:10px; background:#ffffff12; color:#f6dfa9; border:1px solid #ffffff38; box-shadow:inset 0 1px 2px #ffffff18,0 4px 7px #0003; }
+.school .wall-frame { position:relative; width:clamp(36px,5.6cqw,70px); height:clamp(36px,5.6cqw,70px); font-size:clamp(16px,2.5cqw,30px); }
+.school .office-frames button::after { content:attr(title); position:absolute; inset:100% -12px auto; font-size:clamp(9px,1.3cqw,16px); color:#fff1cd; white-space:nowrap; }
+.school .mushaf-tile { left:28%; top:16%; }
+.school .mushaf-caption { color:#fff1cd; text-shadow:none; }
+.school .floor-doors { height:auto; gap:0; }
+.school .door-slot { --dw:15cqw; --label:clamp(76px,8.5cqw,110px); min-height:0; padding-top:var(--label); }
+.school .door-unit,.school .door-new { position:relative; width:var(--dw); height:auto; aspect-ratio: 1 / 1.6; margin:0; box-shadow:none; border-radius:50% 50% 0 0 / 31% 31% 0 0; }
+.school .door-leaf,.school .door-room { border-radius:inherit; width:100%; height:100%; }
+.school .door-leaf { background:transparent; box-shadow:0 4px 6px #210e095e; }
+.school .door-leaf::before,.school .door-leaf::after { content:""; position:absolute; inset:0; background:var(--door-art); }
+.school .door-leaf::before { filter:hue-rotate(var(--hue)); }
+.school .door-leaf::after { clip-path:polygon(14% 50%,18.7% 50%,18.7% 53.8%,29.4% 53.8%,29.4% 55.8%,18.7% 55.8%,18.7% 62%,14% 62%,14% 50%,88% 50%,88% 29%,90% 29%,90% 87%,88% 87%,88% 50%); }
+.school .door-new { background:linear-gradient(#815e39,#685032); border:3px dashed #e6bc76; outline:2px dashed #edc17a; outline-offset:-9px; color:#ffdd9e; font-size:clamp(24px,4cqw,56px); }
+.school .entry-name,.school .door-new > span { position:absolute; bottom:calc(100% + 15px); left:50%; translate:-50% 0; width:185%; display:flex; align-items:center; justify-content:center; gap:5px; font-size:clamp(14px,1.9cqw,25px); line-height:1.25; color:#ffe2a1; text-shadow:0 2px 3px #15211d; z-index:2; }
+.entry-name strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.entry-name .sticker { margin:0; border:0; width:1.3em; height:1.3em; flex:none; }
+.hanging-light { position:absolute; z-index:2; width:22%; height:auto; bottom:83%; left:50%; translate:-50% 0; color:#af8143; pointer-events:none; filter:drop-shadow(0 2px 2px #25120888); }
+.hanging-light.on { color:#fffbd5; filter:drop-shadow(0 0 8px #ffc44d); }
+.floor-office > .hanging-light { width:4.5%; top:8px; bottom:auto; left:78.5%; }
+.school .door-plant { width:36%; left:-38%; bottom:-3%; filter:drop-shadow(0 2px 2px #32201666); }
+.school .door-badge { top:28%; right:-14%; }
+@container (max-width: 549px) {
+    .school .door-slot { --dw:25cqw; }
+    .school .entry-name,.school .door-new > span { width:174%; }
+    .school .office-window { width:min(17%,68px); top:12%; }
+    .school .office-frames { left:4%; gap:21px 3cqw; }
+    .school .mushaf-tile { top:auto; bottom:17%; left:50%; translate:-50% 0; }
+    .school .mushaf-caption { display:none; }
+    .school .office-desk { bottom:16px; }
+    .school .floor-office { height:clamp(218px,55cqw,300px); }
+    .floor-office > .hanging-light { width:7%; }
+}
+
+.school .door-unit::before,.school .door-new::before {
+    content:""; position:absolute; top:calc(-1 * var(--label)); bottom:116%;
+    left:50%; width:2px; background:repeating-linear-gradient(#a37a44 0 3px,#342514 3px 5px);
+}
+.school .entry-name strong,.school .door-new > span { text-shadow:0 1px 3px #112c28,0 0 5px #112c28; }
+.school .door-unit[data-wood="amber"] .door-leaf::before { filter:hue-rotate(-109deg) brightness(1.32) saturate(1.25); }
+html:not(.dark) .school .office-window {
+    background:radial-gradient(ellipse at 2% 36%,#fff5dc 10%,transparent 11%), radial-gradient(ellipse at 89% 64%,#fffbea 9%,transparent 10%),linear-gradient(#79bcee,#fff5db);
+}
+html:not(.dark) .school .sky-disc { background:#fffbe0; box-shadow:0 0 17px 6px #fff3bd; }
+@container (min-width:550px) and (max-width:760px) {
+    .school .mushaf-tile { left:30%; }
+    .school .office-frames { gap:28px 3cqw; }
+}
+body:has(#dashboardView:not(.hidden) .school) header .brand-name { color:#f3deb0; text-shadow:0 2px 3px #14211d; }
+body:has(#dashboardView:not(.hidden) .school) header > div > div:last-child > button {
+    background:#204a43 !important;
+    border:1px solid #47736a !important;
+    color:#f7e6be !important;
+}
