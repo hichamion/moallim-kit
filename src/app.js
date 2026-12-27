@@ -207,7 +207,7 @@
             pavement: [1532, 1600]
         };
 
-        /** The wooden door's stain for each circle colour: [top, bottom]. The door keeps its shape; only the wood's colour changes. */
+        /** Enamel nameplate colours, top and bottom. */
         const DOOR_WOOD = {
             indigo: ['#496d67', '#213f3d'],
             emerald: ['#54755d', '#304737'],
@@ -2045,15 +2045,28 @@
                                     ${this.classVisualHtml(cls, 'plate-photo')}
                                     <strong class="circle-name">${esc(cls.name)}</strong>
                                 </div>
-                                <svg class="door-carving" viewBox="0 0 100 64" aria-hidden="true" fill="none" stroke="currentColor">
-                                    <path d="M50 0V64" stroke="#24180d" opacity=".55"/>
-                                    ${[1, -1].map(side => `
-                                        <g transform="translate(50 0) scale(${side} 1)" stroke-width=".85">
-                                            <path d="M6 4H40V60H6Z" fill="#140d06" fill-opacity=".16"/>
-                                            <path d="M9 13Q15 13 15 7H31Q31 13 37 13V51Q31 51 31 57H15Q15 51 9 51Z"/>
-                                            <path d="M23 15L34 32L23 49L12 32Z M15 24H31V40H15Z M23 21L34 32L23 43L12 32Z" opacity=".8"/>
-                                            <circle cx="23" cy="29" r="3" fill="currentColor"/>
-                                            <circle cx="23" cy="35" r="6" stroke-width="2.2"/>
+                                <svg class="door-carving" viewBox="0 0 120 180" preserveAspectRatio="none" aria-hidden="true">
+                                    ${Array.from({ length: 10 }, (_, n) => `
+                                        <g transform="translate(${12*n} 0)">
+                                            <rect width="12" height="180" fill="${['#39190624','#ffdc9b12','#40160012'][n%3]}"/>
+                                            <path d="M0 0V180" stroke="#351803" stroke-width="1.6"/>
+                                            <path d="M1 0V180" stroke="#ffcd84" opacity=".42"/>
+                                            <path d="M4 0Q8 60 4 98T5 180M9 10Q6 110 9 140T8 180" fill="none" stroke="#401803" opacity=".35" stroke-width=".7"/>
+                                        </g>`).join('')}
+                                    <path d="M60 0V180" stroke="#2b170d" stroke-width="3"/>
+                                    <path d="M5 180V61a55 55 0 0 1 110 0V180" fill="none" stroke="#2b190e" stroke-width="8"/>
+                                    <path d="M5 180V61a55 55 0 0 1 110 0V180" fill="none" stroke="#d3a462" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 8"/>
+                                    ${[1,-1].map(side => `
+                                        <g transform="translate(60 0) scale(${side} 1)">
+                                            ${[105,158].map(y => `
+                                                <g transform="translate(0 ${y})">
+                                                    <path d="M53 -5L22 -2L16 -5L9 0L16 5L22 2L53 5Z" fill="#261b15" stroke="#ae7743" stroke-width=".7"/>
+                                                    <circle cx="45" r="1.6" fill="#e1ae62"/><circle cx="17" r="1.6" fill="#e1ae62"/>
+                                                </g>`).join('')}
+                                            <path d="M16 111L23 123L16 135L9 123Z" fill="#392012" stroke="#c58f4a"/>
+                                            <circle cx="16" cy="132" r="8" fill="none" stroke="#28150e" stroke-width="5"/>
+                                            <circle cx="16" cy="130" r="8" fill="none" stroke="#e0ad5e" stroke-width="3"/>
+                                            <circle cx="16" cy="122" r="3.5" fill="#ffda91"/>
                                         </g>`).join('')}
                                 </svg>
                             </div>
