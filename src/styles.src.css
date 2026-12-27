@@ -3880,22 +3880,27 @@ html.dark body:not(.in-class) > header {
 body:not(.in-class) > header .brand-name { color: #0f4a44; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); }
 html.dark body:not(.in-class) > header .brand-name { color: #f3dc9e; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
 
-/* Circle pages: the framed background, one picture for phones (portrait) and one for tablets and computers (landscape) */
-body.in-class:not(.has-cover), html.dark body.in-class:not(.has-cover) {
-    background-color: #1c4d3f !important;
-    background-image: url("__BG_PHONE__") !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+/* Fade into the pearl navigation without covering personal photos. */
+body.in-class { --sky-grey:#cbd0de; --tab-grey:#efedf7; }
+html.dark body.in-class { --sky-grey:#0c1321; --tab-grey:#172137; }
+body.in-class:not(.has-cover) {
+    background:linear-gradient(to bottom,var(--sky-grey) 65px,var(--tab-grey) 245px) no-repeat var(--tab-grey) !important;
 }
-@media (orientation: landscape) {
-    body.in-class:not(.has-cover), html.dark body.in-class:not(.has-cover) {
-        background-image: url("__BG_WIDE__") !important;
-    }
+body.in-class:not(.has-cover) #classTabs { background:transparent; }
+body.in-class:not(.has-cover) #start-hint { background:none; color:#354353; }
+html body.in-class:not(.has-cover) :is(.chead-date,.chead-timer) {
+    background:#ffffffa8;
+    border:1px solid #aeb8c9;
+    color:#203247;
 }
-
-/* Circle header text on the gold picture: dark green for legibility (both themes, since the circle background is the same picture in day and night) */
+html.dark body.in-class:not(.has-cover) .chead :is(h1,p,.chead-chip.wait,.chead-idle-time,.chead-started,#start-hint) { color:#e7edf7; }
+html.dark body.in-class:not(.has-cover) .chead p button { color:#bcd8ff; }
+html.dark body.in-class:not(.has-cover) :is(.chead-date,.chead-timer,.chead-chip.wait) {
+    background:#24354a;
+    border-color:#465971;
+    color:#f0f4fc;
+}
+html.dark body.in-class:not(.has-cover) .chead-timer svg { color:inherit; }
 html body.in-class .chead,
 html body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
 html body.in-class .chead p { color: #1d4a40; }
@@ -4185,4 +4190,19 @@ html.dark body:has(#dashboardView:not(.hidden) .school) > header > div::before {
     html.dark body:has(#dashboardView:not(.hidden) .school) > header::after,
     html.dark body:has(#dashboardView:not(.hidden) .school) > header > div::before,
     html.dark .school .sky-star { animation:none; opacity:.72; }
+}
+
+/* The sticky header meets the first stop of the classroom gradient. */
+body.in-class:not(.has-cover) > header {
+    background:var(--sky-grey) !important;
+    border-color:transparent !important;
+    box-shadow:none;
+}
+html:not(.dark) body.in-class:not(.has-cover) > header :is(.brand-name,button,select,#headerClassInfo,#headerBreadcrumb > i) {
+    color:#203247 !important;
+    text-shadow:none;
+}
+html:not(.dark) body.in-class:not(.has-cover) > header :is(#classBackBtn,button[aria-label="الإعدادات"],button[data-nav],select,#soundToggleBtn,.account-btn) {
+    background:#ffffff66 !important;
+    border-color:#aeb8c9 !important;
 }
