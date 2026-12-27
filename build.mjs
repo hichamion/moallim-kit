@@ -49,6 +49,12 @@ function buildCairo() {
 
 /** Lucide icons (ISC licence), the line icon set used by the Aemmah platform, mapped from the old icon names. */
 const LUCIDE = {
+  'fa-pearl-users': 'users',
+  'fa-pearl-audio-lines': 'audio-lines',
+  'fa-pearl-medal': 'medal',
+  'fa-pearl-clipboard-check': 'clipboard-check',
+  'fa-pearl-chart-column': 'chart-column',
+
   'fa-award': 'award', 'fa-book-open': 'book-open', 'fa-book-open-reader': 'book-open-text', 'fa-book-quran': 'book-open-text',
   'fa-book-skull': 'backpack', 'fa-box-archive': 'archive', 'fa-broom': 'brush-cleaning', 'fa-calendar-check': 'calendar-check',
   'fa-calendar-days': 'calendar-days', 'fa-calendar': 'calendar', 'fa-calendar-plus': 'calendar-plus', 'fa-clock': 'clock',
