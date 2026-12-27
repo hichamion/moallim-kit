@@ -4028,11 +4028,11 @@ body:has(#dashboardView:not(.hidden) .school) header button { color: #f3deb0 !im
     padding: 0 4% clamp(24px,4cqw,50px);
 }
 .school .floor::before { content:""; position:absolute; inset:auto 0 0; height:clamp(35px,6cqw,75px); background: linear-gradient(90deg,#38200d55,transparent 27% 73%,#38200d55),repeating-linear-gradient(#45261344 0 1px,transparent 1px 23%),var(--wood); border-top: 9px ridge #966743; box-shadow: 0 8px 10px #0004; }
-.school .floor-office { height: clamp(205px,40cqw,510px); display:block; }
-.school .office-desk { position:absolute; bottom: 2.5cqw; right: 4%; width: 35%; margin:0; }
+.school .floor-office { height: clamp(200px,30cqw,384px); display:block; }
+.school .office-desk { position:absolute; bottom: 2.5cqw; right: 7%; width: 29%; margin:0; }
 .desk-art { display:block; aspect-ratio:2; background:url("__OFFICE_DESK__") center / contain no-repeat; filter: drop-shadow(0 4px 3px #24110588); }
 .school .office-sign { top:auto; bottom:102%; left:50%; translate:-50% 0; padding: 1px 1.3cqw; font-size:clamp(11px,1.65cqw,21px); }
-.school .office-window { left:50%; top:17%; translate:-50% 0; width:15%; height:auto; aspect-ratio: 2/3; border-radius:50% 50% 0 0 / 34% 34% 0 0; border:clamp(4px,.9cqw,12px) ridge #bd8c5a; box-shadow:0 0 0 2px #633e28,0 6px 0 3px #ac7648,0 12px 35px #ffe3a54d; }
+.school .office-window { left:50%; top:17%; translate:-50% 0; width:10%; height:auto; aspect-ratio: 2/3; border-radius:50% 50% 0 0 / 34% 34% 0 0; border:clamp(4px,.65cqw,8px) ridge #bd8c5a; box-shadow:0 0 0 2px #633e28,0 6px 0 3px #ac7648,0 12px 35px #ffe3a54d; }
 .school .office-window::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 47%,#815534 48%,#ddae75 52%,transparent 53%),linear-gradient(transparent 38%,#865833 39%,#d1a26d 41%,transparent 42% 68%,#865833 69%,#d1a26d 71%,transparent 72%); }
 .school .sky-disc { left:61%; top:14%; width:22%; height:auto; aspect-ratio:1; }
 .school .office-frames { top:16%; left:7%; display:grid; grid-template:repeat(2,auto)/repeat(2,auto); gap:clamp(18px,4cqw,52px) 2.5cqw; }
@@ -4055,19 +4055,19 @@ body:has(#dashboardView:not(.hidden) .school) header button { color: #f3deb0 !im
 .entry-name .sticker { margin:0; border:0; width:1.3em; height:1.3em; flex:none; }
 .hanging-light { position:absolute; z-index:2; width:22%; height:auto; bottom:83%; left:50%; translate:-50% 0; color:#af8143; pointer-events:none; filter:drop-shadow(0 2px 2px #25120888); }
 .hanging-light.on { color:#fffbd5; filter:drop-shadow(0 0 8px #ffc44d); }
-.floor-office > .hanging-light { width:4.5%; top:8px; bottom:auto; left:78.5%; }
+.floor-office > .hanging-light { width:3.5%; top:8px; bottom:auto; left:78.5%; }
 .school .door-plant { width:36%; left:-38%; bottom:-3%; filter:drop-shadow(0 2px 2px #32201666); }
 .school .door-badge { top:28%; right:-14%; }
 @container (max-width: 549px) {
     .school .door-slot { --dw:25cqw; }
     .school .entry-name,.school .door-new > span { width:174%; }
-    .school .office-window { width:min(17%,68px); top:12%; }
-    .school .office-frames { left:4%; gap:21px 3cqw; }
-    .school .mushaf-tile { top:auto; bottom:17%; left:50%; translate:-50% 0; }
+    .school .office-window { width:clamp(42px,12cqw,54px); top:12%; }
+    .school .office-frames { left:4%; top:10%; gap:18px 3cqw; }
+    .school .mushaf-tile { top:auto; bottom:20%; left:50%; translate:-50% 0; }
     .school .mushaf-caption { display:none; }
-    .school .office-desk { bottom:16px; }
-    .school .floor-office { height:clamp(218px,55cqw,300px); }
-    .floor-office > .hanging-light { width:7%; }
+    .school .office-desk { bottom:16px; width:30%; right:6.5%; }
+    .school .floor-office { height:clamp(180px,44cqw,242px); }
+    .floor-office > .hanging-light { width:5.5%; }
 }
 
 .school .door-unit::before,.school .door-new::before {
