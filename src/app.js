@@ -207,15 +207,8 @@
             pavement: [1532, 1600]
         };
 
-        /** The wooden door's stain for each circle colour: [top, bottom]. The door keeps its shape; only the wood's colour changes. */
-        const DOOR_WOOD = {
-            indigo: ['#4f5fa3', '#323f7a'],
-            emerald: ['#3c7d5e', '#27563f'],
-            amber: ['#c48a32', '#8a5c1b'],
-            rose: ['#b0505f', '#7a3040'],
-            sky: ['#3d7fa8', '#285a7a'],
-            purple: ['#7d4fa3', '#55346f']
-        };
+        // Relative to the green painted door. Hardware keeps its original brass finish.
+        const DOOR_HUE = { indigo: 0, emerald: -18, amber: -124, rose: 196, sky: 48, purple: 144 };
 
         const CLASS_FILE_KIND = 'moallemkit-class';
 
@@ -1899,9 +1892,7 @@
                ========================================== */
             doorsPerFloor() {
                 const width = document.getElementById('schoolBuilding')?.clientWidth || innerWidth;
-                if (width < 440) return 2;
-                if (width < 760) return 3;
-                return 4;
+                return width < 550 ? 2 : 3;
             },
 
             drawnOfficeHtml() {
@@ -1914,6 +1905,7 @@
 
                 return `
                     <div class="floor floor-office">
+                        ${this.lanternHtml()}
                         <button type="button" onclick="app.toggleTheme(event)" class="office-window" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
                             <span class="sky-disc"></span><span class="sky-star s1"></span><span class="sky-star s2"></span><span class="sky-star s3"></span>
                         </button>
@@ -1930,7 +1922,7 @@
                             <button onclick="app.openArchiveModal()" class="wall-frame archive-frame" title="أرشيف الحلقات" aria-label="أرشيف الحلقات"><i class="fa-solid fa-box-archive"></i>${archivedCount ? `<b>${archivedCount}</b>` : ''}</button>
                         </div>
                         <button onclick="app.openOfficeModal()" class="office-desk" title="مكتب الإدارة" aria-label="مكتب الإدارة">
-                            ${this.officeDeskSvg()}
+                            <span class="desk-art" aria-hidden="true"></span>
                             <span class="office-sign">الإدارة</span>
                         </button>
                     </div>
@@ -1997,58 +1989,51 @@
                 this.mushafBookGo(this.mushafBook.surah + delta);
             },
 
-            officeDeskSvg() {
-                return `
-                    <svg viewBox="0 0 220 110" aria-hidden="true">
-                        <rect x="84" y="20" width="44" height="62" rx="9" fill="#2f3a3c"></rect>
-                        <rect x="90" y="24" width="32" height="40" rx="6" fill="#465558"></rect>
-                        <rect x="102" y="82" width="8" height="14" fill="#2f3a3c"></rect>
-                        <rect x="88" y="94" width="36" height="5" rx="2.500" fill="#2f3a3c"></rect>
-                        <rect x="10" y="58" width="200" height="11" rx="3" fill="#a9713d"></rect>
-                        <rect x="10" y="58" width="200" height="4" rx="2" fill="#c99158"></rect>
-                        <rect x="20" y="69" width="9" height="36" fill="#8a5a30"></rect>
-                        <rect x="191" y="69" width="9" height="36" fill="#8a5a30"></rect>
-                        <rect x="150" y="69" width="50" height="24" fill="#8a5a30"></rect>
-                        <rect x="154" y="73" width="42" height="7" rx="1.500" fill="#a9713d"></rect>
-                        <rect x="154" y="83" width="42" height="7" rx="1.500" fill="#a9713d"></rect>
-                        <rect x="30" y="36" width="42" height="24" rx="2.500" fill="#39474a"></rect>
-                        <rect x="33" y="39" width="36" height="18" rx="1.500" fill="#7cc8ba"></rect>
-                        <rect x="24" y="56" width="54" height="3" rx="1.500" fill="#566467"></rect>
-                        <path d="M146 58c0-14 8-20 14-20s14 6 14 20z" fill="#27736a"></path>
-                        <rect x="151" y="47" width="18" height="11" rx="2" fill="#c29340" opacity="0"></rect>
-                    </svg>
-                `;
+            lanternHtml(live = false) {
+                return `<svg class="hanging-light ${live ? 'on' : ''}" viewBox="0 0 40 86" aria-hidden="true" stroke="#432913" fill="#b57f40">
+                    <path d="M20 0V25" stroke="#c79857" stroke-width="2" stroke-dasharray="3 1"/>
+                    <circle cx="20" cy="27" r="3"/>
+                    <path d="M5 42Q8 32 20 29Q32 32 35 42L33 69Q31 76 20 81Q9 76 7 69Z"/>
+                    <path d="M12 41Q14 31 20 29Q25 32 27 41M12 70L20 80L27 70" fill="#e0b268"/>
+                    <path d="M7 43H33L31 68H9Z" fill="#514132"/>
+                    <path d="M15 66V51L20 45L25 51V66Z" fill="currentColor"/>
+                    <path d="M10 65V49L13 46V66M30 65V49L27 46V66" fill="#c7995d"/>
+                    <path d="M4 40H36V44H4ZM6 68H34V71H6Z" fill="#ddb06d"/>
+                    <circle cx="20" cy="82" r="2"/>
+                </svg>`;
             },
 
             plantSvg(variant) {
-                const leaf = ['#2f8176', '#4a9a6b', '#5a8f5c'][variant % 3];
+                const leaf = ['#7a973d', '#87a149', '#648839'][variant % 3];
                 return `
                     <svg class="door-plant" viewBox="0 0 34 54" aria-hidden="true">
-                        <path d="M17 34C8 30 5 21 7 12c6 3 10 10 10 22zM17 34c9-4 12-13 10-22-6 3-10 10-10 22zM17 34c-2-10-1-20 0-30 2 10 3 20 0 30z" fill="${leaf}"></path>
-                        <path d="M7 33h20l-3 20H10z" fill="#b5673b"></path>
-                        <rect x="5" y="31" width="24" height="5" rx="2" fill="#c97c4d"></rect>
+                        ${[-58, 53, -32, 29, 0].map((angle,i) => `
+                            <g transform="translate(17 35) rotate(${angle}) scale(${.55+i*.11})">
+                                <path d="M0 0Q-1 -11 0 -25" stroke="#45592d" fill="none"/>
+                                <path d="M0 -10Q-10 -19 0 -32Q9 -19 0 -10" fill="${leaf}"/>
+                                <path d="M0 -10Q-10 -19 0 -32Z" fill="#243f1d" opacity=".55"/>
+                            </g>`).join('')}
+                        <path d="M7 36H27L24 51Q17 54 10 51Z" fill="#aa5e39" stroke="#552e21"/>
+                        <path d="M10 37L13 51H19L21 37Z" fill="#ce8050"/>
+                        <rect x="5" y="33" width="24" height="5" rx="2" fill="#cd8051" stroke="#703d28"/>
+                        <ellipse cx="17" cy="34" rx="10" ry="1.6" fill="#472c1d"/>
                     </svg>
                 `;
             },
 
             doorHtml(cls, idx, timeline) {
-                const theme = CLASS_THEMES[cls.theme] || CLASS_THEMES.indigo;
                 const live = timeline.find(s => s.cls.id === cls.id && s.state === 'now');
                 const today = timeline.find(s => s.cls.id === cls.id && s.state !== 'done');
                 return `
                     <div class="door-slot">
-                        <div class="door-unit">
-                            <span class="door-lamp ${live ? 'on' : ''}" aria-hidden="true"></span>
+                        <div class="door-unit" data-wood="${esc(cls.theme || 'indigo')}" style="--hue:${DOOR_HUE[cls.theme] || 0}deg">
+                            ${this.lanternHtml(live)}
+                            <button class="entry-name" onclick="app.openDoor('${cls.id}', event)">
+                                ${this.classVisualHtml(cls, 'plate-photo')}
+                                <strong class="circle-name">${esc(cls.name)}</strong>
+                            </button>
                             <div class="door-room" aria-hidden="true"></div>
-                            <div role="button" tabindex="0" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" style="--door-a: ${DOOR_WOOD[cls.theme]?.[0] || DOOR_WOOD.indigo[0]}; --door-b: ${DOOR_WOOD[cls.theme]?.[1] || DOOR_WOOD.indigo[1]}" aria-label="فتح ${esc(cls.name)}">
-                                <div class="door-plate">
-                                    ${this.classVisualHtml(cls, 'plate-photo')}
-                                    <strong class="circle-name">${esc(cls.name)}</strong>
-                                </div>
-                                <span class="door-panel"></span>
-                                <span class="door-panel"></span>
-                                <span class="door-knob"></span>
-                            </div>
+                            <button type="button" id="door_${cls.id}" onclick="app.openDoor('${cls.id}', event)" class="door-leaf" aria-label="فتح ${esc(cls.name)}"></button>
                             ${this.plantSvg(idx)}
                             ${live ? '<span class="door-badge now">الآن</span>' : (today ? `<span class="door-badge" dir="ltr">${esc(today.start)}</span>` : '')}
                             ${this.editBuilding ? '<span class="door-edit" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>' : ''}
@@ -2066,6 +2051,7 @@
                 doors.push(`
                     <div class="door-slot">
                         <button onclick="app.openClassModal()" class="door-new">
+                            ${this.lanternHtml()}
                             <i class="fa-solid fa-plus"></i><span>حلقة جديدة</span>
                         </button>
                     </div>
@@ -2073,7 +2059,7 @@
 
                 const floors = [];
                 for (let i = 0; i < doors.length; i += perFloor) floors.push(doors.slice(i, i + perFloor));
-                while (floors.length < 2) floors.push([]);
+
 
                 this.renderedFloorSize = perFloor;
                 return `
