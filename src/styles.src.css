@@ -3356,7 +3356,7 @@ body.in-class {
     --seating:#277143;
     --recite:#7639a2;
     --behavior:#9a4037;
-    --grades:#efd08c;
+    --grades:#ab7b32;
     --reports:#006879;
 }
 body.in-class[data-arch="seating"] { --pg: 22 66 52; --cbar: #1a4d3e; --ptop: var(--seating); --pbot: color-mix(in srgb, var(--ptop) 76%, #11132a); }
@@ -3461,25 +3461,25 @@ html.dark #classTabs { background:#172137; }
     width:clamp(36px,9vw,48px); aspect-ratio:1; display:grid; place-items:center;
     border-radius:50%; font-size:clamp(20px,4.7vw,26px); background:var(--pearl); color:white;
 }
-.ctab[data-tab="grades"]:not(.on), .ctab[data-tab="grades"] .ctab-icon { color:#66420b; }
+.ctab[data-tab="grades"]:not(.on) { color:#794f11; }
 html.dark .ctab:not(.on) { color:color-mix(in srgb,var(--pearl) 40%,white); }
 .ctab.on {
     background:var(--pearl); color:white; border-radius:50% 50% 0 0 / 40px 40px 0 0;
     width:min(100%,130px); justify-self:center;
 }
 .ctab.on .ctab-icon { color:var(--pearl); background:white; }
-.ctab.on[data-tab="grades"], .ctab.on[data-tab="grades"] .ctab-icon { color:#573500; }
+.ctab.on[data-tab="grades"] .ctab-icon { color:#79501a; }
 .ctab.on::before,.ctab.on::after { content:""; position:absolute; width:10px; height:10px; bottom:0; }
 .ctab.on::before { right:100%; background:radial-gradient(circle at 0 0,transparent 9px,var(--pearl) 10px); }
 .ctab.on::after { left:100%; background:radial-gradient(circle at 100% 0,transparent 9px,var(--pearl) 10px); }
 .ctab.on:first-child::after,.ctab.on:last-child::before { display:none; }
 .ctab:focus-visible { outline-offset:-4px; }
 .ctab:not(.on):hover .ctab-icon { box-shadow:0 0 0 4px #8882; }
-/* Darken below the gold lip so existing white tool labels stay legible. */
+/* Flat gold across the selected tab and panel. */
 body.in-class[data-arch="grades"]:not(.reciting) .cpanel {
-    background:linear-gradient(var(--grades),#886024 20px,#694515 580px);
+    background:var(--grades);
 }
-body[data-arch="grades"] .cfab button { color:#573500; }
+body[data-arch="grades"] .cfab button { background:#79501a; }
 .cpanel { position: relative; min-height: 60vh; padding: 16px 12px; border: 0; border-radius: 0; color: #fff; background: linear-gradient(180deg, var(--ptop), var(--pbot) 620px); }
 .cpanel.arrive > * { animation: cpanelIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes cpanelIn { from { opacity: 0; transform: translateY(8px); } }
@@ -4000,11 +4000,36 @@ html body.in-class .chead-chip.live i { background: #fff; box-shadow: 0 0 0 4px 
     .mushaf-caption { font-size: 10px; }
 }
 
-/* Give the title its own line when the timer and date need the full row. */
-@media (max-width: 600px) {
-    html body.in-class .chead { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
-    html body.in-class .chead h1 { grid-area: 1 / 1 / 2 / -1; transform: none; }
-    html body.in-class .chead p { font-size: 15px; }
+/* Keep class details between the action and date on a single row. */
+body.in-class main { padding-top:7px; }
+html body.in-class .chead { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr); gap:4px; }
+html body.in-class .circle-summary h1 {
+    font:850 clamp(18px,5.1vw,30px)/1.35 'Cairo',sans-serif;
+    transform:none; text-align:center;
+}
+html body.in-class .circle-summary p { font-size:clamp(11px,2.7vw,14px); gap:0 4px; line-height:1.35; margin-top:2px; overflow-wrap:anywhere; }
+.chead .start-wrap { gap:3px; align-self:start; }
+html body.in-class .chead .chead-start { min-height:36px !important; padding:0 7px; font-size:clamp(12px,3vw,15px); }
+html body.in-class .chead .chead-date { min-width:0 !important; width:100%; min-height:36px !important; height:36px !important; padding:0 3px; font-size:clamp(12px,3.2vw,15px) !important; }
+.chead .chead-datecol { width:min(100%,165px); align-items:center; gap:3px; }
+.chead .chead-state { margin:0; gap:1px 5px; font-size:11px; line-height:1.35; }
+html body.in-class .chead .chead-chip { min-height:16px; padding:0 3px; font-size:11px; }
+.chead .chead-idle-time,#classTimerText { font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+.chead #start-hint,.chead .chead-started { padding:0; font-size:10px; white-space:nowrap; }
+body.in-class #classTabs { margin-top:5px; padding-top:3px; }
+#classTabs .ctab { height:clamp(66px,8vw,82px); gap:3px; }
+@media (max-width:767px) {
+    body.in-class > header > div { height:52px; }
+    body.in-class .cpanel { padding-top:10px; }
+    body.in-class .chead-row { margin-bottom:7px; }
+    body.in-class .csearch { height:44px; margin-bottom:8px; }
+    body.in-class .srows { gap:6px; }
+    body.in-class .srow { padding-block:6px; }
+}
+@media (max-width:360px) {
+    html body.in-class .chead { grid-template-columns:88px minmax(0,1fr) 88px; }
+    html body.in-class .chead .chead-start { padding:0 4px; gap:2px; }
+    .chead .chead-start svg { width:12px; }
 }
 html body.in-class:not(.has-cover) .chead-idle-time { color: #35534b; }
 

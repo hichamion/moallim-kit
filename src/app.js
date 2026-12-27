@@ -4505,13 +4505,10 @@
             renderClassHead(cls) {
                 const timer = this.classTimer(cls.id);
                 const running = Boolean(timer.since);
-                const teacher = cls.teacher
-                    ? `<span>الشيخ: ${esc(cls.teacher)}</span>`
-                    : `<button onclick="app.openClassModal('${cls.id}')">الشيخ: أضف الاسم</button>`;
-                const parts = [teacher, cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
+                const parts = [cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
                 const startedAt = timer.key ? (cls.lessonTimes?.[timer.key]?.start || '') : '';
                 const state = !timer.key
-                    ? `<span class="chead-chip wait">بانتظار البدء</span><span class="chead-idle-time" aria-hidden="true">00:00:00</span>`
+                    ? `<span class="chead-chip wait">بانتظار البدء</span>`
                     : (running ? `<span class="chead-chip live"><i aria-hidden="true"></i>جارية الآن</span>` : `<span class="chead-chip paused">متوقفة مؤقتاً</span>`);
 
                 document.body.classList.toggle('circle-live', running);
@@ -4519,19 +4516,24 @@
                 this.bindCirclePulse();
                 document.getElementById('classHead').innerHTML = `
                     <div class="chead">
-                        ${!timer.key ? `<div class="start-wrap"><button class="chead-start" aria-describedby="start-hint" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button><span id="start-hint">اضغط لبدء التعديل</span></div>` : `<div class="chead-timercol"><div class="chead-timer">
-                            <button onclick="app.pauseCircle()" aria-label="${running ? 'إيقاف الحلقة أو إنهاؤها' : 'الحلقة متوقفة: متابعة أو إنهاء'}">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3b75f"></circle>${running ? '<path d="M9.3 8v8M14.700 8v8" stroke="#14251f" stroke-width="2.400" stroke-linecap="round"></path>' : '<path d="M9.700 7.600v8.800l7-4.400z" fill="#14251f"></path>'}</svg>
+                        ${!timer.key ? `<div class="start-wrap"><button class="chead-start" aria-describedby="start-hint" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button><span id="start-hint">اضغط لبدء التعديل</span></div>` : `<div class="start-wrap">
+                            <button class="chead-start" onclick="app.pauseCircle()" aria-label="${running ? 'إيقاف الحلقة أو إنهاؤها' : 'متابعة الحلقة أو إنهاؤها'}">
+                                <i class="fa-solid ${running ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i>
+                                ${running ? 'إيقاف' : 'متابعة'}
                             </button>
-                            <span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>
-                            <svg class="watch" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e3b75f" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"></circle><path d="M12 14V9.800M9.500 2.800h5M12 2.800v3.600M18.300 7.200l1.300-1.300"></path></svg>
-                        </div>${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}</div>`}
-                        <h1 class="circle-name ${cls.name.length > 18 ? 'longest' : (cls.name.length > 11 ? 'long' : '')}">${esc(cls.name)}</h1>
+                            ${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}
+                        </div>`}
+                        <div class="circle-summary">
+                            <h1>${esc(cls.name)}</h1>
+                            <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
+                        </div>
                         <div class="chead-datecol">
                             <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
+                            <div class="chead-state" role="status">
+                                ${state}
+                                ${timer.key ? `<span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>` : '<span dir="ltr" class="chead-idle-time">00:00:00</span>'}
+                            </div>
                         </div>
-                        <div class="chead-state" role="status">${state}</div>
-                        <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
                     </div>
                 `;
                 const info = document.getElementById('headerClassInfo');
