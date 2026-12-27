@@ -423,7 +423,7 @@ html.dark {
     border-radius: 18px 18px 8px 8px;
     overflow: hidden;
     box-shadow: 0 14px 34px rgba(60, 45, 20, 0.22);
-    background: linear-gradient(180deg, #e3d3ad 0%, #e3d3ad 50%, #5b3a8f 100%);
+    background: var(--wall-a);
 }
 
 .school-roof {
@@ -455,6 +455,7 @@ html.dark {
 .floor {
     position: relative;
     padding: 26px 16px 0;
+    background: linear-gradient(var(--wall-a), var(--wall-b));
     min-height: 208px;
     border-bottom: 14px solid var(--shelf-b);
     box-shadow: inset 0 -5px 0 var(--shelf-a), inset 0 16px 18px -14px rgba(0, 0, 0, 0.28);
@@ -480,9 +481,12 @@ html.dark {
     height: 176px;
 }
 
-/* The door alone: one arched leaf, two inset panels, a brass knob. No frame around it. */
+/* Fixed stone surround, independent of the moving wood. */
 .door-unit {
     perspective: 520px;
+    max-width: calc(100% - 16px);
+    border-radius: 65px 65px 0 0;
+    box-shadow: 0 0 0 3px #594839, 0 0 0 6px #dac6a1, 0 0 0 7px #997d58, 0 4px 12px #35241550;
 }
 
 .door-room {
@@ -521,12 +525,20 @@ html.dark {
     transform: rotateY(-68deg);
 }
 
-/* The circle's name sits straight on the door, with its picture above it; no frame */
+/* Brass inlay follows the arch and stays clear of the inscription. */
+.door-leaf::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 60px 60px 0 0;
+    border: 1px solid #e8ca8caa;
+    box-shadow: inset 0 0 0 3px #20171130;
+}
 .door-plate {
     position: absolute;
-    top: 30px;
+    top: 21px;
     left: 50%;
-    width: 84%;
+    width: 88%;
     translate: -50% 0;
     z-index: 1;
     padding: 0 4px;
@@ -546,27 +558,23 @@ html.dark {
     font-weight: 800;
 }
 
-.door-panel {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    height: 48px;
-    border-radius: 26px 26px 4px 4px;
-    box-shadow: inset 0 0 0 1px rgba(40, 22, 8, 0.4), inset 1px 2px 4px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 220, 160, 0.18);
+.door-plate strong.circle-name {
+    font-size: 15px;
+    line-height: 1.35;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
 }
-
-.door-panel:nth-of-type(1) { top: 74px; height: 38px; }
-.door-panel:nth-of-type(2) { top: 120px; height: 34px; border-radius: 4px; }
-
-.door-knob {
+.door-plate .plate-photo { margin: 0 auto 2px; }
+.door-carving {
     position: absolute;
-    left: 12px;
-    top: 100px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #f6dfa0, #b4862f);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    inset: auto 0 9px;
+    width: 100%;
+    height: 38%;
+    color: #efd39a;
+    pointer-events: none;
 }
 
 .door-lamp {
@@ -640,7 +648,7 @@ html.dark .door-lamp {
 .door-new {
     width: 110px;
     height: 164px;
-    margin-bottom: -5px;
+    margin-bottom: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3417,26 +3425,26 @@ html.dark .bld-desk span { color: #efd9a4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.
 }
 
 /* ========== The circle page: one colour for each of its five arches ========== */
-body.in-class[data-arch="seating"] { --pg: 22 66 52; --cbar: #1a4d3e; --ptop: #136b4c; --pbot: #12513c; --line: #3fbf8c; }
-html.dark body.in-class[data-arch="seating"] { --pg: 13 34 28; --cbar: #123229; --ptop: #0f5a40; --pbot: #0c2a21; --line: #27946c; }
-.ctab[data-tab="seating"] { --t1: #178a60; --t2: #136b4c; --tl: #3fbf8c; }
-html.dark .ctab[data-tab="seating"] { --t1: #12684a; --t2: #0f5a40; --tl: #27946c; }
-body.in-class[data-arch="recite"] { --pg: 15 62 66; --cbar: #134c50; --ptop: #10727a; --pbot: #0f545a; --line: #45c4c9; }
-html.dark body.in-class[data-arch="recite"] { --pg: 9 31 32; --cbar: #0d2c2e; --ptop: #0e5e64; --pbot: #0a2a2d; --line: #2ba6ab; }
-.ctab[data-tab="recite"] { --t1: #158f99; --t2: #10727a; --tl: #45c4c9; }
-html.dark .ctab[data-tab="recite"] { --t1: #127a82; --t2: #0e5e64; --tl: #2ba6ab; }
-body.in-class[data-arch="behavior"] { --pg: 84 52 18; --cbar: #6b4216; --ptop: #96560f; --pbot: #74430e; --line: #f0b05a; }
-html.dark body.in-class[data-arch="behavior"] { --pg: 36 23 10; --cbar: #36230f; --ptop: #80480c; --pbot: #341f0a; --line: #e09a3c; }
-.ctab[data-tab="behavior"] { --t1: #cc7410; --t2: #96560f; --tl: #f0b05a; }
-html.dark .ctab[data-tab="behavior"] { --t1: #b8660b; --t2: #80480c; --tl: #e09a3c; }
-body.in-class[data-arch="grades"] { --pg: 50 30 96; --cbar: #412879; --ptop: #5a2db0; --pbot: #432387; --line: #b08cf8; }
-html.dark body.in-class[data-arch="grades"] { --pg: 23 14 44; --cbar: #26184a; --ptop: #48228c; --pbot: #1d1138; --line: #9468ea; }
-.ctab[data-tab="grades"] { --t1: #7c3fe0; --t2: #5a2db0; --tl: #b08cf8; }
-html.dark .ctab[data-tab="grades"] { --t1: #6a30c8; --t2: #48228c; --tl: #9468ea; }
-body.in-class[data-arch="reports"] { --pg: 22 50 98; --cbar: #1b3f78; --ptop: #1f45b0; --pbot: #1b3a8a; --line: #6b97fa; }
-html.dark body.in-class[data-arch="reports"] { --pg: 12 28 54; --cbar: #132d4f; --ptop: #17358f; --pbot: #0f2450; --line: #3f74f0; }
-.ctab[data-tab="reports"] { --t1: #2a5cec; --t2: #1f45b0; --tl: #6b97fa; }
-html.dark .ctab[data-tab="reports"] { --t1: #1f4bd8; --t2: #17358f; --tl: #3f74f0; }
+body.in-class[data-arch="seating"] { --pg: 27 48 41; --cbar: #27463c; --ptop: #31584b; --pbot: #244138; --line: #96b8a3; }
+html.dark body.in-class[data-arch="seating"] { --pg: 19 34 29; --cbar: #1b322a; --ptop: #223e34; --pbot: #192e26; --line: #809c8b; }
+.ctab[data-tab="seating"] { --t1: #467261; --t2: #31584b; --tl: #96b8a3; }
+html.dark .ctab[data-tab="seating"] { --t1: #385b4e; --t2: #223e34; --tl: #809c8b; }
+body.in-class[data-arch="recite"] { --pg: 26 47 57; --cbar: #264453; --ptop: #305568; --pbot: #243f4d; --line: #93b6c4; }
+html.dark body.in-class[data-arch="recite"] { --pg: 19 32 40; --cbar: #1b2f3a; --ptop: #223b49; --pbot: #192c36; --line: #7d9ba7; }
+.ctab[data-tab="recite"] { --t1: #406f82; --t2: #305568; --tl: #93b6c4; }
+html.dark .ctab[data-tab="recite"] { --t1: #335968; --t2: #223b49; --tl: #7d9ba7; }
+body.in-class[data-arch="behavior"] { --pg: 62 40 26; --cbar: #5a3a26; --ptop: #71482f; --pbot: #543523; --line: #d5ac85; }
+html.dark body.in-class[data-arch="behavior"] { --pg: 43 28 18; --cbar: #3f281a; --ptop: #4f3221; --pbot: #3a2518; --line: #b59271; }
+.ctab[data-tab="behavior"] { --t1: #946242; --t2: #71482f; --tl: #d5ac85; }
+html.dark .ctab[data-tab="behavior"] { --t1: #764e35; --t2: #4f3221; --tl: #b59271; }
+body.in-class[data-arch="grades"] { --pg: 50 37 54; --cbar: #49364e; --ptop: #5b4362; --pbot: #433249; --line: #bda2c3; }
+html.dark body.in-class[data-arch="grades"] { --pg: 35 26 38; --cbar: #332637; --ptop: #402f45; --pbot: #2f2333; --line: #a18aa6; }
+.ctab[data-tab="grades"] { --t1: #795b7e; --t2: #5b4362; --tl: #bda2c3; }
+html.dark .ctab[data-tab="grades"] { --t1: #614965; --t2: #402f45; --tl: #a18aa6; }
+body.in-class[data-arch="reports"] { --pg: 31 39 59; --cbar: #2e3956; --ptop: #39476c; --pbot: #2a3550; --line: #a4b0d1; }
+html.dark body.in-class[data-arch="reports"] { --pg: 22 28 42; --cbar: #20283d; --ptop: #28324c; --pbot: #1e2538; --line: #8b96b2; }
+.ctab[data-tab="reports"] { --t1: #515f8b; --t2: #39476c; --tl: #a4b0d1; }
+html.dark .ctab[data-tab="reports"] { --t1: #414c6f; --t2: #28324c; --tl: #8b96b2; }
 
 body.in-class, html.dark body.in-class {
     background-color: rgb(var(--pg));
@@ -3507,7 +3515,7 @@ body.in-class #bottomNav button[aria-current="page"]::before { content: ""; posi
 .chead p button { min-height: 0 !important; color: #ecc980; text-decoration: underline dotted; text-underline-offset: 4px; }
 
 /* The arches */
-#classTabs { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 -1.500px; }
+#classTabs { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 -2px; }
 .ctab { position: relative; display: flex; flex-direction: column; align-items: center; height: 124px; min-width: 0 !important; padding: 11px 2px 0; color: #fff; }
 .ctab-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ctab-shape .s1 { stop-color: var(--t1); }
@@ -3521,11 +3529,14 @@ body.in-class #bottomNav button[aria-current="page"]::before { content: ""; posi
 html.dark .ctab:not(.on) { filter: brightness(0.66) saturate(0.85); }
 .ctab.on { z-index: 1; }
 .ctab.on .ctab-icon { color: #f0cd84; }
-/* The open arch runs into the panel with a soft inner corner on each free side */
-.ctab.on::before, .ctab.on::after { content: ""; position: absolute; z-index: 2; bottom: 0; width: 13px; height: 13px; }
-.ctab.on::before { right: calc(100% - 1.500px); background: radial-gradient(circle at 0 0, transparent 11px, var(--line) 11.500px 12.500px, var(--ptop) 13px); }
-.ctab.on::after { left: calc(100% - 1.500px); background: radial-gradient(circle at 100% 0, transparent 11px, var(--line) 11.500px 12.500px, var(--ptop) 13px); }
-.ctab.on:last-child::before, .ctab.on:first-child::after { display: none; }
+/* Only the active arch bridges the panel border. */
+.ctab.on::after {
+    content: "";
+    position: absolute;
+    inset: auto 2px -1px;
+    height: 3px;
+    background: var(--ptop);
+}
 .ctab:focus-visible { outline-offset: -4px; }
 
 /* Square top corners: the end arches stand flush on them, so a rounded corner would let the background show through */
@@ -3780,10 +3791,10 @@ header .brand-name, body.in-class header .brand-name {
 }
 
 /* Review fixes: the panel's top line runs unbroken under every closed arch, and only the open arch cuts through it */
-.ctab:not(.on) { transform: translateY(-1.5px); }
+.ctab:not(.on) { transform: translateY(-2px); }
 /* Wide tabs land between two pixels, which left a hairline of background above the panel */
-@media (min-width: 768px) { .ctab:not(.on) { transform: translateY(-1px); } }
-.ctab:not(.on), html.dark .ctab:not(.on) { filter: saturate(0.82) brightness(0.8); }
+@media (min-width: 768px) { .ctab:not(.on) { transform: translateY(-2px); } }
+.ctab:not(.on), html.dark .ctab:not(.on) { filter: brightness(0.8); }
 .ctab:not(.on) .ctab-icon, .ctab:not(.on) .ctab-label, .ctab:not(.on) .ctab-num { color: rgba(255, 255, 255, 0.88); }
 /* Names and plans are shown whole, on two lines when needed, never cut with dots */
 .srow-text strong, .srow-text small { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }

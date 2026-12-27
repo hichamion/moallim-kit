@@ -209,12 +209,12 @@
 
         /** The wooden door's stain for each circle colour: [top, bottom]. The door keeps its shape; only the wood's colour changes. */
         const DOOR_WOOD = {
-            indigo: ['#4f5fa3', '#323f7a'],
-            emerald: ['#3c7d5e', '#27563f'],
-            amber: ['#c48a32', '#8a5c1b'],
-            rose: ['#b0505f', '#7a3040'],
-            sky: ['#3d7fa8', '#285a7a'],
-            purple: ['#7d4fa3', '#55346f']
+            indigo: ['#496d67', '#213f3d'],
+            emerald: ['#54755d', '#304737'],
+            amber: ['#997048', '#634127'],
+            rose: ['#905d60', '#593638'],
+            sky: ['#527389', '#304859'],
+            purple: ['#776384', '#483b54']
         };
 
         const CLASS_FILE_KIND = 'moallemkit-class';
@@ -2045,9 +2045,17 @@
                                     ${this.classVisualHtml(cls, 'plate-photo')}
                                     <strong class="circle-name">${esc(cls.name)}</strong>
                                 </div>
-                                <span class="door-panel"></span>
-                                <span class="door-panel"></span>
-                                <span class="door-knob"></span>
+                                <svg class="door-carving" viewBox="0 0 100 64" aria-hidden="true" fill="none" stroke="currentColor">
+                                    <path d="M50 0V64" stroke="#24180d" opacity=".55"/>
+                                    ${[1, -1].map(side => `
+                                        <g transform="translate(50 0) scale(${side} 1)" stroke-width=".85">
+                                            <path d="M6 4H40V60H6Z" fill="#140d06" fill-opacity=".16"/>
+                                            <path d="M9 13Q15 13 15 7H31Q31 13 37 13V51Q31 51 31 57H15Q15 51 9 51Z"/>
+                                            <path d="M23 15L34 32L23 49L12 32Z M15 24H31V40H15Z M23 21L34 32L23 43L12 32Z" opacity=".8"/>
+                                            <circle cx="23" cy="29" r="3" fill="currentColor"/>
+                                            <circle cx="23" cy="35" r="6" stroke-width="2.2"/>
+                                        </g>`).join('')}
+                                </svg>
                             </div>
                             ${this.plantSvg(idx)}
                             ${live ? '<span class="door-badge now">الآن</span>' : (today ? `<span class="door-badge" dir="ltr">${esc(today.start)}</span>` : '')}
