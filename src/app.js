@@ -1686,6 +1686,18 @@
             },
 
             showSchedule() {
+                if (!document.getElementById('scheduleView').classList.contains('hidden')) {
+                    this.closeSchedule();
+                    return;
+                }
+                this.scheduleOrigin = {
+                    classId: this.activeClassId,
+                    tab: this.activeTab,
+                    studentId: this.activeQuranStudentId,
+                    date: this.selectedDate,
+                    lesson: this.selectedLesson,
+                    scroll: window.scrollY
+                };
                 this.activeClassId = null;
                 this.activeQuranStudentId = null;
                 document.body.classList.remove('in-class', 'reciting');
@@ -1696,6 +1708,34 @@
                 this.setNavActive('schedule');
                 this.renderSchedule();
                 window.scrollTo({ top: 0 });
+            },
+
+            closeSchedule() {
+                const origin = this.scheduleOrigin;
+                this.scheduleOrigin = null;
+                if (origin?.classId && this.activeClasses().some(cls => cls.id === origin.classId)) {
+                    // Resume without openClass resetting the date and student selection.
+                    this.activeClassId = origin.classId;
+                    this.activeTab = origin.tab;
+                    this.activeQuranStudentId = origin.studentId;
+                    this.selectedDate = origin.date;
+                    this.selectedLesson = origin.lesson;
+                    document.getElementById('scheduleView').classList.add('hidden');
+                    document.getElementById('classWorkspaceView').classList.remove('hidden');
+                    document.getElementById('headerBreadcrumb').classList.remove('hidden');
+                    document.body.classList.add('in-class');
+                    this.renderClassWorkspace();
+                } else {
+                    this.showDashboardNow();
+                }
+                window.scrollTo({ top: origin?.scroll || 0, behavior: 'instant' });
+            },
+
+            scheduleBackHtml() {
+                const label = this.scheduleOrigin?.classId ? 'الرجوع إلى الحلقة' : 'الرجوع إلى الرئيسية';
+                return `<button type="button" class="schedule-back no-print" onclick="app.closeSchedule()">
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>${label}
+                </button>`;
             },
 
             leaveCircleFor(view) {
@@ -1759,6 +1799,7 @@
 
                 box.innerHTML = `
                     <div class="sch mode-week animate-pop">
+                        ${this.scheduleBackHtml()}
                         <div class="sch-head">
                             <h1>الجدول الأسبوعي</h1>
                             <p>عرض وتنظيم مواعيد الحلقات الأسبوعية</p>
@@ -1826,6 +1867,7 @@
                 };
                 box.innerHTML = `
                     <div class="sch mode-${view} space-y-4">
+                        ${this.scheduleBackHtml()}
                         <div class="sch-head">
                             <h1>${held ? 'الحلقات السابقة' : 'الحلقات القادمة'}</h1>
                             <p>${held ? 'كل حلقة بدأتها أو سجلت فيها، من الأحدث إلى الأقدم.' : 'الحلقات المبرمجة، من الأقرب إلى الأبعد.'}</p>
