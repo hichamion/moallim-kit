@@ -3351,27 +3351,29 @@ html.dark .bld-desk span { color: #efd9a4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.
     text-shadow: 0 0 2px rgba(30, 18, 6, 0.9), 0 1px 3px rgba(30, 18, 6, 0.75);
 }
 
-/* ========== The circle page: one colour for each of its five arches ========== */
-body.in-class[data-arch="seating"] { --pg: 22 66 52; --cbar: #1a4d3e; --ptop: #136b4c; --pbot: #12513c; --line: #3fbf8c; }
-html.dark body.in-class[data-arch="seating"] { --pg: 13 34 28; --cbar: #123229; --ptop: #0f5a40; --pbot: #0c2a21; --line: #27946c; }
-.ctab[data-tab="seating"] { --t1: #178a60; --t2: #136b4c; --tl: #3fbf8c; }
-html.dark .ctab[data-tab="seating"] { --t1: #12684a; --t2: #0f5a40; --tl: #27946c; }
-body.in-class[data-arch="recite"] { --pg: 15 62 66; --cbar: #134c50; --ptop: #10727a; --pbot: #0f545a; --line: #45c4c9; }
-html.dark body.in-class[data-arch="recite"] { --pg: 9 31 32; --cbar: #0d2c2e; --ptop: #0e5e64; --pbot: #0a2a2d; --line: #2ba6ab; }
-.ctab[data-tab="recite"] { --t1: #158f99; --t2: #10727a; --tl: #45c4c9; }
-html.dark .ctab[data-tab="recite"] { --t1: #127a82; --t2: #0e5e64; --tl: #2ba6ab; }
-body.in-class[data-arch="behavior"] { --pg: 84 52 18; --cbar: #6b4216; --ptop: #96560f; --pbot: #74430e; --line: #f0b05a; }
-html.dark body.in-class[data-arch="behavior"] { --pg: 36 23 10; --cbar: #36230f; --ptop: #80480c; --pbot: #341f0a; --line: #e09a3c; }
-.ctab[data-tab="behavior"] { --t1: #cc7410; --t2: #96560f; --tl: #f0b05a; }
-html.dark .ctab[data-tab="behavior"] { --t1: #b8660b; --t2: #80480c; --tl: #e09a3c; }
-body.in-class[data-arch="grades"] { --pg: 50 30 96; --cbar: #412879; --ptop: #5a2db0; --pbot: #432387; --line: #b08cf8; }
-html.dark body.in-class[data-arch="grades"] { --pg: 23 14 44; --cbar: #26184a; --ptop: #48228c; --pbot: #1d1138; --line: #9468ea; }
-.ctab[data-tab="grades"] { --t1: #7c3fe0; --t2: #5a2db0; --tl: #b08cf8; }
-html.dark .ctab[data-tab="grades"] { --t1: #6a30c8; --t2: #48228c; --tl: #9468ea; }
-body.in-class[data-arch="reports"] { --pg: 22 50 98; --cbar: #1b3f78; --ptop: #1f45b0; --pbot: #1b3a8a; --line: #6b97fa; }
-html.dark body.in-class[data-arch="reports"] { --pg: 12 28 54; --cbar: #132d4f; --ptop: #17358f; --pbot: #0f2450; --line: #3f74f0; }
-.ctab[data-tab="reports"] { --t1: #2a5cec; --t2: #1f45b0; --tl: #6b97fa; }
-html.dark .ctab[data-tab="reports"] { --t1: #1f4bd8; --t2: #17358f; --tl: #3f74f0; }
+/* A single colour joins each pearl to its content. */
+body.in-class {
+    --seating:#277143;
+    --recite:#7639a2;
+    --behavior:#9a4037;
+    --grades:#ab7b32;
+    --reports:#006879;
+}
+body.in-class[data-arch="seating"] { --pg: 22 66 52; --cbar: #1a4d3e; --ptop: var(--seating); --pbot: color-mix(in srgb, var(--ptop) 76%, #11132a); }
+html.dark body.in-class[data-arch="seating"] { --pg: 13 34 28; --cbar: #123229; --ptop: var(--seating); --pbot: color-mix(in srgb, var(--ptop) 57%, #11132a); }
+.ctab[data-tab="seating"] { --pearl:var(--seating); }
+body.in-class[data-arch="recite"] { --pg: 15 62 66; --cbar: #134c50; --ptop: var(--recite); --pbot: color-mix(in srgb, var(--ptop) 76%, #11132a); }
+html.dark body.in-class[data-arch="recite"] { --pg: 9 31 32; --cbar: #0d2c2e; --ptop: var(--recite); --pbot: color-mix(in srgb, var(--ptop) 57%, #11132a); }
+.ctab[data-tab="recite"] { --pearl:var(--recite); }
+body.in-class[data-arch="behavior"] { --pg: 84 52 18; --cbar: #6b4216; --ptop: var(--behavior); --pbot: color-mix(in srgb, var(--ptop) 76%, #11132a); }
+html.dark body.in-class[data-arch="behavior"] { --pg: 36 23 10; --cbar: #36230f; --ptop: var(--behavior); --pbot: color-mix(in srgb, var(--ptop) 57%, #11132a); }
+.ctab[data-tab="behavior"] { --pearl:var(--behavior); }
+body.in-class[data-arch="grades"] { --pg: 50 30 96; --cbar: #412879; --ptop: var(--grades); --pbot: color-mix(in srgb, var(--ptop) 76%, #11132a); }
+html.dark body.in-class[data-arch="grades"] { --pg: 23 14 44; --cbar: #26184a; --ptop: var(--grades); --pbot: color-mix(in srgb, var(--ptop) 57%, #11132a); }
+.ctab[data-tab="grades"] { --pearl:var(--grades); }
+body.in-class[data-arch="reports"] { --pg: 22 50 98; --cbar: #1b3f78; --ptop: var(--reports); --pbot: color-mix(in srgb, var(--ptop) 76%, #11132a); }
+html.dark body.in-class[data-arch="reports"] { --pg: 12 28 54; --cbar: #132d4f; --ptop: var(--reports); --pbot: color-mix(in srgb, var(--ptop) 57%, #11132a); }
+.ctab[data-tab="reports"] { --pearl:var(--reports); }
 
 body.in-class, html.dark body.in-class {
     background-color: rgb(var(--pg));
@@ -3441,33 +3443,44 @@ body.in-class #bottomNav button[aria-current="page"]::before { content: ""; posi
 .chead p i { font-style: normal; opacity: 0.6; }
 .chead p button { min-height: 0 !important; color: #ecc980; text-decoration: underline dotted; text-underline-offset: 4px; }
 
-/* The arches */
-#classTabs { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 12px 0 -2px; }
-.ctab { position: relative; display: flex; flex-direction: column; align-items: center; height: 124px; min-width: 0 !important; padding: 11px 2px 0; color: #fff; }
-.ctab-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ctab-shape .s1 { stop-color: var(--t1); }
-.ctab-shape .s2 { stop-color: var(--t2); }
-.ctab-shape .edge { stroke: var(--tl); stroke-width: 1.500px; vector-effect: non-scaling-stroke; }
-.ctab > span, .ctab-icon { position: relative; }
-.ctab-num { width: 66%; padding-bottom: 5px; font-size: 18px; font-weight: 800; line-height: 1.200; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
-.ctab-icon { width: 30px; height: 30px; margin: 7px 0 5px; color: rgba(255, 255, 255, 0.92); }
-.ctab-label { font-size: 11.500px; font-weight: 700; line-height: 1.350; text-align: center; }
-.ctab:not(.on) { filter: brightness(0.94); }
-html.dark .ctab:not(.on) { filter: brightness(0.66) saturate(0.85); }
-.ctab.on { z-index: 1; }
-.ctab.on .ctab-icon { color: #f0cd84; }
-/* Only the active arch bridges the panel border. */
-.ctab.on::after {
-    content: "";
-    position: absolute;
-    inset: auto 2px -1px;
-    height: 3px;
-    background: var(--ptop);
+.start-wrap { grid-column:1; justify-self:start; display:grid; justify-items:center; gap:4px; }
+#start-hint { background:#fff6dbe0; border-radius:6px; padding:1px 5px; color:#133d34; font-size:11px; font-weight:700; line-height:1.55; }
+.has-cover #start-hint { background:#10251cbd; color:white; text-shadow:0 1px 3px #000; }
+.start-wrap .chead-start { justify-self:stretch; justify-content:center; }
+#classTabs {
+    position:relative; z-index:2; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    background:#efedf7; margin:14px 0 -1px; border-radius:18px 18px 0 0; padding:10px 0 0;
 }
-.ctab:focus-visible { outline-offset: -4px; }
-
-/* Square top corners: the end arches stand flush on them, so a rounded corner would let the background show through */
-.cpanel { position: relative; min-height: 60vh; padding: 16px 12px; border: 1.500px solid var(--line); border-bottom: 0; border-radius: 0; color: #fff; background: linear-gradient(180deg, var(--ptop), var(--pbot) 620px); }
+html.dark #classTabs { background:#172137; }
+.ctab {
+    position:relative; min-width:0 !important; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:5px; height:clamp(78px,11vw,98px);
+    color:var(--pearl); font-size:clamp(11px,3.1vw,16px); line-height:1.4; font-weight:800;
+}
+.ctab-icon {
+    width:clamp(36px,9vw,48px); aspect-ratio:1; display:grid; place-items:center;
+    border-radius:50%; font-size:clamp(20px,4.7vw,26px); background:var(--pearl); color:white;
+}
+.ctab[data-tab="grades"]:not(.on) { color:#794f11; }
+html.dark .ctab:not(.on) { color:color-mix(in srgb,var(--pearl) 40%,white); }
+.ctab.on {
+    background:var(--pearl); color:white; border-radius:50% 50% 0 0 / 40px 40px 0 0;
+    width:min(100%,130px); justify-self:center;
+}
+.ctab.on .ctab-icon { color:var(--pearl); background:white; }
+.ctab.on[data-tab="grades"] .ctab-icon { color:#79501a; }
+.ctab.on::before,.ctab.on::after { content:""; position:absolute; width:10px; height:10px; bottom:0; }
+.ctab.on::before { right:100%; background:radial-gradient(circle at 0 0,transparent 9px,var(--pearl) 10px); }
+.ctab.on::after { left:100%; background:radial-gradient(circle at 100% 0,transparent 9px,var(--pearl) 10px); }
+.ctab.on:first-child::after,.ctab.on:last-child::before { display:none; }
+.ctab:focus-visible { outline-offset:-4px; }
+.ctab:not(.on):hover .ctab-icon { box-shadow:0 0 0 4px #8882; }
+/* Flat gold across the selected tab and panel. */
+body.in-class[data-arch="grades"]:not(.reciting) .cpanel {
+    background:var(--grades);
+}
+body[data-arch="grades"] .cfab button { background:#79501a; }
+.cpanel { position: relative; min-height: 60vh; padding: 16px 12px; border: 0; border-radius: 0; color: #fff; background: linear-gradient(180deg, var(--ptop), var(--pbot) 620px); }
 .cpanel.arrive > * { animation: cpanelIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes cpanelIn { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .cpanel.arrive > * { animation: none; } }
@@ -3603,7 +3616,6 @@ html.dark .opt-link i { color: #7cc8ba; }
     .chead-timer .watch { display: none; }
     .ctypes { gap: 5px; }
     .ctypes button { font-size: 11.500px; }
-    .ctab-label { font-size: 10.500px; }
 }
 
 /* Tablet and computer: the arches become wide tabs with their number beside the name */
@@ -3617,11 +3629,6 @@ html.dark .opt-link i { color: #7cc8ba; }
     .chead-start svg { width: 20px; height: 20px; }
     .chead-date { min-height: 48px !important; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 13px; font-size: 19px; }
     .chead p { font-size: 16px; gap: 0 12px; }
-    #classTabs { gap: 12px; margin-top: 22px; }
-    .ctab { flex-direction: row; justify-content: center; gap: 11px; height: 60px; padding: 0 8px; border: 1.500px solid var(--tl); border-bottom: 0; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, var(--t1), var(--t2)); }
-    .ctab-shape, .ctab-icon { display: none; }
-    .ctab-num { width: 32px; height: 32px; padding: 0; flex: none; display: flex; align-items: center; justify-content: center; font-size: 17px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, 0.2); }
-    .ctab-label { font-size: clamp(13px, 1.500vw, 17px); padding-inline-start: 11px; border-inline-start: 1px solid rgba(255, 255, 255, 0.32); }
     .cpanel { padding: 24px; min-height: calc(100vh - 290px); }
     .chead-row h2, .cbox h2 { font-size: 20px !important; }
     .cbox { padding: 20px; }
@@ -3644,7 +3651,6 @@ html.dark .opt-link i { color: #7cc8ba; }
 }
 @media (hover: hover) {
     .srow:hover, .crep:hover { background: rgba(255, 255, 255, 0.15); }
-    .ctab:not(.on):hover, html.dark .ctab:not(.on):hover { filter: none; }
 }
 @media print {
     body.in-class, html.dark body.in-class { background: #fff !important; }
@@ -3717,12 +3723,6 @@ header .brand-name, body.in-class header .brand-name {
     header .brand-name, body.in-class header .brand-name { font-size: 16px; }
 }
 
-/* Review fixes: the panel's top line runs unbroken under every closed arch, and only the open arch cuts through it */
-.ctab:not(.on) { transform: translateY(-2px); }
-/* Wide tabs land between two pixels, which left a hairline of background above the panel */
-@media (min-width: 768px) { .ctab:not(.on) { transform: translateY(-2px); } }
-.ctab:not(.on), html.dark .ctab:not(.on) { filter: saturate(0.82) brightness(0.8); }
-.ctab:not(.on) .ctab-icon, .ctab:not(.on) .ctab-label, .ctab:not(.on) .ctab-num { color: rgba(255, 255, 255, 0.88); }
 /* Names and plans are shown whole, on two lines when needed, never cut with dots */
 .srow-text strong, .srow-text small { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 .srow-text strong { display: block; -webkit-line-clamp: unset; }
@@ -3781,7 +3781,6 @@ body.in-class.circle-idle .cpanel .spill,
 body.in-class.circle-idle .cpanel .sgo,
 body.in-class.circle-idle .cpanel .spick,
 body.in-class.circle-idle .cpanel [data-rec] { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
-.chead-hint { font-size: 12.5px; color: rgba(255, 255, 255, 0.66); }
 
 /* ==========================================
    THE SCHEDULE: an emerald panel with gold frames
@@ -3881,22 +3880,27 @@ html.dark body:not(.in-class) > header {
 body:not(.in-class) > header .brand-name { color: #0f4a44; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); }
 html.dark body:not(.in-class) > header .brand-name { color: #f3dc9e; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
 
-/* Circle pages: the framed background, one picture for phones (portrait) and one for tablets and computers (landscape) */
-body.in-class:not(.has-cover), html.dark body.in-class:not(.has-cover) {
-    background-color: #1c4d3f !important;
-    background-image: url("__BG_PHONE__") !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+/* Fade into the pearl navigation without covering personal photos. */
+body.in-class { --sky-grey:#cbd0de; --tab-grey:#efedf7; }
+html.dark body.in-class { --sky-grey:#0c1321; --tab-grey:#172137; }
+body.in-class:not(.has-cover) {
+    background:linear-gradient(to bottom,var(--sky-grey) 65px,var(--tab-grey) 245px) no-repeat var(--tab-grey) !important;
 }
-@media (orientation: landscape) {
-    body.in-class:not(.has-cover), html.dark body.in-class:not(.has-cover) {
-        background-image: url("__BG_WIDE__") !important;
-    }
+body.in-class:not(.has-cover) #classTabs { background:transparent; }
+body.in-class:not(.has-cover) #start-hint { background:none; color:#354353; }
+html body.in-class:not(.has-cover) :is(.chead-date,.chead-timer) {
+    background:#ffffffa8;
+    border:1px solid #aeb8c9;
+    color:#203247;
 }
-
-/* Circle header text on the gold picture: dark green for legibility (both themes, since the circle background is the same picture in day and night) */
+html.dark body.in-class:not(.has-cover) .chead :is(h1,p,.chead-chip.wait,.chead-idle-time,.chead-started,#start-hint) { color:#e7edf7; }
+html.dark body.in-class:not(.has-cover) .chead p button { color:#bcd8ff; }
+html.dark body.in-class:not(.has-cover) :is(.chead-date,.chead-timer,.chead-chip.wait) {
+    background:#24354a;
+    border-color:#465971;
+    color:#f0f4fc;
+}
+html.dark body.in-class:not(.has-cover) .chead-timer svg { color:inherit; }
 html body.in-class .chead,
 html body.in-class .chead h1 { color: #0d3b31; text-shadow: none; }
 html body.in-class .chead p { color: #1d4a40; }
@@ -3906,7 +3910,6 @@ html body.in-class.has-cover .chead,
 html body.in-class.has-cover .chead h1 { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 html body.in-class.has-cover .chead p { color: rgba(255, 255, 255, 0.94); }
 html body.in-class.has-cover .chead p button { color: #fde68a; }
-html body.in-class.has-cover .chead-hint,
 html body.in-class.has-cover .chead-idle-time,
 html body.in-class.has-cover .chead-started { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
 /* The timer box and the date box sit on the same line at the top of the header */
@@ -3916,13 +3919,11 @@ html body.in-class .chead-timer,
 html body.in-class .chead-date { color: #0d3b31; background: rgba(255, 248, 225, 0.92); border: 3px solid rgba(13, 59, 49, 0.55); box-sizing: border-box; height: 40px !important; min-height: 40px !important; min-width: 132px !important; justify-content: center; padding-block: 0; font-size: 15px !important; font-weight: 700; line-height: 1; border-radius: 12px; }
 /* The circle's info lines (teacher, subject, students) and the hint under the buttons: 8% larger and bolder */
 html body.in-class .chead p { font-size: 17.3px; font-weight: 700; }
-html body.in-class .chead-hint { font-size: 13.5px; font-weight: 700; }
 /* The circle's name is about 10% larger (scaled, so every size variant grows the same) */
 html body.in-class .chead h1 { transform: scale(1.1); transform-origin: center; }
 html body.in-class .chead-timer svg { color: #0d3b31; }
 html body.in-class .chead-started { color: #1d4a40; }
 html body.in-class .chead-chip.wait { color: #0d3b31; background: rgba(13, 59, 49, 0.1); border-color: rgba(13, 59, 49, 0.25); }
-html body.in-class .chead-hint { color: #1d4a40; }
 
 /* Tablet and computer: the circle info line and its chips are a little larger */
 @media (min-width: 768px) {
@@ -3999,11 +4000,36 @@ html body.in-class .chead-chip.live i { background: #fff; box-shadow: 0 0 0 4px 
     .mushaf-caption { font-size: 10px; }
 }
 
-/* Give the title its own line when the timer and date need the full row. */
-@media (max-width: 600px) {
-    html body.in-class .chead { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
-    html body.in-class .chead h1 { grid-area: 1 / 1 / 2 / -1; transform: none; }
-    html body.in-class .chead p { font-size: 15px; }
+/* Keep class details between the action and date on a single row. */
+body.in-class main { padding-top:7px; }
+html body.in-class .chead { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr); gap:4px; }
+html body.in-class .circle-summary h1 {
+    font:850 clamp(18px,5.1vw,30px)/1.35 'Cairo',sans-serif;
+    transform:none; text-align:center;
+}
+html body.in-class .circle-summary p { font-size:clamp(11px,2.7vw,14px); gap:0 4px; line-height:1.35; margin-top:2px; overflow-wrap:anywhere; }
+.chead .start-wrap { gap:3px; align-self:start; }
+html body.in-class .chead .chead-start { min-height:36px !important; padding:0 7px; font-size:clamp(12px,3vw,15px); }
+html body.in-class .chead .chead-date { min-width:0 !important; width:100%; min-height:36px !important; height:36px !important; padding:0 3px; font-size:clamp(12px,3.2vw,15px) !important; }
+.chead .chead-datecol { width:min(100%,165px); align-items:center; gap:3px; }
+.chead .chead-state { margin:0; gap:1px 5px; font-size:11px; line-height:1.35; }
+html body.in-class .chead .chead-chip { min-height:16px; padding:0 3px; font-size:11px; }
+.chead .chead-idle-time,#classTimerText { font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+.chead #start-hint,.chead .chead-started { padding:0; font-size:10px; white-space:nowrap; }
+body.in-class #classTabs { margin-top:5px; padding-top:3px; }
+#classTabs .ctab { height:clamp(66px,8vw,82px); gap:3px; }
+@media (max-width:767px) {
+    body.in-class > header > div { height:52px; }
+    body.in-class .cpanel { padding-top:10px; }
+    body.in-class .chead-row { margin-bottom:7px; }
+    body.in-class .csearch { height:44px; margin-bottom:8px; }
+    body.in-class .srows { gap:6px; }
+    body.in-class .srow { padding-block:6px; }
+}
+@media (max-width:360px) {
+    html body.in-class .chead { grid-template-columns:88px minmax(0,1fr) 88px; }
+    html body.in-class .chead .chead-start { padding:0 4px; gap:2px; }
+    .chead .chead-start svg { width:12px; }
 }
 html body.in-class:not(.has-cover) .chead-idle-time { color: #35534b; }
 
@@ -4189,4 +4215,19 @@ html.dark body:has(#dashboardView:not(.hidden) .school) > header > div::before {
     html.dark body:has(#dashboardView:not(.hidden) .school) > header::after,
     html.dark body:has(#dashboardView:not(.hidden) .school) > header > div::before,
     html.dark .school .sky-star { animation:none; opacity:.72; }
+}
+
+/* The sticky header meets the first stop of the classroom gradient. */
+body.in-class:not(.has-cover) > header {
+    background:var(--sky-grey) !important;
+    border-color:transparent !important;
+    box-shadow:none;
+}
+html:not(.dark) body.in-class:not(.has-cover) > header :is(.brand-name,button,select,#headerClassInfo,#headerBreadcrumb > i) {
+    color:#203247 !important;
+    text-shadow:none;
+}
+html:not(.dark) body.in-class:not(.has-cover) > header :is(#classBackBtn,button[aria-label="الإعدادات"],button[data-nav],select,#soundToggleBtn,.account-btn) {
+    background:#ffffff66 !important;
+    border-color:#aeb8c9 !important;
 }

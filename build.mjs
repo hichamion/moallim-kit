@@ -49,6 +49,12 @@ function buildCairo() {
 
 /** Lucide icons (ISC licence), the line icon set used by the Aemmah platform, mapped from the old icon names. */
 const LUCIDE = {
+  'fa-pearl-users': 'users',
+  'fa-pearl-audio-lines': 'audio-lines',
+  'fa-pearl-medal': 'medal',
+  'fa-pearl-clipboard-check': 'clipboard-check',
+  'fa-pearl-chart-column': 'chart-column',
+
   'fa-award': 'award', 'fa-book-open': 'book-open', 'fa-book-open-reader': 'book-open-text', 'fa-book-quran': 'book-open-text',
   'fa-book-skull': 'backpack', 'fa-box-archive': 'archive', 'fa-broom': 'brush-cleaning', 'fa-calendar-check': 'calendar-check',
   'fa-calendar-days': 'calendar-days', 'fa-calendar': 'calendar', 'fa-calendar-plus': 'calendar-plus', 'fa-clock': 'clock',
@@ -68,7 +74,7 @@ const LUCIDE = {
   'fa-file-code': 'file-code', 'fa-file-export': 'file-output', 'fa-floppy-disk': 'save', 'fa-folder-open': 'folder-open',
   'fa-folder-plus': 'folder-plus', 'fa-graduation-cap': 'graduation-cap', 'fa-hard-drive': 'hard-drive', 'fa-house': 'house',
   'fa-layer-group': 'layers', 'fa-magnifying-glass': 'search', 'fa-map': 'map', 'fa-moon': 'moon', 'fa-mosque': 'book-open-text',
-  'fa-pen': 'pencil', 'fa-pen-to-square': 'square-pen', 'fa-phone': 'phone', 'fa-plus': 'plus', 'fa-plus-circle': 'circle-plus', 'fa-play': 'play', 'fa-share-nodes': 'share-2', 'fa-heart': 'heart', 'fa-file-pen': 'file-pen', 'fa-chart-line': 'chart-line',
+  'fa-pen': 'pencil', 'fa-pen-to-square': 'square-pen', 'fa-phone': 'phone', 'fa-plus': 'plus', 'fa-plus-circle': 'circle-plus', 'fa-pause': 'pause', 'fa-play': 'play', 'fa-share-nodes': 'share-2', 'fa-heart': 'heart', 'fa-file-pen': 'file-pen', 'fa-chart-line': 'chart-line',
   'fa-print': 'printer', 'fa-right-from-bracket': 'log-out', 'fa-right-left': 'arrow-right-left', 'fa-rotate-left': 'rotate-ccw',
   'fa-shuffle': 'shuffle', 'fa-sliders': 'sliders-horizontal', 'fa-sun': 'sun', 'fa-table-cells-large': 'layout-grid',
   'fa-up-down-left-right': 'move', 'fa-upload': 'upload', 'fa-user-magnifying-glass': 'user-search', 'fa-users': 'users',

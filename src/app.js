@@ -578,16 +578,13 @@
             return 'مراجعة';
         }
 
-        /** The outline of one tab: a lobed arch with a pointed tip, in a 100 x 180 box. */
-        const ARCH_PATH = 'M1 181V50Q1 38 13 37Q15 25 27 23Q30 13 40 10Q47 7 50 1Q53 7 60 10Q70 13 73 23Q85 25 87 37Q99 38 99 50';
-
         /** The five sections of a circle, from right to left. */
         const CLASS_ARCHES = [
-            { id: 'seating', label: 'الطلاب والحضور', icon: '<g fill="currentColor"><circle cx="24" cy="13" r="7"></circle><circle cx="9.500" cy="18" r="5"></circle><circle cx="38.500" cy="18" r="5"></circle><path d="M12 39V33c0-7 5-11 12-11 5 0 9 2 11 6-5 1-8 5-8 10v1z"></path><path d="M1 37v-4c0-5 3-8 8-8 2 0 3 .4 4 1-2 3-3 5-3 8v3z"></path><path d="M37.500 28a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.400 13.400-4-4 2-2 2 2 4.400-4.700 2.100 2z" fill-rule="evenodd"></path></g>' },
-            { id: 'recite', label: 'التسميع', icon: '<g fill="currentColor"><path d="M23 13C18 8 11 6 4 7L2 10v19c8-1 15 1 21 6z"></path><path d="M25 13c5-5 12-7 19-6l2 3v19c-8-1-15 1-21 6z"></path><path d="M10 33l14 6 14-6 3 2-12 6 8 4-3 2-10-5-10 5-3-2 8-4-12-6z"></path></g>' },
-            { id: 'behavior', label: 'تقييم السلوك', icon: '<g fill="currentColor"><path d="M22 41C10 33 3 26 3 17 3 10 8 6 13 6c4 0 7 2 9 6 2-4 5-6 9-6 6 0 10 5 10 11 0 2-.300 3.500-1 5l-5-.500-4.500 8.500-8 2 4 5.500z"></path><path d="M36 25l3.400 6.600 7.300 1.100-5.300 5.200 1.300 7.300L36 41.800l-6.700 3.400 1.300-7.300-5.300-5.200 7.300-1.100z"></path></g>' },
-            { id: 'grades', label: 'الواجب والاختبارات', icon: '<g fill="currentColor" fill-rule="evenodd"><path d="M10 3h24c2 0 4 2 4 4v15h-8c-4 0-7 3-7 7v8H11c-1.500 0-2.500 1-2.500 2.200S9.500 41.500 11 41.500h12V45H11c-4 0-7-2-7-6V9c0-3 3-6 6-6zm4 7v7h16v-7z"></path><path d="M30 25h12a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V29a4 4 0 0 1 4-4zm4.800 12.800h2.600c0-2.600 3.200-2.700 3.200-5.800 0-2.300-1.900-3.900-4.500-3.900-2.700 0-4.600 1.700-4.600 4.300h2.600c0-1.200.800-2 2-2 1.100 0 1.800.700 1.800 1.700 0 1.900-3.100 2-3.100 5.700zM36 43a1.600 1.600 0 1 0 0-3.200 1.600 1.600 0 0 0 0 3.200z"></path></g>' },
-            { id: 'reports', label: 'التقارير', icon: '<g fill="currentColor"><rect x="4" y="31" width="7.500" height="13" rx="1"></rect><rect x="15" y="25" width="7.500" height="19" rx="1"></rect><rect x="26" y="28" width="7.500" height="16" rx="1"></rect><rect x="37" y="18" width="7.500" height="26" rx="1"></rect></g><path d="M4 23l14-11 9 6L41 5M33 4.500h9v9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>' }
+            { id: 'seating', shortLabel: 'الحضور', tabIcon: 'fa-pearl-users', label: 'الطلاب والحضور', icon: '<g fill="currentColor"><circle cx="24" cy="13" r="7"></circle><circle cx="9.500" cy="18" r="5"></circle><circle cx="38.500" cy="18" r="5"></circle><path d="M12 39V33c0-7 5-11 12-11 5 0 9 2 11 6-5 1-8 5-8 10v1z"></path><path d="M1 37v-4c0-5 3-8 8-8 2 0 3 .4 4 1-2 3-3 5-3 8v3z"></path><path d="M37.500 28a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.400 13.400-4-4 2-2 2 2 4.400-4.700 2.100 2z" fill-rule="evenodd"></path></g>' },
+            { id: 'recite', shortLabel: 'التسميع', tabIcon: 'fa-pearl-audio-lines', label: 'التسميع', icon: '<g fill="currentColor"><path d="M23 13C18 8 11 6 4 7L2 10v19c8-1 15 1 21 6z"></path><path d="M25 13c5-5 12-7 19-6l2 3v19c-8-1-15 1-21 6z"></path><path d="M10 33l14 6 14-6 3 2-12 6 8 4-3 2-10-5-10 5-3-2 8-4-12-6z"></path></g>' },
+            { id: 'behavior', shortLabel: 'السلوك', tabIcon: 'fa-pearl-medal', label: 'تقييم السلوك', icon: '<g fill="currentColor"><path d="M22 41C10 33 3 26 3 17 3 10 8 6 13 6c4 0 7 2 9 6 2-4 5-6 9-6 6 0 10 5 10 11 0 2-.300 3.500-1 5l-5-.500-4.500 8.500-8 2 4 5.500z"></path><path d="M36 25l3.400 6.600 7.300 1.100-5.300 5.200 1.300 7.300L36 41.800l-6.700 3.400 1.300-7.300-5.300-5.200 7.300-1.100z"></path></g>' },
+            { id: 'grades', shortLabel: 'الواجبات', tabIcon: 'fa-pearl-clipboard-check', label: 'الواجب والاختبارات', icon: '<g fill="currentColor" fill-rule="evenodd"><path d="M10 3h24c2 0 4 2 4 4v15h-8c-4 0-7 3-7 7v8H11c-1.500 0-2.500 1-2.500 2.200S9.500 41.500 11 41.500h12V45H11c-4 0-7-2-7-6V9c0-3 3-6 6-6zm4 7v7h16v-7z"></path><path d="M30 25h12a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V29a4 4 0 0 1 4-4zm4.800 12.800h2.600c0-2.600 3.200-2.700 3.200-5.800 0-2.300-1.900-3.900-4.500-3.900-2.700 0-4.600 1.700-4.600 4.300h2.600c0-1.200.800-2 2-2 1.100 0 1.800.700 1.800 1.700 0 1.900-3.100 2-3.100 5.700zM36 43a1.600 1.600 0 1 0 0-3.200 1.600 1.600 0 0 0 0 3.200z"></path></g>' },
+            { id: 'reports', shortLabel: 'التقارير', tabIcon: 'fa-pearl-chart-column', label: 'التقارير', icon: '<g fill="currentColor"><rect x="4" y="31" width="7.500" height="13" rx="1"></rect><rect x="15" y="25" width="7.500" height="19" rx="1"></rect><rect x="26" y="28" width="7.500" height="16" rx="1"></rect><rect x="37" y="18" width="7.500" height="26" rx="1"></rect></g><path d="M4 23l14-11 9 6L41 5M33 4.500h9v9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>' }
         ];
 
         /** Built-in covers a teacher can pick for a circle; each is a small original illustration. */
@@ -4508,33 +4505,35 @@
             renderClassHead(cls) {
                 const timer = this.classTimer(cls.id);
                 const running = Boolean(timer.since);
-                const teacher = cls.teacher
-                    ? `<span>الشيخ: ${esc(cls.teacher)}</span>`
-                    : `<button onclick="app.openClassModal('${cls.id}')">الشيخ: أضف الاسم</button>`;
-                const parts = [teacher, cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
+                const parts = [cls.subject ? `<span>${esc(cls.subject)}</span>` : '', `<span>${this.studentCountText(cls.students.length)}</span>`].filter(Boolean);
                 const startedAt = timer.key ? (cls.lessonTimes?.[timer.key]?.start || '') : '';
                 const state = !timer.key
-                    ? `<span class="chead-chip wait">بانتظار البدء</span><span class="chead-idle-time" aria-hidden="true">00:00:00</span>`
+                    ? `<span class="chead-chip wait">بانتظار البدء</span>`
                     : (running ? `<span class="chead-chip live"><i aria-hidden="true"></i>جارية الآن</span>` : `<span class="chead-chip paused">متوقفة مؤقتاً</span>`);
-                const idleHint = timer.key ? '' : `<span class="chead-hint">ابدأ الحلقة لتفعيل تسجيل الحضور والتسميع والتقييم</span>`;
+
                 document.body.classList.toggle('circle-live', running);
                 document.body.classList.toggle('circle-idle', !timer.key);
                 this.bindCirclePulse();
                 document.getElementById('classHead').innerHTML = `
                     <div class="chead">
-                        ${!timer.key ? `<button class="chead-start" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button>` : `<div class="chead-timercol"><div class="chead-timer">
-                            <button onclick="app.pauseCircle()" aria-label="${running ? 'إيقاف الحلقة أو إنهاؤها' : 'الحلقة متوقفة: متابعة أو إنهاء'}">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e3b75f"></circle>${running ? '<path d="M9.3 8v8M14.700 8v8" stroke="#14251f" stroke-width="2.400" stroke-linecap="round"></path>' : '<path d="M9.700 7.600v8.800l7-4.400z" fill="#14251f"></path>'}</svg>
+                        ${!timer.key ? `<div class="start-wrap"><button class="chead-start" aria-describedby="start-hint" onclick="app.startCircle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z" fill="currentColor"></path></svg><span>بدء الحلقة</span></button><span id="start-hint">اضغط لبدء التعديل</span></div>` : `<div class="start-wrap">
+                            <button class="chead-start" onclick="app.pauseCircle()" aria-label="${running ? 'إيقاف الحلقة أو إنهاؤها' : 'متابعة الحلقة أو إنهاؤها'}">
+                                <i class="fa-solid ${running ? 'fa-pause' : 'fa-play'}" aria-hidden="true"></i>
+                                ${running ? 'إيقاف' : 'متابعة'}
                             </button>
-                            <span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>
-                            <svg class="watch" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e3b75f" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"></circle><path d="M12 14V9.800M9.500 2.800h5M12 2.800v3.600M18.300 7.200l1.300-1.300"></path></svg>
-                        </div>${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}</div>`}
-                        <h1 class="circle-name ${cls.name.length > 18 ? 'longest' : (cls.name.length > 11 ? 'long' : '')}">${esc(cls.name)}</h1>
+                            ${startedAt ? `<span class="chead-started">بدأت ${esc(startedAt)}</span>` : ''}
+                        </div>`}
+                        <div class="circle-summary">
+                            <h1>${esc(cls.name)}</h1>
+                            <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
+                        </div>
                         <div class="chead-datecol">
                             <button class="chead-date" dir="ltr" onclick="app.openClassOptions()" aria-label="تاريخ الحصة ${fmtDate(this.selectedDate)}، اضغط لتغييره">${fmtDate(this.selectedDate)}</button>
+                            <div class="chead-state" role="status">
+                                ${state}
+                                ${timer.key ? `<span id="classTimerText" dir="ltr" role="timer">${this.classTimerText(cls.id)}</span>` : '<span dir="ltr" class="chead-idle-time">00:00:00</span>'}
+                            </div>
                         </div>
-                        <div class="chead-state" role="status">${state}${idleHint}</div>
-                        <p>${parts.join('<i aria-hidden="true">•</i>')}</p>
                     </div>
                 `;
                 const info = document.getElementById('headerClassInfo');
@@ -4543,16 +4542,10 @@
 
             renderArches() {
                 const now = this.currentArch();
-                document.getElementById('classTabs').innerHTML = CLASS_ARCHES.map((a, i) => `
-                    <button class="ctab ${a.id === now ? 'on' : ''}" data-tab="${a.id}" onclick="app.switchTab('${a.id}')" ${a.id === now ? 'aria-current="page"' : ''}>
-                        <svg class="ctab-shape" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true">
-                            <defs><linearGradient id="arch_${a.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"></stop><stop offset="1" class="s2"></stop></linearGradient></defs>
-                            <path fill="url(#arch_${a.id})" d="${ARCH_PATH}V181H1Z"></path>
-                            <path class="edge" fill="none" d="${ARCH_PATH}V181"></path>
-                        </svg>
-                        <span class="ctab-num">${'12345'[i]}</span>
-                        <svg class="ctab-icon" viewBox="0 0 48 48" aria-hidden="true">${a.icon}</svg>
-                        <span class="ctab-label">${a.label}</span>
+                document.getElementById('classTabs').innerHTML = CLASS_ARCHES.map(a => `
+                    <button aria-label="${a.label}" class="ctab ${a.id === now ? 'on' : ''}" data-tab="${a.id}" onclick="app.switchTab('${a.id}')" ${a.id === now ? 'aria-current="page"' : ''}>
+                        <span class="ctab-icon"><i aria-hidden="true" class="fa-solid ${a.tabIcon}"></i></span>
+                        <span class="ctab-label">${a.shortLabel}</span>
                     </button>
                 `).join('');
             },
