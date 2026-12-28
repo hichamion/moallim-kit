@@ -1698,6 +1698,12 @@
                 window.scrollTo({ top: 0 });
             },
 
+            leaveCircleFor(view) {
+                const navigate = () => view === 'schedule' ? this.showSchedule() : this.showDashboard();
+                if (document.body.classList.contains('reciting')) this.guardRecite(navigate);
+                else navigate();
+            },
+
             setNavActive(view) {
                 document.querySelectorAll('[data-nav]').forEach(btn => {
                     const active = btn.dataset.nav === view;
@@ -6738,7 +6744,7 @@
                 this.renderArches();
                 this.tickClassTimer();
                 document.body.style.setProperty('--navh', `${document.getElementById('bottomNav').offsetHeight}px`);
-                this.setNavActive(arch === 'reports' ? 'reports' : 'home');
+                this.setNavActive(null);
                 const deep = ['quran', 'session', 'sessions'].includes(this.activeTab)
                     || (this.activeTab === 'recite' && cls.students.some(s => s.id === this.recite?.studentId));
                 container.className = `cpanel${deep ? ' deep' : ''}${this.animateNext ? ' arrive' : ''}`;
@@ -7869,6 +7875,96 @@
                 document.getElementById('modalBody').insertAdjacentHTML('afterbegin', this.studentDetailsHtml(st));
             },
 
+            homeStyleChoices() {
+                return `
+                            <div class="text-xs font-bold text-slate-700 pt-1">واجهة الدخول</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${[['drawn', 'المرسوم'], ['antique', 'الأندلسي']].map(([style, label]) => `
+                                    <button data-home-style="${style}" onclick="app.setHomeStyle('${style}')" aria-pressed="${this.homeStyle === style}" class="home-style-btn">${label}</button>
+                                `).join('')}
+                            </div>
+                `;
+            },
+
+            displayModes() {
+                return `
+                            <div class="grid grid-cols-3 gap-2">
+                                ${[['auto', 'تلقائي'], ['light', 'نهاري'], ['dark', 'ليلي']].map(([mode, label]) => `
+                                    <button type="button" data-theme-choice="${mode}" onclick="app.setThemeMode('${mode}')" class="p-2 rounded-xl text-xs font-bold ${this.themeMode === mode ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${label}</button>
+                                `).join('')}
+                            </div>
+                            <p class="text-[11px] text-slate-500">التلقائي: ليلي من السابعة مساءً حتى السادسة صباحًا.</p>
+                `;
+            },
+
+            coverFields(existing) {
+                return `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">خلفية الحلقة</label>
+                            <div class="cover-grid" role="radiogroup">
+                                ${[['', 'بدون'], ...Object.entries(CIRCLE_COVERS).map(([k, c]) => [k, c.label])].map(([key, label]) => `
+                                    <label class="cover-choice">
+                                        <input type="radio" name="clsCoverRadio" value="${key}" ${(existing?.cover || '') === key ? 'checked' : ''} class="sr-only">
+                                        <span class="cover-thumb ${key ? '' : 'none'}" ${key ? `style="background-image:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[key].svg}</svg>`)}')"` : ''}>${key ? '' : '<i class="fa-solid fa-ban"></i>'}</span>
+                                        <span class="text-[10px] font-bold text-slate-600">${esc(label)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                `;
+            },
+
+            themeFields(currentTheme) {
+                return `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">لون الحلقة</label>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                                ${Object.entries(CLASS_THEMES).map(([key, th]) => `
+                                    <label class="cursor-pointer relative">
+                                        <input type="radio" name="clsThemeRadio" value="${key}" ${key === currentTheme ? 'checked' : ''} class="peer sr-only">
+                                        <div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-slate-900 flex flex-col items-center gap-1">
+                                            <span class="w-6 h-6 rounded-full" style="background:${th.hex}"></span>
+                                            <span class="text-[10px] font-bold text-slate-600">${th.name}</span>
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                `;
+            },
+
+            openAppearance() {
+                const cls = this.getActiveClass();
+                if (!cls) return;
+                this.openModal('المظهر', `
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-sm">وضع العرض على هذا الجهاز</h3>
+                        ${this.displayModes()}
+                        ${this.homeStyleChoices()}
+                        <form class="space-y-4 border-t pt-3" onsubmit="event.preventDefault(); app.saveAppearance(this)">
+                            <h3 class="font-bold text-sm">مظهر ${esc(cls.name)}</h3>
+                            ${this.coverFields(cls)}
+                            ${this.themeFields(cls.theme || 'indigo')}
+                            <button class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold">حفظ مظهر الحلقة</button>
+                        </form>
+                    </div>
+                `);
+                this.updateThemeChoices();
+            },
+
+            saveAppearance(form) {
+                const cls = this.getActiveClass();
+                if (!cls) return;
+                const choices = new FormData(form);
+                for (const [field, key] of [['clsCoverRadio','cover'], ['clsThemeRadio','theme']]) {
+                    if (choices.has(field)) cls[key] = choices.get(field);
+                }
+                this.saveData();
+                this.closeModal();
+                this.renderClassWorkspace();
+                this.showToast('تم حفظ مظهر الحلقة');
+            },
+
             openClassModal(classId = null, focus = '') {
                 const existing = classId ? this.data.classes.find(c => c.id === classId) : null;
                 const currentTheme = existing ? existing.theme : 'indigo';
@@ -7919,19 +8015,7 @@
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">صورة غلاف الحلقة</label>
-                            <div class="cover-grid" role="radiogroup">
-                                ${[['', 'بدون'], ...Object.entries(CIRCLE_COVERS).map(([k, c]) => [k, c.label])].map(([key, label]) => `
-                                    <label class="cover-choice">
-                                        <input type="radio" name="clsCoverRadio" value="${key}" ${(existing?.cover || '') === key ? 'checked' : ''} class="sr-only">
-                                        <span class="cover-thumb ${key ? '' : 'none'}" ${key ? `style="background-image:url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">${CIRCLE_COVERS[key].svg}</svg>`)}')"` : ''}>${key ? '' : '<i class="fa-solid fa-ban"></i>'}</span>
-                                        <span class="text-[10px] font-bold text-slate-600">${esc(label)}</span>
-                                    </label>
-                                `).join('')}
-                            </div>
-                        </div>
-
+                        ${this.coverFields(existing)}
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">ستيكر الحلقة</label>
                             <div class="cover-grid" role="radiogroup">
@@ -7966,21 +8050,7 @@
 
                         ${this.scheduleEditorHtml()}
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">لون الحلقة</label>
-                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                                ${Object.entries(CLASS_THEMES).map(([key, th]) => `
-                                    <label class="cursor-pointer relative">
-                                        <input type="radio" name="clsThemeRadio" value="${key}" ${key === currentTheme ? 'checked' : ''} class="peer sr-only">
-                                        <div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-slate-900 flex flex-col items-center gap-1">
-                                            <span class="w-6 h-6 rounded-full" style="background:${th.hex}"></span>
-                                            <span class="text-[10px] font-bold text-slate-600">${th.name}</span>
-                                        </div>
-                                    </label>
-                                `).join('')}
-                            </div>
-                        </div>
-
+                        ${this.themeFields(currentTheme)}
                         <div class="hidden">
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">أيقونة المادة</label>
                             <div class="grid grid-cols-8 gap-2">
@@ -8357,7 +8427,7 @@
                     'ألصق الرابط والرمز أعلاه واضغط «حفظ الربط». لا تشاركهما مع أحد؛ الرمز هو ما يحمي بياناتك.'
                 ];
 
-                this.openModal('الإعدادات والحساب ونقل البيانات', `
+                this.openModal('الإعدادات العامة والحساب ونقل البيانات', `
                     <div class="space-y-5">
                         <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-3">
                             <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950 flex items-center gap-2">
@@ -8379,18 +8449,8 @@
                                 <i class="fa-solid fa-circle-half-stroke text-indigo-600"></i>
                                 <span>المظهر</span>
                             </h4>
-                            <div class="grid grid-cols-3 gap-2">
-                                ${[['auto', 'تلقائي'], ['light', 'نهاري'], ['dark', 'ليلي']].map(([mode, label]) => `
-                                    <button data-theme-choice="${mode}" onclick="app.setThemeMode('${mode}')" class="p-2 rounded-xl text-xs font-bold ${this.themeMode === mode ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${label}</button>
-                                `).join('')}
-                            </div>
-                            <p class="text-[11px] text-slate-500">التلقائي: ليلي من السابعة مساءً حتى السادسة صباحًا.</p>
-                            <div class="text-xs font-bold text-slate-700 pt-1">واجهة الدخول</div>
-                            <div class="grid grid-cols-2 gap-2">
-                                ${[['drawn', 'المرسوم'], ['antique', 'الأندلسي']].map(([style, label]) => `
-                                    <button data-home-style="${style}" onclick="app.setHomeStyle('${style}')" aria-pressed="${this.homeStyle === style}" class="home-style-btn">${label}</button>
-                                `).join('')}
-                            </div>
+                            ${this.displayModes()}
+                            ${this.homeStyleChoices()}
                             <div class="text-xs font-bold text-slate-700 pt-1">الرواية</div>
                             <div class="grid grid-cols-2 gap-2">
                                 ${[['hafs', 'حفص عن عاصم'], ['warsh', 'ورش عن نافع']].map(([riwaya, label]) => `

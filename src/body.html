@@ -34,7 +34,7 @@
                 </button>
 
                 <!-- Settings: the cloud, the saving, the day and night mode and the rest live inside it -->
-                <button type="button" onclick="app.openSettingsModal()" aria-label="الإعدادات" title="الإعدادات" class="flex w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 items-center justify-center">
+                <button type="button" onclick="app.openSettingsModal()" aria-label="الإعدادات العامة" title="الإعدادات العامة" class="flex w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 items-center justify-center">
                     <i class="fa-solid fa-gear"></i>
                 </button>
 
@@ -104,19 +104,22 @@
         </div>
     </footer>
 
-    <!-- Phone navigation -->
+    <!-- Shared navigation -->
     <nav id="bottomNav" aria-label="التنقل الرئيسي" class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 grid grid-cols-3 no-print">
-        <button onclick="app.showDashboard()" data-nav="home" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-indigo-700">
+        <button onclick="app.leaveCircleFor('home')" data-nav="home" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-indigo-700">
             <i class="fa-solid fa-house text-base"></i><span>الرئيسية</span>
         </button>
-        <button onclick="app.showSchedule()" data-nav="schedule" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
+        <button onclick="app.leaveCircleFor('schedule')" data-nav="schedule" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
             <i class="fa-regular fa-calendar-days text-base"></i><span>الجدول</span>
         </button>
-        <button id="navReports" onclick="app.switchTab('reports')" data-nav="reports" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
-            <i class="fa-solid fa-chart-line text-base"></i><span>التقارير</span>
+        <button id="navAppearance" onclick="app.openAppearance()" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
+            <i class="fa-solid fa-palette text-base"></i><span>المظهر</span>
         </button>
-        <button onclick="app.openSettingsModal()" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
-            <i class="fa-solid fa-gear text-base"></i><span>الإعدادات</span>
+        <button id="navCircleSettings" onclick="app.openClassModal(app.activeClassId)" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold">
+            <i class="fa-solid fa-sliders text-base"></i><span>إعدادات الحلقة</span>
+        </button>
+        <button id="navGeneralSettings" onclick="app.openSettingsModal()" class="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold text-slate-500">
+            <i class="fa-solid fa-gear text-base"></i><span>الإعدادات العامة</span>
         </button>
     </nav>
 

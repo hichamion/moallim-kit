@@ -2273,7 +2273,6 @@ html.dark .err-count { color: #ffb4a9; }
 @media (max-width: 767px) {
     /* Navigation bars that would hide the verses are off while reciting */
     body.reciting #classNavBar,
-    body.reciting #bottomNav,
     body.reciting #classHeaderCard,
     body.reciting #headerBreadcrumb {
         display: none !important;
@@ -3409,7 +3408,7 @@ body.in-class #headerBreadcrumb { border-color: rgba(255, 255, 255, 0.2); }
 body.in-class #headerBreadcrumb > button, body.in-class #headerBreadcrumb > i { color: rgba(255, 255, 255, 0.8); }
 #headerClassInfo { display: none; }
 @media (min-width: 768px) { body.in-class #quickClassSwitcher { flex: none; width: 150px; } }
-#classBackBtn, #navReports { display: none; }
+#classBackBtn, #navAppearance, #navCircleSettings { display: none; }
 #classBackBtn { width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.24); font-size: 20px; }
 @media (min-width: 1180px) {
     body.in-class #headerClassInfo { display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; white-space: nowrap; color: rgba(255, 255, 255, 0.8); }
@@ -3418,8 +3417,7 @@ body.in-class #headerBreadcrumb > button, body.in-class #headerBreadcrumb > i { 
     body.in-class #classBackBtn { display: flex; }
     body.in-class header .account-btn, body.in-class header .theme-switch, body.in-class #headerBreadcrumb,
     body.in-class #soundToggleBtn, body.in-class > header button[onclick="app.manualSaveWithFeedback()"] { display: none !important; }
-    body.in-class #navReports { display: flex; }
-    body.in-class #bottomNav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
     body.in-class main { padding-inline: 12px; padding-bottom: 12px; }
 }
 body.in-class #bottomNav button { position: relative; color: rgba(255, 255, 255, 0.72) !important; }
@@ -3549,7 +3547,20 @@ body[data-arch="grades"] .sgo { background: rgba(255, 255, 255, 0.11); border-co
 .cfab button { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 22px; border-radius: 99px; font-size: 15px; font-weight: 700; white-space: nowrap; color: #fff; background: var(--ptop); border: 2px solid #e3b75f; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4); }
 .cfab i { color: #ecc980; font-size: 20px; }
 .cfab button:disabled { color: rgba(255, 255, 255, 0.6); border-color: rgba(227, 183, 95, 0.5); }
-@media (max-width: 767px) { .cfab { bottom: var(--navh, 56px); } }
+.cfab { bottom: var(--navh, 56px); }
+@media screen {
+    body.in-class #bottomNav {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        padding-bottom:env(safe-area-inset-bottom);
+    }
+    body.in-class #navGeneralSettings { display:none; }
+    body.in-class #navAppearance,body.in-class #navCircleSettings { display:flex; }
+    body.in-class #bottomNav button { font-size:clamp(10px,2.9vw,14px); white-space:nowrap; }
+    body.in-class .recite-panel { bottom:calc(var(--navh,60px) + 14px); }
+    body.in-class main { padding-bottom:calc(var(--navh, 60px) + 10px); }
+    .cover-choice input:focus-visible + .cover-thumb { outline:2px solid currentColor; }
+}
 @media (min-width: 768px) { .cfab { margin-inline: -24px; } }
 
 /* Reports */
@@ -4075,9 +4086,23 @@ body:has(#dashboardView:not(.hidden) .school) header button { color: #f3deb0 !im
 .school .door-unit,.school .door-new { position:relative; width:var(--dw); height:auto; aspect-ratio: 1 / 1.6; margin:0; box-shadow:none; border-radius:50% 50% 0 0 / 31% 31% 0 0; }
 .school .door-leaf,.school .door-room { border-radius:inherit; width:100%; height:100%; }
 .school .door-leaf { background:transparent; box-shadow:0 4px 6px #210e095e; }
-.school .door-leaf::before,.school .door-leaf::after { content:""; position:absolute; inset:0; background:var(--door-art); }
-.school .door-leaf::before { filter:var(--stain); }
-.school .door-leaf::after { clip-path:polygon(14% 50%,18.7% 50%,18.7% 53.8%,29.4% 53.8%,29.4% 55.8%,18.7% 55.8%,18.7% 62%,14% 62%,14% 50%,88% 50%,88% 29%,90% 29%,90% 87%,88% 87%,88% 50%); }
+/* Stain only the wood. The handle swings with the leaf, the hinge pins stay on the jamb. */
+.school .door-leaf::before,
+.school .door-leaf::after,
+.school .door-unit::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background-size:100% 100%;
+    background-repeat:no-repeat;
+}
+.school .door-leaf::before { background:var(--door-art); filter:var(--stain); }
+.school .door-leaf::after { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20160%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22brass%22%3E%3Cstop%20stop-color%3D%22%23955310%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23ffe599%22%2F%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23e4a536%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23915014%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%23542f0c%22%20stroke-width%3D%22.65%22%20fill%3D%22url%28%23brass%29%22%3E%3Crect%20x%3D%2213.2%22%20y%3D%2278.6%22%20width%3D%226.1%22%20height%3D%2220.7%22%20rx%3D%223%22%2F%3E%3Ccircle%20cx%3D%2216.25%22%20cy%3D%2294%22%20r%3D%221%22%20fill%3D%22%23593306%22%2F%3E%3Crect%20transform%3D%22translate%2830.6%2085.4%29%20rotate%2890%29%22%20width%3D%224.4%22%20height%3D%2215.9%22%20rx%3D%222.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+.school .door-unit::before {
+    z-index:2;
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20160%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22brass%22%3E%3Cstop%20stop-color%3D%22%23955310%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23ffe599%22%2F%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23e4a536%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23915014%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%23542f0c%22%20stroke-width%3D%22.65%22%20fill%3D%22url%28%23brass%29%22%3E%3Crect%20x%3D%2286.95%22%20y%3D%2246.9%22%20width%3D%223%22%20height%3D%2214.4%22%20rx%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M87%2053.9h2.9%22%2F%3E%3Crect%20x%3D%2286.95%22%20y%3D%22124.4%22%20width%3D%223%22%20height%3D%2214.4%22%20rx%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M87%20131.4h2.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
 .school .door-new { background:linear-gradient(#815e39,#685032); border:3px dashed #e6bc76; outline:2px dashed #edc17a; outline-offset:-9px; color:#ffdd9e; font-size:clamp(24px,4cqw,56px); }
 .school .entry-name, .school .door-new > span {
     position:absolute;
@@ -4123,11 +4148,12 @@ body:has(#dashboardView:not(.hidden) .school) header button { color: #f3deb0 !im
 
     .school .office-window { width:clamp(36px,10cqw,46px); min-width:0 !important; top:15%; }
     .school .office-frames { left:4%; top:10%; gap:18px 3cqw; }
-    .school .mushaf-tile { top:auto; bottom:20%; left:50%; translate:-50% 0; }
-    .school .mushaf-caption { display:none; }
+    .school .mushaf-tile { top:15%; left:65%; translate:-50% 0; }
+    .school .mushaf-caption { display:block; font-size:11px; }
+    .school .office-window { left:46% !important; }
     .school .office-desk { bottom:16px; width:30%; right:6.5%; }
     .school .floor-office { height:clamp(180px,44cqw,242px); }
-    .floor-office > .hanging-light { width:5.5%; }
+    .floor-office > .hanging-light { width:5.5%; left:84%; }
 }
 
 /* Keep the jamb and hinges on the wall. Only the inset timber swings. */
@@ -4227,7 +4253,7 @@ html:not(.dark) body.in-class:not(.has-cover) > header :is(.brand-name,button,se
     color:#203247 !important;
     text-shadow:none;
 }
-html:not(.dark) body.in-class:not(.has-cover) > header :is(#classBackBtn,button[aria-label="الإعدادات"],button[data-nav],select,#soundToggleBtn,.account-btn) {
+html:not(.dark) body.in-class:not(.has-cover) > header :is(#classBackBtn,button[aria-label="الإعدادات العامة"],button[data-nav],select,#soundToggleBtn,.account-btn) {
     background:#ffffff66 !important;
     border-color:#aeb8c9 !important;
 }
