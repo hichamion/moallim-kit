@@ -2273,7 +2273,6 @@ html.dark .err-count { color: #ffb4a9; }
 @media (max-width: 767px) {
     /* Navigation bars that would hide the verses are off while reciting */
     body.reciting #classNavBar,
-    body.reciting #bottomNav,
     body.reciting #classHeaderCard,
     body.reciting #headerBreadcrumb {
         display: none !important;
@@ -3409,7 +3408,7 @@ body.in-class #headerBreadcrumb { border-color: rgba(255, 255, 255, 0.2); }
 body.in-class #headerBreadcrumb > button, body.in-class #headerBreadcrumb > i { color: rgba(255, 255, 255, 0.8); }
 #headerClassInfo { display: none; }
 @media (min-width: 768px) { body.in-class #quickClassSwitcher { flex: none; width: 150px; } }
-#classBackBtn, #navReports { display: none; }
+#classBackBtn, #navAppearance, #navCircleSettings { display: none; }
 #classBackBtn { width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.24); font-size: 20px; }
 @media (min-width: 1180px) {
     body.in-class #headerClassInfo { display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; white-space: nowrap; color: rgba(255, 255, 255, 0.8); }
@@ -3418,8 +3417,7 @@ body.in-class #headerBreadcrumb > button, body.in-class #headerBreadcrumb > i { 
     body.in-class #classBackBtn { display: flex; }
     body.in-class header .account-btn, body.in-class header .theme-switch, body.in-class #headerBreadcrumb,
     body.in-class #soundToggleBtn, body.in-class > header button[onclick="app.manualSaveWithFeedback()"] { display: none !important; }
-    body.in-class #navReports { display: flex; }
-    body.in-class #bottomNav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
     body.in-class main { padding-inline: 12px; padding-bottom: 12px; }
 }
 body.in-class #bottomNav button { position: relative; color: rgba(255, 255, 255, 0.72) !important; }
@@ -3549,7 +3547,20 @@ body[data-arch="grades"] .sgo { background: rgba(255, 255, 255, 0.11); border-co
 .cfab button { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 22px; border-radius: 99px; font-size: 15px; font-weight: 700; white-space: nowrap; color: #fff; background: var(--ptop); border: 2px solid #e3b75f; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4); }
 .cfab i { color: #ecc980; font-size: 20px; }
 .cfab button:disabled { color: rgba(255, 255, 255, 0.6); border-color: rgba(227, 183, 95, 0.5); }
-@media (max-width: 767px) { .cfab { bottom: var(--navh, 56px); } }
+.cfab { bottom: var(--navh, 56px); }
+@media screen {
+    body.in-class #bottomNav {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        padding-bottom:env(safe-area-inset-bottom);
+    }
+    body.in-class #navGeneralSettings { display:none; }
+    body.in-class #navAppearance,body.in-class #navCircleSettings { display:flex; }
+    body.in-class #bottomNav button { font-size:clamp(10px,2.9vw,14px); white-space:nowrap; }
+    body.in-class .recite-panel { bottom:calc(var(--navh,60px) + 14px); }
+    body.in-class main { padding-bottom:calc(var(--navh, 60px) + 10px); }
+    .cover-choice input:focus-visible + .cover-thumb { outline:2px solid currentColor; }
+}
 @media (min-width: 768px) { .cfab { margin-inline: -24px; } }
 
 /* Reports */
@@ -4137,11 +4148,12 @@ body:has(#dashboardView:not(.hidden) .school) header button { color: #f3deb0 !im
 
     .school .office-window { width:clamp(36px,10cqw,46px); min-width:0 !important; top:15%; }
     .school .office-frames { left:4%; top:10%; gap:18px 3cqw; }
-    .school .mushaf-tile { top:auto; bottom:20%; left:50%; translate:-50% 0; }
-    .school .mushaf-caption { display:none; }
+    .school .mushaf-tile { top:15%; left:65%; translate:-50% 0; }
+    .school .mushaf-caption { display:block; font-size:11px; }
+    .school .office-window { left:46% !important; }
     .school .office-desk { bottom:16px; width:30%; right:6.5%; }
     .school .floor-office { height:clamp(180px,44cqw,242px); }
-    .floor-office > .hanging-light { width:5.5%; }
+    .floor-office > .hanging-light { width:5.5%; left:84%; }
 }
 
 /* Keep the jamb and hinges on the wall. Only the inset timber swings. */
@@ -4241,7 +4253,7 @@ html:not(.dark) body.in-class:not(.has-cover) > header :is(.brand-name,button,se
     color:#203247 !important;
     text-shadow:none;
 }
-html:not(.dark) body.in-class:not(.has-cover) > header :is(#classBackBtn,button[aria-label="الإعدادات"],button[data-nav],select,#soundToggleBtn,.account-btn) {
+html:not(.dark) body.in-class:not(.has-cover) > header :is(#classBackBtn,button[aria-label="الإعدادات العامة"],button[data-nav],select,#soundToggleBtn,.account-btn) {
     background:#ffffff66 !important;
     border-color:#aeb8c9 !important;
 }
